@@ -6,18 +6,24 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Crée la table 'pays' pour référencer les pays disponibles sur la plateforme.
+     */
     public function up(): void
     {
         Schema::create('pays', function (Blueprint $table) {
-            $table->bigIncrements('id_pays'); // PostgreSQL ne supporte pas "unsigned"
-            $table->string('nom_pays', 100);
-            $table->string('code_pays', 10)->unique();
-            $table->string('devise_locale', 10)->nullable();
-            $table->string('langue_principale', 50)->nullable();
-            $table->timestamps();
+            $table->bigIncrements('id_pays'); // Clé primaire auto-incrémentée
+            $table->string('nom_pays', 100); // Nom du pays (ex: Togo)
+            $table->string('code_pays', 10)->unique(); // Code ISO ou interne (ex: TG)
+            $table->string('devise_locale', 10)->nullable(); // Devise locale (ex: XOF)
+            $table->string('langue_principale', 50)->nullable(); // Langue principale (ex: Français)
+            $table->timestamps(); // Champs created_at et updated_at
         });
     }
 
+    /**
+     * Supprime la table 'pays' si elle existe.
+     */
     public function down(): void
     {
         Schema::dropIfExists('pays');

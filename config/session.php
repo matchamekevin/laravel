@@ -214,4 +214,9 @@ return [
 
     'partitioned' => env('SESSION_PARTITIONED_COOKIE', false),
 
+
+    // default session driver redix
+
+    'driver' => env('SESSION_DRIVER', 'redis'),
+
 ];

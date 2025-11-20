@@ -2,12 +2,15 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\UtilisateurController;
+use App\Http\Controllers\ProduitController;
 use App\Http\Controllers\CommandeController;
 use App\Http\Controllers\FormationController;
 
 // 🏠 Routes de test
 Route::get('/test', fn() => response()->json(['message' => 'API OK']));
 Route::get('/ping', fn() => response()->json(['message' => 'API OK']));
+
+// api pour la gestion des utilisateurs
 
 // 🔓 ROUTES PUBLIQUES (sans authentification)
 Route::prefix('auth')->group(function () {
@@ -48,5 +51,20 @@ Route::get('/debug/2fa/{id}', function ($id) {
         'code' => $user->two_factor_code,
         'expires_at' => $user->two_factor_expires_at
     ]);
+});
+
+// Routes API pour la gestion des produits
+
+
+
+/**
+ * Routes API pour la gestion des produits.
+ */
+Route::prefix('products')->group(function () {
+    Route::get('/', [ProduitController::class, 'index']);       // Liste des produits
+    Route::get('/{id}', [ProduitController::class, 'show']);    // Détail d’un produit
+    Route::post('/', [ProduitController::class, 'store']);      // Création
+    Route::put('/{produit}', [ProduitController::class, 'update']); // Mise à jour
+    Route::delete('/{produit}', [ProduitController::class, 'destroy']); // Suppression
 });
 

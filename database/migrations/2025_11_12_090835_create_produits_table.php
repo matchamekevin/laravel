@@ -1,25 +1,31 @@
 <?php
-
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migration pour créer la table 'produits'.
+ * Chaque produit est lié à un pays via une clé étrangère 'id_pays'.
+ */
 return new class extends Migration
 {
     public function up(): void
     {
         Schema::create('produits', function (Blueprint $table) {
-            $table->bigIncrements('id_produit'); // PostgreSQL ne supporte pas "unsigned"
-            $table->string('titre', 200);
-            $table->text('description')->nullable();
-            $table->decimal('prix', 10, 2);
-            $table->string('statut', 20)->default('disponible');
-            $table->timestamp('date_creation')->useCurrent(); // PostgreSQL préfère timestamp
+            $table->bigIncrements('id_produit'); // Clé primaire auto-incrémentée
 
-            $table->bigInteger('id_pays'); // FK explicite pour PostgreSQL
+            $table->string('titre', 200); // Nom du produit
+            $table->text('description')->nullable(); // Description libre
+            $table->decimal('prix', 10, 2); // Prix avec 2 décimales
+            $table->string('statut', 20)->default('disponible'); // Statut par défaut
 
-            $table->timestamps();
+            $table->timestamp('date_creation')->useCurrent(); // Date d'enregistrement
 
+            $table->bigInteger('id_pays'); // Clé étrangère vers 'pays'
+
+            $table->timestamps(); // Champs created_at et updated_at
+
+            // Déclaration de la contrainte de clé étrangère
             $table->foreign('id_pays')
                   ->references('id_pays')
                   ->on('pays')
