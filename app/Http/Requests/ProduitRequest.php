@@ -1,37 +1,74 @@
 <?php
+
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * FormRequest pour valider les données d'entrée d'un produit.
- * Utilisé lors de la création ou mise à jour via l'API.
+ * ProduitRequest
+ *
+ * Valide les données d'entrée pour la création et la mise à jour d'un produit.
+ * - S'applique aux endpoints store/update du ProduitController.
+ * - Centralise les règles pour garantir la cohérence métier et technique.
+ *
+ * Remarques de conception :
+ * - Le champ 'statut' est optionnel mais limité à 'disponible' ou 'indisponible'.
+ * - Le champ 'titre' est utilisé comme nom principal du produit.
+ * - La clé étrangère vers 'pays' utilise la colonne 'id_pays' (confirmée dans la migration).
+ * - Le champ 'date_creation' peut être fourni, sinon il est généré automatiquement.
  */
 class ProduitRequest extends FormRequest
 {
     /**
-     * Autorise toutes les requêtes (à restreindre si besoin).
+     * Autorisation
+     *
+     * Autorise la requête. À restreindre si tu ajoutes des règles d'accès (ex: policies).
      */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
     /**
-     * Règles de validation pour la création/mise à jour d'un produit.
-     * - `statut` est facultatif, mais doit être "disponible" ou "indisponible"
-     * - `id_pays` doit être un entier existant dans la table `pays`
-     * - Si `statut` est absent, la base applique "disponible" par défaut
+     * Règles de validation
+     *
+     * - titre: requis, chaîne courte (<=200)
+     * - description: optionnelle, texte libre
+     * - prix: requis, numérique, non négatif
+     * - statut: optionnel, valeurs contrôlées
+     * - date_creation: optionnelle, doit être une date valide
+     * - id_pays: requis, entier, doit exister dans la table 'pays' (colonne 'id_pays')
      */
-    public function rules()
+    public function rules(): array
     {
         return [
-            'titre' => 'required|string|max:255', // Nom du produit
-            'description' => 'nullable|string', // Détails optionnels
-            'prix' => 'required|numeric|min:0', // Prix positif
-            'statut' => 'nullable|string|in:disponible,indisponible', // Statut commercial
-            'date_creation' => 'required|date', // Date d'enregistrement
-            'id_pays' => 'required|integer|exists:pays,id_pays', // Clé étrangère vers pays
+            'titre'         => 'required|string|max:200',
+            'description'   => 'nullable|string',
+            'prix'          => 'required|numeric|min:0',
+            'statut'        => 'nullable|string|in:disponible,indisponible',
+            'date_creation' => 'nullable|date',
+            'id_pays'       => 'required|integer|exists:pays,id_pays',
+        ];
+    }
+
+    /**
+     * Messages personnalisés
+     *
+     * Aide à renvoyer des erreurs plus explicites côté API/front.
+     */
+    public function messages(): array
+    {
+        return [
+            'titre.required'     => 'Le titre du produit est obligatoire.',
+            'titre.max'          => 'Le titre ne doit pas dépasser 200 caractères.',
+            'prix.required'      => 'Le prix est obligatoire.',
+            'prix.numeric'       => 'Le prix doit être une valeur numérique.',
+            'prix.min'           => 'Le prix doit être supérieur ou égal à 0.',
+            'statut.in'          => 'Le statut doit être "disponible" ou "indisponible".',
+            'date_creation.date' => 'La date de création doit être une date valide.',
+            'id_pays.required'   => 'Le pays est obligatoire.',
+            'id_pays.integer'    => 'Le pays doit être un entier valide.',
+            'id_pays.exists'     => 'Le pays spécifié est introuvable.',
         ];
     }
 }

@@ -10,28 +10,35 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('commentaires', function (Blueprint $table) {
-            $table->bigIncrements('id_commentaire'); // PostgreSQL ne supporte pas "unsigned"
-            $table->text('contenu');
-            $table->integer('note')->nullable();
-            $table->timestamp('date')->useCurrent(); // PostgreSQL préfère timestamp
+            $table->bigIncrements('id_commentaire'); // Clé primaire
+
+            $table->text('contenu'); // Texte du commentaire
+            $table->integer('note')->nullable(); // Note optionnelle (1 à 5)
+            $table->timestamp('date')->useCurrent(); // Date personnalisée
+
+            // Polymorphisme : commentaire lié à produit, formation ou blog
             $table->string('commentable_type', 50);
-            $table->bigInteger('commentable_id'); // remplacer unsignedBigInteger
-            $table->bigInteger('id_utilisateur'); // FK explicite pour PostgreSQL
+            $table->bigInteger('commentable_id');
+
+            // Relation avec utilisateur
+            $table->bigInteger('id_utilisateur');
 
             $table->timestamps();
 
+            // Clé étrangère vers utilisateurs
             $table->foreign('id_utilisateur')
                   ->references('id_utilisateur')
                   ->on('utilisateurs')
                   ->onDelete('cascade');
         });
 
-        // Contraintes CHECK PostgreSQL-compatible
+        // Contraintes CHECK PostgreSQL
         DB::statement("
             ALTER TABLE commentaires 
             ADD CONSTRAINT commentaire_note_check 
             CHECK (note IS NULL OR (note >= 1 AND note <= 5))
         ");
+
         DB::statement("
             ALTER TABLE commentaires 
             ADD CONSTRAINT commentaire_type_check 

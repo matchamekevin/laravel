@@ -1,4 +1,5 @@
 <?php
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -19,9 +20,9 @@ return new class extends Migration
             $table->decimal('prix', 10, 2); // Prix avec 2 décimales
             $table->string('statut', 20)->default('disponible'); // Statut par défaut
 
-            $table->timestamp('date_creation')->useCurrent(); // Date d'enregistrement
+            $table->timestamp('date_creation')->useCurrent(); // Date d'enregistrement personnalisée
 
-            $table->bigInteger('id_pays'); // Clé étrangère vers 'pays'
+            $table->unsignedBigInteger('id_pays'); // Clé étrangère vers 'pays'
 
             $table->timestamps(); // Champs created_at et updated_at
 

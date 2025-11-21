@@ -13,10 +13,12 @@ return new class extends Migration
     {
         Schema::create('pays', function (Blueprint $table) {
             $table->bigIncrements('id_pays'); // Clé primaire auto-incrémentée
+
             $table->string('nom_pays', 100); // Nom du pays (ex: Togo)
             $table->string('code_pays', 10)->unique(); // Code ISO ou interne (ex: TG)
             $table->string('devise_locale', 10)->nullable(); // Devise locale (ex: XOF)
             $table->string('langue_principale', 50)->nullable(); // Langue principale (ex: Français)
+
             $table->timestamps(); // Champs created_at et updated_at
         });
     }

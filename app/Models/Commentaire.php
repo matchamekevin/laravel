@@ -15,7 +15,7 @@ class Commentaire extends Model
 
     protected $table = 'commentaires';
     protected $primaryKey = 'id_commentaire';
-    public $timestamps = false;
+    public $timestamps = true; // ✅ cohérent avec ta migration (timestamps activés)
 
     protected $fillable = [
         'contenu',
@@ -27,11 +27,14 @@ class Commentaire extends Model
     ];
 
     /** Relations */
+
+    // Relation avec l'utilisateur auteur du commentaire
     public function utilisateur()
     {
-        return $this->belongsTo(Utilisateur::class, 'id_utilisateur');
+        return $this->belongsTo(Utilisateur::class, 'id_utilisateur', 'id_utilisateur');
     }
 
+    // Relation polymorphique : produit, formation ou blog
     public function commentable()
     {
         return $this->morphTo();

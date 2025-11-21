@@ -6,14 +6,17 @@ use App\Models\Produit;
 use App\Http\Requests\ProduitRequest;
 use App\Http\Resources\ProduitResource;
 use App\Services\ProduitService;
+use Illuminate\Http\JsonResponse;
 
 /**
+ * ProduitController
+ *
  * Contrôleur REST pour la gestion des produits.
  * Gère les opérations CRUD via l'API.
  */
 class ProduitController extends Controller
 {
-    protected $service;
+    protected ProduitService $service;
 
     /**
      * Injection du service métier ProduitService.
@@ -24,7 +27,9 @@ class ProduitController extends Controller
     }
 
     /**
-     * Liste tous les produits actifs avec relations.
+     * Liste tous les produits avec leurs relations.
+     *
+     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
      */
     public function index()
     {
@@ -33,14 +38,26 @@ class ProduitController extends Controller
 
     /**
      * Affiche un produit spécifique avec ses relations.
+     *
+     * @param int $id
+     * @return ProduitResource|JsonResponse
      */
-    public function show($id)
+    public function show(int $id)
     {
-        return new ProduitResource($this->service->getById($id));
+        $produit = $this->service->getById($id);
+
+        if (!$produit) {
+            return response()->json(['message' => 'Produit introuvable'], 404);
+        }
+
+        return new ProduitResource($produit);
     }
 
     /**
      * Crée un nouveau produit après validation.
+     *
+     * @param ProduitRequest $request
+     * @return ProduitResource
      */
     public function store(ProduitRequest $request)
     {
@@ -50,6 +67,10 @@ class ProduitController extends Controller
 
     /**
      * Met à jour un produit existant.
+     *
+     * @param ProduitRequest $request
+     * @param Produit $produit
+     * @return ProduitResource
      */
     public function update(ProduitRequest $request, Produit $produit)
     {
@@ -59,10 +80,13 @@ class ProduitController extends Controller
 
     /**
      * Supprime un produit.
+     *
+     * @param Produit $produit
+     * @return JsonResponse
      */
     public function destroy(Produit $produit)
     {
         $this->service->delete($produit);
-        return response()->json(['message' => 'Produit supprimé']);
+        return response()->json(['message' => 'Produit supprimé avec succès']);
     }
 }

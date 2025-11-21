@@ -1,10 +1,14 @@
 <?php
+
 namespace App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\ImageResource;
+use App\Http\Resources\CommentaireResource;
 
 /**
- * Class ProduitResource
+ * ProduitResource
+ *
  * Formate les réponses JSON pour les produits exposés via l'API.
  * Permet de contrôler précisément les données retournées au client.
  */
@@ -16,20 +20,26 @@ class ProduitResource extends JsonResource
      * @param \Illuminate\Http\Request $request
      * @return array<string, mixed>
      */
-    public function toArray($request)
+    public function toArray($request): array
     {
         return [
-            'id' => $this->id_produit, // Clé primaire
-            'titre' => $this->titre, // Nom du produit
-            'description' => $this->description, // Détails du produit
-            'prix' => $this->prix, // Prix unitaire
-            'statut' => $this->statut, // Statut commercial (disponible, indisponible)
-            'date_creation' => $this->date_creation, // Date d'enregistrement
+            'id'            => $this->id_produit,       // Clé primaire réelle
+            'titre'         => $this->titre,           // Nom du produit
+            'description'   => $this->description,     // Détails du produit
+            'prix'          => $this->prix,            // Prix unitaire
+            'statut'        => $this->statut,          // Statut commercial
+            'date_creation' => $this->date_creation,   // Champ personnalisé
 
             // Relations
-            'pays' => $this->pays->nom_pays ?? null, // Nom du pays associé
-            'images' => ImageResource::collection($this->images), // Liste des images (via morphMany)
-            'commentaires' => CommentaireResource::collection($this->commentaires), // Liste des commentaires
+            'pays'         => $this->relationLoaded('pays') 
+                                ? optional($this->pays)->nom_pays 
+                                : null, // ✅ évite les erreurs si non chargé
+            'images'       => $this->relationLoaded('images') 
+                                ? ImageResource::collection($this->images) 
+                                : [],
+            'commentaires' => $this->relationLoaded('commentaires') 
+                                ? CommentaireResource::collection($this->commentaires) 
+                                : [],
         ];
     }
 }
