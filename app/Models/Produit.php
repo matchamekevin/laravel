@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Modèle Produit
@@ -11,58 +12,58 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Produit extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes; // ✅ active la suppression logique
 
-    protected $table = 'produits';              // Table associée
-    protected $primaryKey = 'id_produit';       // Clé primaire personnalisée
-    public $timestamps = true;                  // ✅ cohérent avec ta migration (timestamps activés)
+    protected $table = 'produits';
+    protected $primaryKey = 'id_produit';
+    public $timestamps = true;
 
-    // Champs autorisés à l'insertion/mise à jour
     protected $fillable = [
-        'titre',          // Nom du produit
-        'description',    // Détails
-        'prix',           // Prix unitaire
-        'statut',         // Statut commercial
-        'date_creation',  // Date d'enregistrement
-        'id_pays',        // Référence au pays
+        'titre',
+        'description',
+        'prix',
+        'statut',
+        'date_creation',
+        'id_pays',
     ];
 
     /** Relations */
 
-    // Produit appartient à un pays
     public function pays()
     {
         return $this->belongsTo(Pays::class, 'id_pays', 'id_pays');
     }
 
-    // Produit peut avoir plusieurs images
     public function images()
     {
         return $this->morphMany(Image::class, 'imageable');
     }
 
-    // Produit peut avoir plusieurs commentaires
     public function commentaires()
     {
         return $this->morphMany(Commentaire::class, 'commentable');
     }
 
-    // Produit peut apparaître dans plusieurs lignes de commande
     public function lignesCommande()
     {
         return $this->hasMany(LigneCommande::class, 'id_produit', 'id_produit');
     }
 
-    /** Suppression en cascade des relations */
+    /** Suppression en cascade */
     protected static function boot()
     {
         parent::boot();
 
         static::deleting(function ($produit) {
-            // ✅ suppression en cascade
-            $produit->images()->delete();
-            $produit->commentaires()->delete();
-            $produit->lignesCommande()->delete();
+            if ($produit->isForceDeleting()) {
+                $produit->images()->forceDelete();
+                $produit->commentaires()->forceDelete();
+                $produit->lignesCommande()->forceDelete();
+            } else {
+                $produit->images()->delete();
+                $produit->commentaires()->delete();
+                $produit->lignesCommande()->delete();
+            }
         });
     }
 }

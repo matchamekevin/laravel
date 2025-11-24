@@ -5,15 +5,15 @@ namespace App\Http\Resources;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * ImageResource
+ * CommentaireResource
  *
- * Formate les réponses JSON pour les images liées à un produit,
+ * Formate les réponses JSON pour les commentaires liés à un produit,
  * une formation ou un blog.
  */
-class ImageResource extends JsonResource
+class CommentaireResource extends JsonResource
 {
     /**
-     * Transforme le modèle Image en tableau JSON.
+     * Transforme le modèle Commentaire en tableau JSON.
      *
      * @param \Illuminate\Http\Request $request
      * @return array<string, mixed>
@@ -21,12 +21,13 @@ class ImageResource extends JsonResource
     public function toArray($request): array
     {
         return [
-            'id'   => $this->id_image,   // ✅ clé primaire réelle
-            'url'  => $this->url,        // URL publique ou chemin
-            'path' => $this->path,       // ✅ chemin physique (si défini dans ton modèle)
-            'alt'  => $this->alt,        // ✅ texte alternatif
-            'type' => $this->imageable_type, // ✅ type du modèle lié (Produit, Formation, Blog)
-            'ref'  => $this->imageable_id,   // ✅ ID du modèle lié
+            'id_commentaire'  => $this->id_commentaire,
+            'contenu'         => $this->contenu,
+            'note'            => $this->note,
+            'date'            => $this->date ?? $this->created_at, // compatibilité si tu utilises created_at
+            'auteur'          => $this->utilisateur->nom ?? null,  // nom de l'utilisateur lié
+            'commentable_type'=> $this->commentable_type,
+            'commentable_id'  => $this->commentable_id,
         ];
     }
 }

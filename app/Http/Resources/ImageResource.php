@@ -1,33 +1,31 @@
 <?php
 
-namespace App\Models;
+namespace App\Http\Resources;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Class Image
- * Représente une image liée à un produit, une formation ou un blog.
+ * ImageResource
+ *
+ * Formate les réponses JSON pour les images liées à un produit, une formation ou un blog.
  */
-class Image extends Model
+class ImageResource extends JsonResource
 {
-    use HasFactory;
-
-    protected $table = 'images';
-    protected $primaryKey = 'id_image';
-    public $timestamps = false; // ✅ cohérent si ta migration n’a pas de created_at/updated_at
-
-    protected $fillable = [
-        'url',             // URL publique ou chemin de l’image
-        'path',            // ✅ utile si tu stockes le chemin physique
-        'alt',             // ✅ texte alternatif pour l’accessibilité
-        'imageable_type',  // Type du modèle lié (Produit, Formation, Blog)
-        'imageable_id',    // ID du modèle lié
-    ];
-
-    /** Relation polymorphique */
-    public function imageable()
+    /**
+     * Transforme le modèle Image en tableau JSON.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return array<string, mixed>
+     */
+    public function toArray($request): array
     {
-        return $this->morphTo();
+        return [
+            'id_image'       => $this->id_image,
+            'url'            => $this->url,
+            'path'           => $this->path,
+            'alt'            => $this->alt,
+            'imageable_type' => $this->imageable_type,
+            'imageable_id'   => $this->imageable_id,
+        ];
     }
 }

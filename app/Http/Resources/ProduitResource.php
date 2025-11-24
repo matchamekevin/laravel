@@ -23,23 +23,31 @@ class ProduitResource extends JsonResource
     public function toArray($request): array
     {
         return [
-            'id'            => $this->id_produit,       // Clé primaire réelle
+            'id_produit'    => $this->id_produit,       // Clé primaire réelle
             'titre'         => $this->titre,           // Nom du produit
             'description'   => $this->description,     // Détails du produit
             'prix'          => $this->prix,            // Prix unitaire
             'statut'        => $this->statut,          // Statut commercial
             'date_creation' => $this->date_creation,   // Champ personnalisé
 
-            // Relations
-            'pays'         => $this->relationLoaded('pays') 
-                                ? optional($this->pays)->nom_pays 
-                                : null, // ✅ évite les erreurs si non chargé
-            'images'       => $this->relationLoaded('images') 
-                                ? ImageResource::collection($this->images) 
-                                : [],
-            'commentaires' => $this->relationLoaded('commentaires') 
-                                ? CommentaireResource::collection($this->commentaires) 
-                                : [],
+            // Relations (chargées uniquement si disponibles)
+            'pays' => $this->when(
+                $this->relationLoaded('pays'),
+                fn () => [
+                    'id_pays'  => $this->pays->id_pays,
+                    'nom_pays' => $this->pays->nom_pays,
+                ]
+            ),
+
+            'images' => $this->when(
+                $this->relationLoaded('images'),
+                fn () => ImageResource::collection($this->images)
+            ),
+
+            'commentaires' => $this->when(
+                $this->relationLoaded('commentaires'),
+                fn () => CommentaireResource::collection($this->commentaires)
+            ),
         ];
     }
 }

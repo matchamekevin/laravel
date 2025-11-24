@@ -11,14 +11,38 @@ use App\Models\Produit;
 class ProduitService
 {
     /**
-     * Récupère tous les produits avec leurs relations.
+     * Récupère tous les produits avec leurs relations + filtres optionnels.
      * - Charge les relations pays, images et commentaires.
+     *
+     * @param array $filters
+     * @return \Illuminate\Database\Eloquent\Collection
      */
-    public function getCatalogue()
+    public function getCatalogue(array $filters = [])
     {
-        return Produit::with(['pays', 'images', 'commentaires'])
-                      ->orderByDesc('date_creation')
-                      ->get();
+        $query = Produit::with(['pays', 'images', 'commentaires'])
+                        ->orderByDesc('date_creation');
+
+        // Filtre par pays
+        if (!empty($filters['id_pays'])) {
+            $query->where('id_pays', $filters['id_pays']);
+        }
+
+        // Filtre par statut
+        if (!empty($filters['statut'])) {
+            $query->where('statut', $filters['statut']);
+        }
+
+        // Filtre par prix minimum
+        if (!empty($filters['prix_min'])) {
+            $query->where('prix', '>=', $filters['prix_min']);
+        }
+
+        // Filtre par prix maximum
+        if (!empty($filters['prix_max'])) {
+            $query->where('prix', '<=', $filters['prix_max']);
+        }
+
+        return $query->get();
     }
 
     /**
@@ -27,7 +51,7 @@ class ProduitService
      * @param int $id
      * @return Produit|null
      */
-    public function getById($id)
+    public function getById(int $id): ?Produit
     {
         return Produit::with(['pays', 'images', 'commentaires'])->find($id);
     }
@@ -38,10 +62,10 @@ class ProduitService
      * @param array $data
      * @return Produit
      */
-    public function create(array $data)
+    public function create(array $data): Produit
     {
         $produit = Produit::create($data);
-        return $produit->fresh(['pays', 'images', 'commentaires']); // ✅ recharge les relations
+        return $produit->fresh(['pays', 'images', 'commentaires']); // recharge les relations
     }
 
     /**
@@ -51,20 +75,27 @@ class ProduitService
      * @param array $data
      * @return Produit
      */
-    public function update(Produit $produit, array $data)
+    public function update(Produit $produit, array $data): Produit
     {
         $produit->update($data);
-        return $produit->fresh(['pays', 'images', 'commentaires']); // ✅ recharge les relations
+        return $produit->fresh(['pays', 'images', 'commentaires']); // recharge les relations
     }
 
     /**
      * Supprime un produit.
+     * - Si SoftDeletes est activé, suppression logique.
+     * - Sinon, suppression physique.
      *
      * @param Produit $produit
-     * @return bool
+     * @param bool $force
+     * @return bool|null
      */
-    public function delete(Produit $produit)
+    public function delete(Produit $produit, bool $force = false): ?bool
     {
-        return $produit->delete(); // ✅ suppression physique
+        if ($force) {
+            return $produit->forceDelete(); // suppression définitive
+        }
+
+        return $produit->delete(); // suppression logique (soft delete)
     }
 }

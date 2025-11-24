@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Class Pays
@@ -12,12 +13,24 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Pays extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
+    // Table associée
     protected $table = 'pays';
-    protected $primaryKey = 'id_pays';
-    public $timestamps = true; // ✅ cohérent avec ta migration (timestamps activés)
 
+    // Clé primaire personnalisée
+    protected $primaryKey = 'id_pays';
+
+    // Type de clé primaire
+    protected $keyType = 'int';
+
+    // Auto-incrémentation activée
+    public $incrementing = true;
+
+    // Gestion des timestamps
+    public $timestamps = true;
+
+    // Colonnes autorisées à l’insertion/mise à jour
     protected $fillable = [
         'nom_pays',
         'code_pays',
@@ -25,17 +38,19 @@ class Pays extends Model
         'langue_principale',
     ];
 
-    /** Relations */
+    /**
+     * Relations
+     */
 
     // Un pays peut avoir plusieurs produits
     public function produits()
     {
-        return $this->hasMany(Produit::class, 'id_pays', 'id_pays'); // ✅ clé étrangère et locale précisés
+        return $this->hasMany(Produit::class, 'id_pays', 'id_pays');
     }
 
     // Un pays peut avoir plusieurs formations
     public function formations()
     {
-        return $this->hasMany(Formation::class, 'id_pays', 'id_pays'); // ✅ cohérence avec migration formations
+        return $this->hasMany(Formation::class, 'id_pays', 'id_pays');
     }
 }

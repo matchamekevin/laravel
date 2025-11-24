@@ -25,6 +25,7 @@ return new class extends Migration
             $table->unsignedBigInteger('id_pays'); // Clé étrangère vers 'pays'
 
             $table->timestamps(); // Champs created_at et updated_at
+            $table->softDeletes(); // ✅ colonne deleted_at pour SoftDeletes
 
             // Déclaration de la contrainte de clé étrangère
             $table->foreign('id_pays')

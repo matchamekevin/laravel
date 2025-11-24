@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\UtilisateurController;
 use App\Http\Controllers\ProduitController;
 use App\Http\Controllers\CommandeController;
 use App\Http\Controllers\FormationController;
+use App\Http\Controllers\PaysController;
 
 // 🏠 Routes de test
 Route::get('/test', fn() => response()->json(['message' => 'API OK']));
@@ -65,3 +66,9 @@ Route::get('/debug/2fa/{id}', function ($id) {
 // 📦 ROUTES PRODUITS (CRUD complet)
 // ======================================================
 Route::apiResource('products', ProduitController::class);
+Route::put('/products/{id}/restore', [ProduitController::class, 'restore']);
+
+
+
+// Route pour la gestion des pays
+Route::apiResource('pays', PaysController::class);
