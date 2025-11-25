@@ -6,6 +6,7 @@ use App\Http\Controllers\ProduitController;
 use App\Http\Controllers\CommandeController;
 use App\Http\Controllers\FormationController;
 use App\Http\Controllers\PaysController;
+use App\Http\Controllers\ImageController;
 
 // 🏠 Routes de test
 Route::get('/test', fn() => response()->json(['message' => 'API OK']));
@@ -72,3 +73,21 @@ Route::put('/products/{id}/restore', [ProduitController::class, 'restore']);
 
 // Route pour la gestion des pays
 Route::apiResource('pays', PaysController::class);
+
+
+
+
+
+
+/**
+ * Routes API pour le module Image.
+ */
+Route::prefix('images')->group(function () {
+    Route::get('/', [ImageController::class, 'index']);
+    Route::post('/', [ImageController::class, 'store']);
+    Route::get('/{id}', [ImageController::class, 'show']);
+    Route::put('/{id}', [ImageController::class, 'update']);
+    Route::delete('/{id}', [ImageController::class, 'destroy']);
+    Route::patch('/{id}/restore', [ImageController::class, 'restore']);
+    Route::delete('/{id}/force', [ImageController::class, 'forceDelete']);
+});

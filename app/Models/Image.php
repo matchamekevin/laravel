@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Class Image
@@ -11,21 +12,28 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Image extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'images';
     protected $primaryKey = 'id_image';
-    public $timestamps = false; // ✅ cohérent si ta migration n’a pas de created_at/updated_at
+    public $timestamps = true;
 
     protected $fillable = [
-        'url',             // URL publique ou chemin de l’image
-        'path',            // ✅ utile si tu stockes le chemin physique
-        'alt',             // ✅ texte alternatif pour l’accessibilité
-        'imageable_type',  // Type du modèle lié (Produit, Formation, Blog)
-        'imageable_id',    // ID du modèle lié
+        'url',
+        'path',
+        'alt',
+        'imageable_type',
+        'imageable_id',
     ];
 
-    /** Relation polymorphique */
+    protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+    ];
+
+    /**
+     * Relation polymorphique vers produit, formation ou blog.
+     */
     public function imageable()
     {
         return $this->morphTo();

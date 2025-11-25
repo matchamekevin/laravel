@@ -6,13 +6,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-/**
- * Modèle Produit
- * Représente un produit commercialisé sur la plateforme.
- */
 class Produit extends Model
 {
-    use HasFactory, SoftDeletes; // ✅ active la suppression logique
+    use HasFactory, SoftDeletes;
 
     protected $table = 'produits';
     protected $primaryKey = 'id_produit';
@@ -27,8 +23,11 @@ class Produit extends Model
         'id_pays',
     ];
 
-    /** Relations */
+    protected $casts = [
+        'date_creation' => 'datetime',
+    ];
 
+    /** Relations */
     public function pays()
     {
         return $this->belongsTo(Pays::class, 'id_pays', 'id_pays');

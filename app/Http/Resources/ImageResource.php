@@ -6,26 +6,21 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * ImageResource
- *
- * Formate les réponses JSON pour les images liées à un produit, une formation ou un blog.
+ * Formate l'objet Image pour les réponses JSON de l'API.
  */
 class ImageResource extends JsonResource
 {
-    /**
-     * Transforme le modèle Image en tableau JSON.
-     *
-     * @param \Illuminate\Http\Request $request
-     * @return array<string, mixed>
-     */
     public function toArray($request): array
     {
         return [
-            'id_image'       => $this->id_image,
-            'url'            => $this->url,
-            'path'           => $this->path,
-            'alt'            => $this->alt,
-            'imageable_type' => $this->imageable_type,
-            'imageable_id'   => $this->imageable_id,
+            'id' => $this->id_image,               // Clé primaire
+            'url' => $this->url,                   // URL publique
+            'path' => $this->path,                 // Chemin interne (stockage)
+            'alt' => $this->alt,                   // Texte alternatif (accessibilité/SEO)
+            'attached_to' => $this->imageable_type, // Type d'entité liée (PRODUIT, FORMATION, BLOG)
+            'attached_id' => $this->imageable_id,   // ID de l'entité liée
+            'created_at' => $this->created_at,     // Date de création
+            'updated_at' => $this->updated_at,     // Date de mise à jour
         ];
     }
 }

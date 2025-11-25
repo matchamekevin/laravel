@@ -98,4 +98,39 @@ class ProduitService
 
         return $produit->delete(); // suppression logique (soft delete)
     }
+
+    /**
+     * Restaure un produit supprimé logiquement.
+     *
+     * @param int $id
+     * @return Produit|null
+     */
+    public function restore(int $id): ?Produit
+    {
+        $produit = Produit::withTrashed()->find($id);
+
+        if ($produit && $produit->deleted_at !== null) {
+            $produit->restore();
+            return $produit->fresh(['pays', 'images', 'commentaires']);
+        }
+
+        return null;
+    }
+
+    /**
+     * Supprime définitivement un produit (force delete).
+     *
+     * @param int $id
+     * @return bool
+     */
+    public function forceDelete(int $id): bool
+    {
+        $produit = Produit::withTrashed()->find($id);
+
+        if ($produit) {
+            return (bool) $produit->forceDelete();
+        }
+
+        return false;
+    }
 }

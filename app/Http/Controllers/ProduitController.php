@@ -2,36 +2,28 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Produit;
 use App\Http\Requests\ProduitRequest;
 use App\Http\Resources\ProduitResource;
+use App\Models\Produit;
 use App\Services\ProduitService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
  * ProduitController
- *
  * Contrôleur REST pour la gestion des produits.
- * Gère les opérations CRUD via l'API.
  */
 class ProduitController extends Controller
 {
     protected ProduitService $service;
 
-    /**
-     * Injection du service métier ProduitService.
-     */
     public function __construct(ProduitService $service)
     {
         $this->service = $service;
     }
 
     /**
-     * Liste tous les produits avec leurs relations + filtres.
-     *
-     * @param Request $request
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+     * GET /api/produits : liste tous les produits avec filtres et relations
      */
     public function index(Request $request)
     {
@@ -42,9 +34,14 @@ class ProduitController extends Controller
             'prix_max' => $request->query('prix_max'),
         ];
 
-        return ProduitResource::collection($this->service->getCatalogue($filters));
+        $produits = $this->service->getCatalogue($filters);
+
+        return ProduitResource::collection($produits);
     }
 
+    /**
+     * GET /api/produits/{id} : récupérer un produit avec ses relations
+     */
     public function show(int $id)
     {
         $produit = $this->service->getById($id);
@@ -56,15 +53,22 @@ class ProduitController extends Controller
         return new ProduitResource($produit);
     }
 
+    /**
+     * POST /api/produits : créer un produit
+     */
     public function store(ProduitRequest $request)
     {
         $produit = $this->service->create($request->validated());
-        return new ProduitResource($produit);
+
+        return new ProduitResource($produit->load(['pays', 'images', 'commentaires']));
     }
 
+    /**
+     * PUT /api/produits/{id} : mettre à jour un produit
+     */
     public function update(ProduitRequest $request, int $id): JsonResponse
     {
-        $produit = Produit::find($id);
+        $produit = $this->service->getById($id);
 
         if (!$produit) {
             return response()->json(['message' => 'Produit introuvable'], 404);
@@ -72,12 +76,15 @@ class ProduitController extends Controller
 
         $updated = $this->service->update($produit, $request->validated());
 
-        return response()->json(new ProduitResource($updated), 200);
+        return response()->json(new ProduitResource($updated->load(['pays', 'images', 'commentaires'])), 200);
     }
 
+    /**
+     * DELETE /api/produits/{id} : suppression logique
+     */
     public function destroy(int $id): JsonResponse
     {
-        $produit = Produit::find($id);
+        $produit = $this->service->getById($id);
 
         if (!$produit) {
             return response()->json(['message' => 'Produit introuvable'], 404);
@@ -89,14 +96,11 @@ class ProduitController extends Controller
     }
 
     /**
-     * Restaure un produit supprimé (SoftDeletes).
-     *
-     * @param int $id
-     * @return JsonResponse
+     * PATCH /api/produits/{id}/restore : restauration d’un produit supprimé
      */
     public function restore(int $id): JsonResponse
     {
-        $produit = \App\Models\Produit::withTrashed()->find($id);
+        $produit = Produit::withTrashed()->find($id);
 
         if (!$produit) {
             return response()->json(['message' => 'Produit introuvable'], 404);
