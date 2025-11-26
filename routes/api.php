@@ -7,6 +7,7 @@ use App\Http\Controllers\CommandeController;
 use App\Http\Controllers\FormationController;
 use App\Http\Controllers\PaysController;
 use App\Http\Controllers\ImageController;
+use App\Http\Controllers\CommentaireController;
 
 // 🏠 Routes de test
 Route::get('/test', fn() => response()->json(['message' => 'API OK']));
@@ -90,4 +91,21 @@ Route::prefix('images')->group(function () {
     Route::delete('/{id}', [ImageController::class, 'destroy']);
     Route::patch('/{id}/restore', [ImageController::class, 'restore']);
     Route::delete('/{id}/force', [ImageController::class, 'forceDelete']);
+});
+
+
+
+
+/**
+ * Routes API pour le module Commentaire.
+ */
+
+Route::prefix('commentaires')->group(function () {
+    Route::get('/', [CommentaireController::class, 'index']);
+    Route::post('/', [CommentaireController::class, 'store']);
+    Route::get('/{id}', [CommentaireController::class, 'show']);
+    Route::put('/{id}', [CommentaireController::class, 'update']);
+    Route::delete('/{id}', [CommentaireController::class, 'destroy']);
+    Route::patch('/{id}/restore', [CommentaireController::class, 'restore']);
+    Route::delete('/{id}/force', [CommentaireController::class, 'forceDelete']);
 });

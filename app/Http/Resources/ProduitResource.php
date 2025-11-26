@@ -20,9 +20,11 @@ class ProduitResource extends JsonResource
             'description'   => $this->description,
             'prix'          => $this->prix,
             'statut'        => $this->statut,
-            'date_creation' => $this->date_creation,
 
-            // Relations
+            // ✅ formatage correct de la date
+            'date_creation' => $this->date_creation?->toDateTimeString(),
+
+            // ✅ Relations
             'pays'          => new PaysResource($this->whenLoaded('pays')),
             'images'        => ImageResource::collection($this->whenLoaded('images')),
             'commentaires'  => CommentaireResource::collection($this->whenLoaded('commentaires')),

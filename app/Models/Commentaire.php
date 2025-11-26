@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Class Commentaire
@@ -11,11 +12,11 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Commentaire extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'commentaires';
     protected $primaryKey = 'id_commentaire';
-    public $timestamps = true; // ✅ cohérent avec ta migration (timestamps activés)
+    public $timestamps = true;
 
     protected $fillable = [
         'contenu',
@@ -26,15 +27,23 @@ class Commentaire extends Model
         'id_utilisateur',
     ];
 
-    /** Relations */
+    /**
+     * Casts pour transformer certains champs automatiquement.
+     * ⚠️ Important : 'date' est casté en datetime pour éviter l'erreur
+     * "Call to a member function format() on string".
+     */
+    protected $casts = [
+        'date' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+    ];
 
-    // Relation avec l'utilisateur auteur du commentaire
+    /** Relations */
     public function utilisateur()
     {
         return $this->belongsTo(Utilisateur::class, 'id_utilisateur', 'id_utilisateur');
     }
 
-    // Relation polymorphique : produit, formation ou blog
     public function commentable()
     {
         return $this->morphTo();

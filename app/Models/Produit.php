@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * Class Produit
+ * Représente un produit qui peut recevoir des commentaires.
+ */
 class Produit extends Model
 {
     use HasFactory, SoftDeletes;
@@ -64,5 +68,15 @@ class Produit extends Model
                 $produit->lignesCommande()->delete();
             }
         });
+    }
+
+    /**
+     * Forcer la valeur utilisée dans commentable_type.
+     * ⚠️ Cela évite que Laravel envoie "App\Models\Produit"
+     * et garantit que la base reçoit "PRODUIT".
+     */
+    public function getMorphClass()
+    {
+        return 'PRODUIT';
     }
 }
