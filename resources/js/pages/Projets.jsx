@@ -1,4 +1,6 @@
 import React from "react";
+import "../styles/global.css"; // si ce n’est pas déjà fait
+
 export default function Projets() {
     return (
         <div className="p-6 text-center">

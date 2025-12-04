@@ -11,6 +11,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Carbon\Carbon;
 
 /**
  * Modèle représentant un utilisateur du système.
@@ -52,7 +55,7 @@ class Utilisateur extends Authenticatable
         'email',
         'telephone',
         'mot_de_passe',
-        'role',
+        'role',        // admin, client, manager, editor
         'is_admin',
         'statut',
         'two_factor_code',
@@ -97,6 +100,15 @@ class Utilisateur extends Authenticatable
     }
 
     /**
+     * Mutator pour uniformiser le champ mot_de_passe.
+     * Permet d'utiliser 'password' côté API tout en stockant 'mot_de_passe'.
+     */
+    public function setPasswordAttribute($value): void
+    {
+        $this->attributes['mot_de_passe'] = Hash::make($value);
+    }
+
+    /**
      * Génère un code 2FA temporaire et le stocke.
      *
      * @return void
@@ -104,7 +116,7 @@ class Utilisateur extends Authenticatable
     public function generateTwoFactorCode(): void
     {
         $this->two_factor_code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-        $this->two_factor_expires_at = now()->addMinutes(10);
+        $this->two_factor_expires_at = Carbon::now()->addMinutes(10);
         $this->save();
     }
 

@@ -11,6 +11,11 @@ import Formations from "./pages/Formations";
 import Projets from "./pages/Projets";
 import Actualites from "./pages/Actualites";
 import Contact from "./pages/Contact";
+import Ingenierie from "./pages/Ingenierie";
+import Apropos from "./pages/Apropos";
+import "./styles/global.css"; // chemin relatif selon ton structure
+import "@fortawesome/fontawesome-free/css/all.min.css";
+
 
 function App() {
     return (
@@ -26,6 +31,8 @@ function App() {
                     <Route path="/projets" element={<Projets />} />
                     <Route path="/actualites" element={<Actualites />} />
                     <Route path="/contact" element={<Contact />} />
+                     <Route path="/ingenierie" element={<Ingenierie />} />
+                     <Route path="/apropos" element={<Apropos />} />
                 </Routes>
             </MainLayout>
         </BrowserRouter>
