@@ -6,9 +6,11 @@ import "../styles/home.css"; // 👉 on importe le CSS
 
 export default function Home() {
   const heroSlides = [
-    { src: "/images/hero-1.jpg", alt: "Ingénierie et innovation ISD AFRIK" },
-    { src: "/images/hero-2.jpg", alt: "Solutions sur mesure pour entreprises" },
-    { src: "/images/hero-3.jpg", alt: "Formation et accompagnement" },
+    { src: "/images/home/hero-1.jpg", alt: "Ingénierie et innovation ISD AFRIK" },
+    { src: "/images/home/hero-2.jpg", alt: "Solutions sur mesure pour entreprises" },
+    { src: "/images/home/hero-3.jpg", alt: "Formation et accompagnement" },
+    { src: "/images/home/hero-3.jpg", alt: "Formation et accompagnement" },
+    { src: "/images/home/hero-4.jpg", alt: "nos produit" },
   ];
   const [slideIndex, setSlideIndex] = useState(0);
 

@@ -163,20 +163,36 @@ class UtilisateurController extends Controller
     }
 
     /**
-     * 👤 Récupération du profil de l’utilisateur connecté.
-     */
-    public function profile()
-    {
-        try {
-            $user = $this->auth->profile();
-            return response()->json($user);
-        } catch (\Throwable $e) {
-            return response()->json([
-                'message' => 'Erreur lors de la récupération du profil',
-                'error' => $e->getMessage()
-            ], 500);
-        }
+    
+ * 👤 Récupération du profil de l’utilisateur connecté.
+ */
+public function profile(Request $request)
+{
+    try {
+        $user = $request->user();
+
+        // ✅ Charge les relations si elles existent
+        $user->load(['formations', 'produits', 'commandes']);
+
+        return response()->json([
+            'id_utilisateur' => $user->id_utilisateur,
+            'nom'            => $user->nom,
+            'prenom'         => $user->prenom,
+            'email'          => $user->email,
+            'telephone'      => $user->telephone,
+            'role'           => $user->role,
+            'created_at'     => $user->created_at,
+            'formations'     => $user->formations ?? [],
+            'produits'       => $user->produits ?? [],
+            'commandes'      => $user->commandes ?? [],
+        ]);
+    } catch (\Throwable $e) {
+        return response()->json([
+            'message' => 'Erreur lors de la récupération du profil',
+            'error'   => $e->getMessage()
+        ], 500);
     }
+}
 
     /**
      * 🛠️ Mise à jour du profil utilisateur connecté.

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom"; // ✅ pour redirection
+import { useNavigate } from "react-router-dom";
+import "../styles/login.css"; // ✅ Import du fichier CSS
 
 export default function Login() {
   const [formData, setFormData] = useState({
@@ -10,8 +11,9 @@ export default function Login() {
 
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const [showPassword, setShowPassword] = useState(false); // 👁️ état pour toggle mot de passe
 
-  const navigate = useNavigate(); // ✅ hook de React Router
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -32,14 +34,11 @@ export default function Login() {
         console.log("Status:", res.status);
         console.log("Réponse:", res.data);
 
-        // ✅ Stocker le token si Laravel le renvoie
         if (res.data.token) {
           localStorage.setItem("token", res.data.token);
         }
 
         setSuccess("Connexion réussie ✅");
-
-        // ✅ Redirection vers la page d'accueil
         navigate("/");
       })
       .catch((err) => {
@@ -58,41 +57,55 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 pt-32 px-4">
-      <div className="max-w-md mx-auto bg-white shadow-lg rounded-lg p-8">
-        <h1 className="text-2xl font-bold text-center text-orange-600 mb-6">
-          Connexion
-        </h1>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <input
-            name="email"
-            type="email"
-            placeholder="Email"
-            onChange={handleChange}
-            className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-          />
-          <input
-            type="password"
-            name="mot_de_passe"
-            placeholder="Mot de passe"
-            onChange={handleChange}
-            className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-          />
-          <button
-            type="submit"
-            className="w-full bg-orange-600 text-white py-2 rounded hover:bg-orange-700 transition"
-          >
-            Se connecter
+    <div className="login-container">
+      <div className="login-box">
+        <h1 className="login-title">Connexion</h1>
+        <form onSubmit={handleSubmit} className="login-form">
+          {/* Champ email avec icône */}
+          <div className="input-group">
+            <i className="fas fa-envelope icon"></i>
+            <input
+              name="email"
+              type="email"
+              placeholder="Email"
+              value={formData.email}
+              onChange={handleChange}
+              className="input"
+            />
+          </div>
+
+          {/* Champ mot de passe avec toggle 👁️ */}
+          <div className="input-group">
+            <i className="fas fa-lock icon"></i>
+            <input
+              type={showPassword ? "text" : "password"}
+              name="mot_de_passe"
+              placeholder="Mot de passe"
+              value={formData.mot_de_passe}
+              onChange={handleChange}
+              className="input"
+            />
+            <i
+              className={`fas ${showPassword ? "fa-eye-slash" : "fa-eye"} toggle-icon`}
+              onClick={() => setShowPassword(!showPassword)}
+            ></i>
+          </div>
+
+          <button type="submit" className="submit-btn">
+            <i className="fas fa-sign-in-alt"></i> Se connecter
           </button>
         </form>
 
-        {success && (
-          <div className="mt-4 p-3 bg-green-100 text-green-700 rounded text-sm">
-            ✅ {success}
-          </div>
-        )}
+        {/* 🔗 Lien mot de passe oublié avec icône */}
+        <div className="forgot-password">
+          <a href="/forgot-password" className="forgot-link">
+            <i className="fas fa-question-circle"></i> Mot de passe oublié ?
+          </a>
+        </div>
+
+        {success && <div className="success-msg">✅ {success}</div>}
         {error && (
-          <div className="mt-4 p-3 bg-red-100 text-red-700 rounded text-sm">
+          <div className="error-msg">
             ❌ {typeof error === "object" ? JSON.stringify(error) : error}
           </div>
         )}

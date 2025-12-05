@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
+import "../styles/register.css";
 
 export default function Register() {
   const [formData, setFormData] = useState({
@@ -9,18 +11,22 @@ export default function Register() {
     telephone: "",
     mot_de_passe: "",
     mot_de_passe_confirmation: "",
-    role: "client",
-    is_admin: false
+    role: "client"
   });
 
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [showOverlay, setShowOverlay] = useState(false);
+
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
+    const { name, value } = e.target;
     setFormData({
       ...formData,
-      [name]: type === "checkbox" ? checked : value
+      [name]: value
     });
   };
 
@@ -32,13 +38,27 @@ export default function Register() {
     axios
       .post("http://localhost:8000/api/auth/register", formData)
       .then((res) => {
-        console.log("Status:", res.status);
-        console.log("Réponse:", res.data);
         setSuccess(res.data.message || "Inscription réussie ✅");
+
+        // ✅ Afficher overlay de succès
+        setShowOverlay(true);
+        setTimeout(() => {
+          setShowOverlay(false);
+          navigate("/login"); // ✅ Redirection automatique
+        }, 2000);
+
+        // ✅ Réinitialiser les champs
+        setFormData({
+          nom: "",
+          prenom: "",
+          email: "",
+          telephone: "",
+          mot_de_passe: "",
+          mot_de_passe_confirmation: "",
+          role: "client"
+        });
       })
       .catch((err) => {
-        console.error("Erreur Axios:", err);
-
         if (err.response && err.response.data) {
           setError(
             err.response.data.errors ||
@@ -52,89 +72,106 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 pt-32 px-4">
-      <div className="max-w-md mx-auto bg-white shadow-lg rounded-lg p-8">
-        <h1 className="text-2xl font-bold text-center text-orange-600 mb-6">
-          Créer un compte
-        </h1>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <input
-            name="nom"
-            placeholder="Nom"
-            onChange={handleChange}
-            className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-          />
-          <input
-            name="prenom"
-            placeholder="Prénom"
-            onChange={handleChange}
-            className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-          />
-          <input
-            name="email"
-            type="email"
-            placeholder="Email"
-            onChange={handleChange}
-            className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-          />
-          <input
-            name="telephone"
-            placeholder="Téléphone"
-            onChange={handleChange}
-            className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-          />
-          <input
-            type="password"
-            name="mot_de_passe"
-            placeholder="Mot de passe"
-            onChange={handleChange}
-            className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-          />
-          <input
-            type="password"
-            name="mot_de_passe_confirmation"
-            placeholder="Confirmer mot de passe"
-            onChange={handleChange}
-            className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-          />
-          <select
-            name="role"
-            value={formData.role}
-            onChange={handleChange}
-            className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
-          >
-            <option value="client">Client</option>
-            <option value="admin">Admin</option>
-          </select>
-          <label className="flex items-center space-x-2">
+    <div className="register-container">
+      <div className="register-box">
+        <h1 className="register-title">Créer un compte</h1>
+        <form onSubmit={handleSubmit} className="register-form">
+          <div className="input-group">
+            <i className="fas fa-user icon"></i>
             <input
-              type="checkbox"
-              name="is_admin"
-              checked={formData.is_admin}
+              name="nom"
+              placeholder="Nom"
+              value={formData.nom}
               onChange={handleChange}
-              className="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded"
+              className="input"
             />
-            <span>Admin ?</span>
-          </label>
-          <button
-            type="submit"
-            className="w-full bg-orange-600 text-white py-2 rounded hover:bg-orange-700 transition"
-          >
-            Inscription
-          </button>
+          </div>
+          <div className="input-group">
+            <i className="fas fa-user icon"></i>
+            <input
+              name="prenom"
+              placeholder="Prénom"
+              value={formData.prenom}
+              onChange={handleChange}
+              className="input"
+            />
+          </div>
+          <div className="input-group">
+            <i className="fas fa-envelope icon"></i>
+            <input
+              name="email"
+              type="email"
+              placeholder="Email"
+              value={formData.email}
+              onChange={handleChange}
+              className="input"
+            />
+          </div>
+          <div className="input-group">
+            <i className="fas fa-phone icon"></i>
+            <input
+              name="telephone"
+              placeholder="Téléphone"
+              value={formData.telephone}
+              onChange={handleChange}
+              className="input"
+            />
+          </div>
+
+          {/* Champ mot de passe avec toggle 👁️ */}
+          <div className="input-group">
+            <i className="fas fa-lock icon"></i>
+            <input
+              type={showPassword ? "text" : "password"}
+              name="mot_de_passe"
+              placeholder="Mot de passe"
+              value={formData.mot_de_passe}
+              onChange={handleChange}
+              className="input"
+            />
+            <i
+              className={`fas ${showPassword ? "fa-eye-slash" : "fa-eye"} toggle-icon`}
+              onClick={() => setShowPassword(!showPassword)}
+            ></i>
+          </div>
+
+          {/* Champ confirmation mot de passe avec toggle 👁️ */}
+          <div className="input-group">
+            <i className="fas fa-lock icon"></i>
+            <input
+              type={showConfirm ? "text" : "password"}
+              name="mot_de_passe_confirmation"
+              placeholder="Confirmer mot de passe"
+              value={formData.mot_de_passe_confirmation}
+              onChange={handleChange}
+              className="input"
+            />
+            <i
+              className={`fas ${showConfirm ? "fa-eye-slash" : "fa-eye"} toggle-icon`}
+              onClick={() => setShowConfirm(!showConfirm)}
+            ></i>
+          </div>
+
+          <input type="hidden" name="role" value="client" />
+          <button type="submit" className="submit-btn">Inscription</button>
         </form>
 
-        {success && (
-          <div className="mt-4 p-3 bg-green-100 text-green-700 rounded text-sm">
-            ✅ {success}
-          </div>
-        )}
-        {error && (
-          <div className="mt-4 p-3 bg-red-100 text-red-700 rounded text-sm">
-            ❌ {typeof error === "object" ? JSON.stringify(error) : error}
-          </div>
-        )}
+        <div className="login-redirect">
+          Vous avez déjà un compte ?{" "}
+          <a href="/login" className="login-link">Connectez-vous ici</a>
+        </div>
+
+        {success && <div className="success-msg">✅ {success}</div>}
+        {error && <div className="error-msg">❌ {typeof error === "object" ? JSON.stringify(error) : error}</div>}
       </div>
+
+      {/* ✅ Overlay de succès */}
+      {showOverlay && (
+        <div className="overlay-success">
+          <i className="fas fa-check-circle"></i>
+          <p>Inscription réussie !</p>
+        </div>
+      )}
     </div>
   );
 }
