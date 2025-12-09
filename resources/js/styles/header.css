@@ -33,13 +33,13 @@
   }
   
   .nav-link {
-  color: #001f3f !important; /* bleu foncé forcé */
+  color: #fff !important; /* bleu foncé forcé */
   transition: all 0.3s;
     
   }
   
   .nav-link:hover {
-    color: #fff !important;
+    color: #001f3f!important;
   }
   
   .selectors {

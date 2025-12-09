@@ -11,7 +11,8 @@ export default function Register() {
     telephone: "",
     mot_de_passe: "",
     mot_de_passe_confirmation: "",
-    role: "client"
+    role: "client",
+    id_pays: "" // ✅ correspond au backend
   });
 
   const [error, setError] = useState(null);
@@ -55,15 +56,16 @@ export default function Register() {
           telephone: "",
           mot_de_passe: "",
           mot_de_passe_confirmation: "",
-          role: "client"
+          role: "client",
+          id_pays: ""
         });
       })
       .catch((err) => {
         if (err.response && err.response.data) {
           setError(
             err.response.data.errors ||
-            err.response.data.message ||
-            "Erreur serveur"
+              err.response.data.message ||
+              "Erreur serveur"
           );
         } else {
           setError("Erreur réseau");
@@ -84,6 +86,7 @@ export default function Register() {
               value={formData.nom}
               onChange={handleChange}
               className="input"
+              required
             />
           </div>
           <div className="input-group">
@@ -94,6 +97,7 @@ export default function Register() {
               value={formData.prenom}
               onChange={handleChange}
               className="input"
+              required
             />
           </div>
           <div className="input-group">
@@ -105,6 +109,7 @@ export default function Register() {
               value={formData.email}
               onChange={handleChange}
               className="input"
+              required
             />
           </div>
           <div className="input-group">
@@ -115,10 +120,30 @@ export default function Register() {
               value={formData.telephone}
               onChange={handleChange}
               className="input"
+              required
             />
           </div>
 
-          {/* Champ mot de passe avec toggle 👁️ */}
+          {/* ✅ Sélecteur de pays corrigé */}
+          <div className="input-group">
+            <i className="fas fa-globe icon"></i>
+            <select
+              name="id_pays" // ✅ correspond au backend
+              value={formData.id_pays}
+              onChange={handleChange}
+              className="input"
+              required
+            >
+              <option value="">-- Sélectionnez votre pays --</option>
+              <option value="9">Togo</option>
+              <option value="10">Bénin</option>
+              <option value="11">Burkina Faso</option>
+              <option value="12">Côte d’Ivoire</option>
+              <option value="13">Niger</option>
+            </select>
+          </div>
+
+          {/* Champ mot de passe */}
           <div className="input-group">
             <i className="fas fa-lock icon"></i>
             <input
@@ -128,6 +153,7 @@ export default function Register() {
               value={formData.mot_de_passe}
               onChange={handleChange}
               className="input"
+              required
             />
             <i
               className={`fas ${showPassword ? "fa-eye-slash" : "fa-eye"} toggle-icon`}
@@ -135,7 +161,7 @@ export default function Register() {
             ></i>
           </div>
 
-          {/* Champ confirmation mot de passe avec toggle 👁️ */}
+          {/* Champ confirmation mot de passe */}
           <div className="input-group">
             <i className="fas fa-lock icon"></i>
             <input
@@ -145,6 +171,7 @@ export default function Register() {
               value={formData.mot_de_passe_confirmation}
               onChange={handleChange}
               className="input"
+              required
             />
             <i
               className={`fas ${showConfirm ? "fa-eye-slash" : "fa-eye"} toggle-icon`}

@@ -109,3 +109,6 @@ Route::prefix('commentaires')->group(function () {
     Route::patch('/{id}/restore', [CommentaireController::class, 'restore']);
     Route::delete('/{id}/force', [CommentaireController::class, 'forceDelete']);
 });
+
+Route::post('/auth/update-avatar', [UtilisateurController::class, 'updateAvatar'])
+    ->middleware('auth:sanctum');

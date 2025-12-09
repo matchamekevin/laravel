@@ -1,8 +1,19 @@
 <?php
+
 return [
-    'paths' => ['api/*'],
+    'paths' => ['api/*', 'sanctum/csrf-cookie'],
+    
     'allowed_methods' => ['*'],
-    'allowed_origins' => ['http://localhost:5173'], // ton frontend
+    
+    'allowed_origins' => ['*'],  // En dev, accepter tout
+    
+    'allowed_origins_patterns' => [],
+    
     'allowed_headers' => ['*'],
-    'supports_credentials' => false,
+    
+    'exposed_headers' => [],
+    
+    'max_age' => 0,
+    
+    'supports_credentials' => true,
 ];

@@ -60,7 +60,7 @@
 
 /* === Effet hover sur les options === */
 .dropdown li:hover {
-    background-color: #222;   /* Fond gris foncé au survol */
+    background-color:rgb(224, 216, 216);   /* Fond gris foncé au survol */
 }
 
 /* === Drapeau affiché dans la liste déroulante === */

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * Class Pays
  * Représente un pays enregistré sur la plateforme ISD Afrik.
- * Chaque pays peut avoir plusieurs produits et formations.
+ * Chaque pays peut avoir plusieurs produits, formations et utilisateurs.
  */
 class Pays extends Model
 {
@@ -42,13 +42,19 @@ class Pays extends Model
      * Relations
      */
 
-    // Un pays peut avoir plusieurs produits
+    // ✅ Un pays peut avoir plusieurs utilisateurs
+    public function utilisateurs()
+    {
+        return $this->hasMany(Utilisateur::class, 'id_pays', 'id_pays');
+    }
+
+    // ✅ Un pays peut avoir plusieurs produits
     public function produits()
     {
         return $this->hasMany(Produit::class, 'id_pays', 'id_pays');
     }
 
-    // Un pays peut avoir plusieurs formations
+    // ✅ Un pays peut avoir plusieurs formations
     public function formations()
     {
         return $this->hasMany(Formation::class, 'id_pays', 'id_pays');

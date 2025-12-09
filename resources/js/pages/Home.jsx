@@ -4,6 +4,11 @@ import "../styles/global.css"; // si ce n’est pas déjà fait
 import Footer from "../components/Footer";
 import "../styles/home.css"; // 👉 on importe le CSS
 
+
+
+
+
+
 export default function Home() {
   const heroSlides = [
     { src: "/images/home/hero-1.jpg", alt: "Ingénierie et innovation ISD AFRIK" },

@@ -14,10 +14,14 @@ import Contact from "./pages/Contact";
 import Ingenierie from "./pages/Ingenierie";
 import Apropos from "./pages/Apropos";
 import Profile from "./pages/Profile";
+import EditProfile from "./pages/EditProfile";
+import ChangePassword from "./pages/ChangePassword";
 
-import "./styles/global.css"; // chemin relatif selon ton structure
+import "./styles/global.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 
+// ✅ ajoute l'import de i18n
+import "./i18n";
 
 function App() {
     return (
@@ -33,9 +37,12 @@ function App() {
                     <Route path="/projets" element={<Projets />} />
                     <Route path="/actualites" element={<Actualites />} />
                     <Route path="/contact" element={<Contact />} />
-                     <Route path="/ingenierie" element={<Ingenierie />} />
-                     <Route path="/apropos" element={<Apropos />} />
-                     <Route path="/profile" element={<Profile />} />
+                    <Route path="/ingenierie" element={<Ingenierie />} />
+                    <Route path="/apropos" element={<Apropos />} />
+                    <Route path="/profile" element={<Profile />} />
+                    <Route path="/profile/edit" element={<EditProfile />} />
+                    <Route path="/profile/password" element={<ChangePassword />} />
+
                 </Routes>
             </MainLayout>
         </BrowserRouter>

@@ -7,6 +7,11 @@ use App\Models\Utilisateur;
 use Illuminate\Http\Request;
 use App\Services\AuthService;
 use Illuminate\Validation\Rule;
+use Illuminate\Database\QueryException;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Hash;
+
+
 
 class UtilisateurController extends Controller
 {
@@ -24,93 +29,97 @@ class UtilisateurController extends Controller
      * 📝 Inscription d’un utilisateur (public).
      * Valide les champs et empêche les doublons même en cas de soft delete.
      */
-    public function register(Request $request)
-    {
-        try {
-            $validated = $request->validate([
-                'nom' => 'required|string',
-                'prenom' => 'required|string',
-                'email' => [
-                    'required',
-                    'email',
-                    Rule::unique('utilisateurs', 'email')->whereNull('deleted_at')
-                ],
-                'telephone' => 'required|string',
-                'mot_de_passe' => 'required|string|min:6',
-                'role' => 'required|in:admin,client',
-                'is_admin' => 'boolean'
-            ], [
-                'email.unique' => "Cet email est déjà utilisé par un autre compte actif."
-            ]);
+ 
 
-            $user = $this->auth->register($validated);
+     public function register(Request $request)
+     {
+         try {
+             // ✅ Validation des champs
+             $validated = $request->validate([
+                 'nom' => 'required|string|max:100',
+                 'prenom' => 'required|string|max:100',
+                 'email' => [
+                     'required',
+                     'email',
+                     Rule::unique('utilisateurs', 'email')->whereNull('deleted_at')
+                 ],
+                 'telephone' => 'required|string|max:20',
+                 'mot_de_passe' => 'required|string|min:6|confirmed',
+                 'role' => 'required|in:admin,client',
+                 'is_admin' => 'boolean',
+                 'id_pays' => 'required|exists:pays,id_pays',
+             ], [
+                 'email.unique' => "Cet email est déjà utilisé par un autre compte actif.",
+                 'id_pays.required' => "Le pays est obligatoire.",
+                 'id_pays.exists' => "Le pays sélectionné n'existe pas."
+             ]);
+     
+             // 🔐 Hash du mot de passe
+             $validated['mot_de_passe'] = Hash::make($validated['mot_de_passe']);
+     
+             // 🔗 Création de l’utilisateur
+             $user = Utilisateur::create($validated);
+     
+             return response()->json([
+                 'message' => 'Inscription réussie',
+                 'user' => $user->load('pays') // inclut le pays dans la réponse
+             ], 201);
+     
+         } catch (ValidationException $e) {
+             return response()->json([
+                 'message' => 'Erreur lors de l’inscription',
+                 'errors' => $e->errors()
+             ], 422);
+         } catch (QueryException $e) {
+             if ($e->getCode() == "23000") {
+                 return response()->json([
+                     'message' => 'Erreur lors de l’inscription',
+                     'error' => 'Cet email est déjà utilisé dans la base de données.'
+                 ], 409);
+             }
+             throw $e;
+         } catch (\Throwable $e) {
+             return response()->json([
+                 'message' => 'Erreur inattendue lors de l’inscription',
+                 'error' => $e->getMessage()
+             ], 500);
+         }
+     }
 
-            return response()->json(['message' => 'Inscription réussie', 'user' => $user], 201);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            return response()->json([
-                'message' => 'Erreur lors de l’inscription',
-                'errors' => $e->errors()
-            ], 422);
-        } catch (\Illuminate\Database\QueryException $e) {
-            if ($e->getCode() == 23000) {
-                return response()->json([
-                    'message' => 'Erreur lors de l’inscription',
-                    'error' => 'Cet email est déjà utilisé dans la base de données.'
-                ], 409);
-            }
-            throw $e;
-        } catch (\Throwable $e) {
-            return response()->json([
-                'message' => 'Erreur inattendue lors de l’inscription',
-                'error' => $e->getMessage()
-            ], 500);
-        }
-    }
-
-    /**
+  /**
      * 🔐 Connexion d’un utilisateur (public).
      * Retourne le token ou déclenche la vérification 2FA.
      */
     public function login(Request $request)
-    {
-        try {
-            $credentials = $request->validate([
-                'email' => 'required|email',
-                'mot_de_passe' => 'required|string'
-            ]);
+{
+    // ✅ Étape 1 : validation des champs
+    $credentials = $request->validate([
+        'email' => 'required|email',
+        'mot_de_passe' => 'required|string|min:6',
+    ]);
 
-            $result = $this->auth->login($credentials);
+    // ✅ Étape 2 : recherche de l'utilisateur
+    $user = Utilisateur::where('email', $credentials['email'])->first();
 
-            if (!$result) {
-                return response()->json(['message' => 'Identifiants invalides'], 401);
-            }
-
-            if (isset($result['2fa_required'])) {
-                return response()->json([
-                    'message' => 'Code 2FA requis',
-                    'user_id' => $result['user_id']
-                ], 202);
-            }
-
-            return response()->json([
-                'message' => 'Connexion réussie',
-                'user' => $result['user'],
-                'role' => $result['user']->role,
-                'token' => $result['token']
-            ]);
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            return response()->json([
-                'message' => 'Erreur de validation',
-                'errors' => $e->errors()
-            ], 422);
-        } catch (\Throwable $e) {
-            return response()->json([
-                'message' => 'Erreur serveur',
-                'error' => $e->getMessage()
-            ], 500);
-        }
+    // ✅ Étape 3 : vérification du mot de passe
+    if (!$user || !Hash::check($credentials['mot_de_passe'], $user->mot_de_passe)) {
+        return response()->json([
+            'message' => 'Identifiants invalides'
+        ], 401);
     }
+    // ✅ Étape 4 : génération du token (si tu utilises Sanctum)
+    $token = $user->createToken('authToken')->plainTextToken;
+
+    // ✅ Étape 5 : réponse avec le token et le profil
+    return response()->json([
+        'message' => 'Connexion réussie',
+        'user' => $user->load('pays'), // inclut le pays dans la réponse
+        'token' => $token
+    ], 200);
+}
+
+
 
     /**
      * 🔐 Vérification du code de double authentification (2FA).
@@ -171,9 +180,6 @@ public function profile(Request $request)
     try {
         $user = $request->user();
 
-        // ✅ Charge les relations si elles existent
-        $user->load(['formations', 'produits', 'commandes']);
-
         return response()->json([
             'id_utilisateur' => $user->id_utilisateur,
             'nom'            => $user->nom,
@@ -182,9 +188,15 @@ public function profile(Request $request)
             'telephone'      => $user->telephone,
             'role'           => $user->role,
             'created_at'     => $user->created_at,
-            'formations'     => $user->formations ?? [],
-            'produits'       => $user->produits ?? [],
-            'commandes'      => $user->commandes ?? [],
+            'avatar'         => $user->avatar,
+            'last_login'     => $user->last_login,
+            // 🔹 ajoute le champ id_pays
+            'id_pays'        => $user->id_pays,
+
+            // 🔹 relations si elles existent
+            'formations'     => $user->formations ?? null,
+            'produits'       => $user->produits ?? null,
+            'commandes'      => $user->commandes ?? null,
         ]);
     } catch (\Throwable $e) {
         return response()->json([
@@ -192,9 +204,7 @@ public function profile(Request $request)
             'error'   => $e->getMessage()
         ], 500);
     }
-}
-
-    /**
+}    /**
      * 🛠️ Mise à jour du profil utilisateur connecté.
      * Vérifie l’unicité de l’email même en cas de soft delete.
      */
@@ -389,5 +399,22 @@ public function restore($id)
             'error' => $e->getMessage()
         ], 500);
     }
+}
+
+public function updateAvatar(Request $request)
+{
+    $request->validate([
+        'avatar' => 'required|image|mimes:jpg,jpeg,png|max:2048',
+    ]);
+
+    $path = $request->file('avatar')->store('avatars', 'public');
+
+    $user = $request->user();
+    $user->avatar = $path; // ← stocke le chemin relatif
+    $user->save();
+
+    return response()->json([
+        'avatar' => $path, // ← renvoie bien le chemin
+    ]);
 }
 }
