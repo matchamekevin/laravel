@@ -58,10 +58,7 @@ class UtilisateurController extends Controller
                  'id_pays.exists' => "Le pays sélectionné n'existe pas."
              ]);
      
-             // 🔐 Hash du mot de passe
-             $validated['mot_de_passe'] = Hash::make($validated['mot_de_passe']);
-     
-             // 🔗 Création de l’utilisateur
+             // ✅ Création de l’utilisateur (le mutator du modèle hash automatiquement le mot de passe)
              $user = Utilisateur::create($validated);
      
              return response()->json([
@@ -89,8 +86,6 @@ class UtilisateurController extends Controller
              ], 500);
          }
      }
-
-
   /**
      * 🔐 Connexion d’un utilisateur (public).
      * Retourne le token ou déclenche la vérification 2FA.

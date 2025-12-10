@@ -1,23 +1,27 @@
 import React, { useState } from "react";
-import axios from "axios";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useParams, useSearchParams, useNavigate } from "react-router-dom";
+import api from "../axios"; // 👉 fichier axios centralisé (baseURL = http://localhost:8000/api)
 
 export default function ResetPassword() {
-  const API_BASE = "http://localhost:8000";
+  const { token } = useParams();
+  const [searchParams] = useSearchParams();
+  const email = searchParams.get("email");
   const navigate = useNavigate();
-  const query = new URLSearchParams(useLocation().search);
-  const token = query.get("token");
-  const email = query.get("email");
 
-  const [form, setForm] = useState({
-    password: "",
-    password_confirmation: ""
-  });
+  const [password, setPassword] = useState("");
+  const [passwordConfirmation, setPasswordConfirmation] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmation, setShowConfirmation] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const translateMessage = (key) => {
+    const messages = {
+      "passwords.reset": "Votre mot de passe a été réinitialisé ✅",
+      "passwords.token": "Le jeton de réinitialisation est invalide ❌",
+      "passwords.user": "Aucun utilisateur trouvé avec cet email ❌",
+    };
+    return messages[key] || key;
   };
 
   const handleSubmit = async (e) => {
@@ -26,16 +30,27 @@ export default function ResetPassword() {
     setError("");
 
     try {
-      const res = await axios.post(`${API_BASE}/api/auth/reset-password`, {
+      const res = await api.post("/auth/reset-password", {
         email,
         token,
-        password: form.password,
-        password_confirmation: form.password_confirmation,
+        password,
+        password_confirmation: passwordConfirmation,
       });
-      setMessage(res.data.message);
-      setTimeout(() => navigate("/login"), 1500);
-    } catch {
-      setError("Erreur lors de la réinitialisation ❌");
+
+      setMessage(translateMessage(res.data.message));
+      setPassword("");
+      setPasswordConfirmation("");
+
+      // ✅ Redirection après succès avec message
+      setTimeout(() => {
+        navigate("/login", {
+          state: { success: "Mot de passe réinitialisé ✅" },
+        });
+      }, 2000);
+    } catch (err) {
+      const msg = err.response?.data?.message || "Erreur inconnue ❌";
+      setError(translateMessage(msg));
+      setTimeout(() => setError(""), 4000);
     }
   };
 
@@ -47,24 +62,42 @@ export default function ResetPassword() {
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          <input
-            type="password"
-            name="password"
-            placeholder="Nouveau mot de passe"
-            value={form.password}
-            onChange={handleChange}
-            required
-            className="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-blue-900"
-          />
-          <input
-            type="password"
-            name="password_confirmation"
-            placeholder="Confirmer le mot de passe"
-            value={form.password_confirmation}
-            onChange={handleChange}
-            required
-            className="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-blue-900"
-          />
+          {/* Champ mot de passe */}
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="Nouveau mot de passe"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-900"
+            />
+            <span
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-2.5 cursor-pointer text-gray-500"
+            >
+              {showPassword ? "👁️" : "🙈"}
+            </span>
+          </div>
+
+          {/* Champ confirmation */}
+          <div className="relative">
+            <input
+              type={showConfirmation ? "text" : "password"}
+              placeholder="Confirmer le mot de passe"
+              value={passwordConfirmation}
+              onChange={(e) => setPasswordConfirmation(e.target.value)}
+              required
+              className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-900"
+            />
+            <span
+              onClick={() => setShowConfirmation(!showConfirmation)}
+              className="absolute right-3 top-2.5 cursor-pointer text-gray-500"
+            >
+              {showConfirmation ? "👁️" : "🙈"}
+            </span>
+          </div>
+
           <button
             type="submit"
             className="w-full bg-blue-900 text-white py-3 rounded-md font-semibold hover:bg-blue-700 transition duration-200"

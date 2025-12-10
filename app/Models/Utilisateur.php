@@ -9,6 +9,7 @@ use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Hash;
 use Carbon\Carbon;
+use App\Notifications\CustomResetPasswordNotification;
 
 class Utilisateur extends Authenticatable
 {
@@ -42,20 +43,33 @@ class Utilisateur extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'mot_de_passe' => 'hashed',
             'is_admin' => 'boolean',
             'two_factor_expires_at' => 'datetime',
         ];
     }
 
+    /**
+     * ✅ Indique à Laravel que le champ d'authentification est "mot_de_passe"
+     */
     public function getAuthPassword(): string
     {
         return $this->mot_de_passe;
     }
 
-    public function setPasswordAttribute($value): void
+    /**
+     * ✅ Mutator correct pour hasher "mot_de_passe"
+     */
+    public function setMotDePasseAttribute($value): void
     {
         $this->attributes['mot_de_passe'] = Hash::make($value);
+    }
+
+    /**
+     * ✅ Notification personnalisée pour reset password
+     */
+    public function sendPasswordResetNotification($token, $url = null)
+    {
+        $this->notify(new CustomResetPasswordNotification($token, $url));
     }
 
     public function generateTwoFactorCode(): void

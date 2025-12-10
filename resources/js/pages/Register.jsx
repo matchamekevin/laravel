@@ -12,7 +12,7 @@ export default function Register() {
     mot_de_passe: "",
     mot_de_passe_confirmation: "",
     role: "client",
-    id_pays: "" // ✅ correspond au backend
+    id_pays: ""
   });
 
   const [error, setError] = useState(null);
@@ -25,52 +25,51 @@ export default function Register() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData({
-      ...formData,
+    setFormData((prev) => ({
+      ...prev,
       [name]: value
-    });
+    }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
     setSuccess(null);
 
-    axios
-      .post("http://localhost:8000/api/auth/register", formData)
-      .then((res) => {
-        setSuccess(res.data.message || "Inscription réussie ✅");
+    try {
+      const res = await axios.post("http://localhost:8000/api/auth/register", formData);
 
-        // ✅ Afficher overlay de succès
-        setShowOverlay(true);
-        setTimeout(() => {
-          setShowOverlay(false);
-          navigate("/login"); // ✅ Redirection automatique
-        }, 2000);
+      setSuccess(res.data.message || "Inscription réussie ✅");
+      setShowOverlay(true);
 
-        // ✅ Réinitialiser les champs
-        setFormData({
-          nom: "",
-          prenom: "",
-          email: "",
-          telephone: "",
-          mot_de_passe: "",
-          mot_de_passe_confirmation: "",
-          role: "client",
-          id_pays: ""
+      setTimeout(() => {
+        setShowOverlay(false);
+        navigate("/login", {
+          state: { success: "Compte créé avec succès ✅" },
         });
-      })
-      .catch((err) => {
-        if (err.response && err.response.data) {
-          setError(
-            err.response.data.errors ||
-              err.response.data.message ||
-              "Erreur serveur"
-          );
-        } else {
-          setError("Erreur réseau");
-        }
+      }, 2000);
+
+      setFormData({
+        nom: "",
+        prenom: "",
+        email: "",
+        telephone: "",
+        mot_de_passe: "",
+        mot_de_passe_confirmation: "",
+        role: "client",
+        id_pays: ""
       });
+    } catch (err) {
+      if (err.response?.data) {
+        setError(
+          err.response.data.errors ||
+          err.response.data.message ||
+          "Erreur serveur"
+        );
+      } else {
+        setError("Erreur réseau");
+      }
+    }
   };
 
   return (
@@ -78,6 +77,7 @@ export default function Register() {
       <div className="register-box">
         <h1 className="register-title">Créer un compte</h1>
         <form onSubmit={handleSubmit} className="register-form">
+          {/* Nom */}
           <div className="input-group">
             <i className="fas fa-user icon"></i>
             <input
@@ -89,6 +89,8 @@ export default function Register() {
               required
             />
           </div>
+
+          {/* Prénom */}
           <div className="input-group">
             <i className="fas fa-user icon"></i>
             <input
@@ -100,6 +102,8 @@ export default function Register() {
               required
             />
           </div>
+
+          {/* Email */}
           <div className="input-group">
             <i className="fas fa-envelope icon"></i>
             <input
@@ -112,6 +116,8 @@ export default function Register() {
               required
             />
           </div>
+
+          {/* Téléphone */}
           <div className="input-group">
             <i className="fas fa-phone icon"></i>
             <input
@@ -124,11 +130,11 @@ export default function Register() {
             />
           </div>
 
-          {/* ✅ Sélecteur de pays corrigé */}
+          {/* Pays */}
           <div className="input-group">
             <i className="fas fa-globe icon"></i>
             <select
-              name="id_pays" // ✅ correspond au backend
+              name="id_pays"
               value={formData.id_pays}
               onChange={handleChange}
               className="input"
@@ -143,7 +149,7 @@ export default function Register() {
             </select>
           </div>
 
-          {/* Champ mot de passe */}
+          {/* Mot de passe */}
           <div className="input-group">
             <i className="fas fa-lock icon"></i>
             <input
@@ -161,7 +167,7 @@ export default function Register() {
             ></i>
           </div>
 
-          {/* Champ confirmation mot de passe */}
+          {/* Confirmation mot de passe */}
           <div className="input-group">
             <i className="fas fa-lock icon"></i>
             <input
@@ -189,10 +195,14 @@ export default function Register() {
         </div>
 
         {success && <div className="success-msg">✅ {success}</div>}
-        {error && <div className="error-msg">❌ {typeof error === "object" ? JSON.stringify(error) : error}</div>}
+        {error && (
+          <div className="error-msg">
+            ❌ {typeof error === "object" ? JSON.stringify(error) : error}
+          </div>
+        )}
       </div>
 
-      {/* ✅ Overlay de succès */}
+      {/* Overlay de succès */}
       {showOverlay && (
         <div className="overlay-success">
           <i className="fas fa-check-circle"></i>
