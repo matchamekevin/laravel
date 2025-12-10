@@ -16,6 +16,8 @@ import Apropos from "./pages/Apropos";
 import Profile from "./pages/Profile";
 import EditProfile from "./pages/EditProfile";
 import ChangePassword from "./pages/ChangePassword";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 import "./styles/global.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
@@ -42,6 +44,9 @@ function App() {
                     <Route path="/profile" element={<Profile />} />
                     <Route path="/profile/edit" element={<EditProfile />} />
                     <Route path="/profile/password" element={<ChangePassword />} />
+                    <Route path="/forgot-password" element={<ForgotPassword />} />
+                    <Route path="/reset-password" element={<ResetPassword />} />
+
 
                 </Routes>
             </MainLayout>

@@ -2,12 +2,14 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\UtilisateurController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\ProduitController;
 use App\Http\Controllers\CommandeController;
 use App\Http\Controllers\FormationController;
 use App\Http\Controllers\PaysController;
 use App\Http\Controllers\ImageController;
 use App\Http\Controllers\CommentaireController;
+
 
 // 🏠 Routes de test
 Route::get('/test', fn() => response()->json(['message' => 'API OK']));
@@ -32,6 +34,14 @@ Route::middleware('auth:sanctum')->prefix('auth')->group(function () {
     Route::post('/change-password', [UtilisateurController::class, 'changePassword']); // Changer mot de passe
     Route::delete('/delete-account', [UtilisateurController::class, 'deleteSelf']);   // Supprimer son propre compte
 });
+
+
+
+Route::prefix('auth')->group(function () {
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLink']);
+    Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword']);
+});
+
 
 // ======================================================
 // 🔐 ROUTES ADMIN (gestion des utilisateurs)

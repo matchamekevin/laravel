@@ -10,6 +10,10 @@ use Illuminate\Validation\Rule;
 use Illuminate\Database\QueryException;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+
+
 
 
 
@@ -400,7 +404,7 @@ public function restore($id)
         ], 500);
     }
 }
-
+// ️ Mise à jour de l’avatar de l’utilisateur connecté.
 public function updateAvatar(Request $request)
 {
     $request->validate([
@@ -417,4 +421,5 @@ public function updateAvatar(Request $request)
         'avatar' => $path, // ← renvoie bien le chemin
     ]);
 }
+
 }
