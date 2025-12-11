@@ -12,6 +12,10 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\TwoFactorCodeMail;
+
+
 
 
 
@@ -92,68 +96,84 @@ class UtilisateurController extends Controller
      */
     public function login(Request $request)
 {
-    // ✅ Étape 1 : validation des champs
     $credentials = $request->validate([
         'email' => 'required|email',
         'mot_de_passe' => 'required|string|min:6',
     ]);
 
-    // ✅ Étape 2 : recherche de l'utilisateur
     $user = Utilisateur::where('email', $credentials['email'])->first();
 
-    // ✅ Étape 3 : vérification du mot de passe
     if (!$user || !Hash::check($credentials['mot_de_passe'], $user->mot_de_passe)) {
         return response()->json([
             'message' => 'Identifiants invalides'
         ], 401);
     }
-    // ✅ Étape 4 : génération du token (si tu utilises Sanctum)
+
+    if (in_array($user->role, ['admin', 'super-admin'])) {
+        $user->two_factor_code = rand(100000, 999999);
+        $user->two_factor_expires_at = now()->addMinutes(10);
+        $user->save();
+
+        // ✅ Envoi du code OTP par email
+        Mail::to($user->email)->send(new TwoFactorCodeMail($user));
+
+        return response()->json([
+            'message' => 'Code OTP envoyé à votre email',
+            'user'    => $user->load('pays')
+        ], 200);
+    }
+
     $token = $user->createToken('authToken')->plainTextToken;
 
-    // ✅ Étape 5 : réponse avec le token et le profil
     return response()->json([
         'message' => 'Connexion réussie',
-        'user' => $user->load('pays'), // inclut le pays dans la réponse
-        'token' => $token
+        'user'    => $user->load('pays'),
+        'token'   => $token
     ], 200);
-}
-
-
-
-    /**
+}    /**
      * 🔐 Vérification du code de double authentification (2FA).
      * Active le compte et retourne le token si le code est valide.
      */
     public function verify2FA(Request $request)
-    {
-        try {
-            $data = $request->validate([
-                'user_id' => 'required|integer|exists:utilisateurs,id_utilisateur',
-                'code' => 'required|string|size:6'
-            ]);
+{
+    try {
+        $data = $request->validate([
+            'user_id' => 'required|integer|exists:utilisateurs,id_utilisateur',
+            'code'    => 'required|string|size:6'
+        ]);
 
-            $user = Utilisateur::find($data['user_id']);
-            $result = $this->auth->verifyTwoFactorCode($user, $data['code']);
+        $user = Utilisateur::find($data['user_id']);
 
-            if (!$result) {
-                return response()->json(['message' => 'Code invalide ou expiré'], 403);
-            }
-
-            return response()->json([
-                'message' => '2FA validé',
-                'user' => $result['user'],
-                'role' => $result['user']->role,
-                'token' => $result['token']
-            ]);
-        } catch (\Throwable $e) {
-            return response()->json([
-                'message' => 'Erreur lors de la vérification 2FA',
-                'error' => $e->getMessage()
-            ], 500);
+        // Vérification du code
+        if (!$user || $user->two_factor_code !== $data['code']) {
+            return response()->json(['message' => 'Code invalide'], 403);
         }
-    }
 
-    /**
+        if ($user->two_factor_expires_at->isPast()) {
+            return response()->json(['message' => 'Code expiré'], 403);
+        }
+
+        // Réinitialiser le code
+        $user->two_factor_code = null;
+        $user->two_factor_expires_at = null;
+        $user->save();
+
+        // Générer le token Sanctum
+        $token = $user->createToken('admin-token')->plainTextToken;
+
+        return response()->json([
+            'message' => '2FA validé',
+            'user'    => $user->load('pays'),
+            'role'    => $user->role,
+            'token'   => $token
+        ]);
+    } catch (\Throwable $e) {
+        return response()->json([
+            'message' => 'Erreur lors de la vérification 2FA',
+            'error'   => $e->getMessage()
+        ], 500);
+    }
+}    /**
      * 🔐 Déconnexion de l’utilisateur connecté.
      * Révoque le token actif.
      */
@@ -414,6 +434,28 @@ public function updateAvatar(Request $request)
 
     return response()->json([
         'avatar' => $path, // ← renvoie bien le chemin
+    ]);
+}
+
+public function verify(Request $request)
+{
+    $request->validate([
+        'email' => 'required|email',
+        'code'  => 'required|numeric',
+    ]);
+
+    $user = Utilisateur::where('email', $request->email)->first();
+
+    if (!$user || $user->two_factor_code != $request->code || now()->greaterThan($user->two_factor_expires_at)) {
+        return response()->json(['message' => 'Code OTP invalide ou expiré'], 401);
+    }
+
+    $token = $user->createToken('authToken')->plainTextToken;
+
+    return response()->json([
+        'message' => 'Connexion réussie',
+        'token'   => $token,
+        'user'    => $user->load('pays'),
     ]);
 }
 
