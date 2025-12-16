@@ -5,7 +5,10 @@ import i18n from "../i18n";
 import CountrySelector from "./CountrySelector";
 import LanguageSelector from "./LanguageSelector";
 import "../styles/header.css";
+import "../../css/app.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
+
+
 
 export default function Header() {
   const { t } = useTranslation();

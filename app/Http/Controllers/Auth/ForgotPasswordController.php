@@ -61,4 +61,10 @@ class ForgotPasswordController extends Controller
             ? response()->json(['message' => __($status)], 200)
             : response()->json(['message' => __($status)], 400);
     }
+
+    public function showResetForm(Request $request, $token)
+    {
+        $frontendUrl = env('APP_FRONTEND_URL', env('APP_URL', 'http://localhost:5173'));
+        return redirect("{$frontendUrl}/reset-password/{$token}?email=" . urlencode($request->email));
+    }
 }

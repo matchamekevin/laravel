@@ -19,10 +19,8 @@ import ChangePassword from "./pages/ChangePassword";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 
-import "./styles/global.css";
+import "../css/app.css"; // ✅ Tailwind
 import "@fortawesome/fontawesome-free/css/all.min.css";
-
-// ✅ ajoute l'import de i18n
 import "./i18n";
 
 function App() {
@@ -47,8 +45,6 @@ function App() {
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
                     <Route path="/reset-password/:token" element={<ResetPassword />} />
-
-
                 </Routes>
             </MainLayout>
         </BrowserRouter>

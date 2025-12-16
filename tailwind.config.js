@@ -1,18 +1,22 @@
-/** @type {import('tailwindcss').Config} */ 
-export default { 
-  content: ["./resources/**/*.blade.php","./resources/**/*.js","./resources/**/*.vue"], 
-  theme: { 
-    extend: { 
-      colors: { 
-        corporate: { 
-          blue: "#172243", 
-          orange: "#fb9c08", 
-        }, 
-      }, 
-      fontFamily: { 
-        corbel: ["Corbel","sans-serif"], 
-      }, 
-    }, 
-  }, 
-  plugins: [], 
-} 
+import defaultTheme from 'tailwindcss/defaultTheme';
+import forms from '@tailwindcss/forms';
+
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    './resources/views/**/*.blade.php',   // Blade templates
+    './resources/js/**/*.js',             // React JS
+    './resources/js/**/*.jsx',            // React JSX
+    './resources/js/**/*.tsx',            // React TSX
+    './app/Filament/**/*.php',            // Filament classes
+    './resources/filament/**/*.php',      // Filament resources
+  ],
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+      },
+    },
+  },
+  plugins: [forms],
+}

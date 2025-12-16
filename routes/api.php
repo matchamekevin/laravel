@@ -9,8 +9,7 @@ use App\Http\Controllers\FormationController;
 use App\Http\Controllers\PaysController;
 use App\Http\Controllers\ImageController;
 use App\Http\Controllers\CommentaireController;
-use App\Http\Controllers\AdminController;
-
+// use App\Http\Controllers\AdminController; // ❌ Désactivé car Filament gère déjà /admin
 
 // 🏠 Routes de test
 Route::get('/test', fn() => response()->json(['message' => 'API OK']));
@@ -42,10 +41,12 @@ Route::middleware('auth:sanctum')->prefix('auth')->group(function () {
 // ======================================================
 // 🛡️ ROUTES ADMIN (back-office)
 // ======================================================
+// ❌ Tout ce bloc est commenté car Filament gère déjà /admin
+/*
 Route::middleware(['auth:sanctum', 'isAdmin'])->prefix('admin')->group(function () {
-    Route::get('/dashboard', [AdminController::class, 'index']);   // ✅ Dashboard stats
-    Route::get('/logs', [AdminController::class, 'logs']);         // ✅ Logs
-    Route::post('/create-admin', [AdminController::class, 'createAdmin']); // ✅ Création admin
+    Route::get('/dashboard', [AdminController::class, 'index']);   // Dashboard stats
+    Route::get('/logs', [AdminController::class, 'logs']);         // Logs
+    Route::post('/create-admin', [AdminController::class, 'createAdmin']); // Création admin
 
     // Gestion des utilisateurs
     Route::get('/utilisateurs', [UtilisateurController::class, 'index']);
@@ -61,6 +62,7 @@ Route::middleware(['auth:sanctum', 'isAdmin'])->prefix('admin')->group(function 
     Route::apiResource('/products', ProduitController::class);
     Route::put('/products/{id}/restore', [ProduitController::class, 'restore']);
 });
+*/
 
 // ======================================================
 // 👤 ROUTES CLIENT
@@ -100,23 +102,24 @@ Route::prefix('commentaires')->group(function () {
 // ======================================================
 // 🛠️ DEBUG (à supprimer en production)
 // ======================================================
-Route::get('/debug/2fa/{id}', function ($id) {
-    $user = \App\Models\Utilisateur::find($id);
-    return response()->json([
-        'code'       => $user?->two_factor_code,
-        'expires_at' => $user?->two_factor_expires_at,
-    ]);
-});
+//Route::get('/debug/2fa/{id}', function ($id) {
+ //   $user = \App\Models\Utilisateur::find($id);
+  //  return response()->json([
+      //  'code'       => $user?->two_factor_code,
+        //'expires_at' => $user?->two_factor_expires_at,
+    //]);
+//});
 
 // ======================================================
 // 🦸 SUPER ADMIN
 // ======================================================
+// ❌ Commenté aussi car doublon avec Filament
+/*
 Route::middleware(['auth:sanctum', 'isSuperAdmin'])->prefix('super-admin')->group(function () {
     Route::get('/dashboard', fn() => response()->json(['message' => 'Bienvenue Super Admin']));
     Route::get('/logs', [AdminController::class, 'logs']);
-    Route::post('/create-admin', [AdminController::class, 'createAdmin']); // ✅ corrigé
+    Route::post('/create-admin', [AdminController::class, 'createAdmin']);
 });
+*/
 
-
-
-Route::post('/auth/verify', [UtilisateurController::class, 'verify']);
+//Route::post('/auth/verify', [UtilisateurController::class, 'verify']);

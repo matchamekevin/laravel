@@ -21,6 +21,7 @@ use App\Mail\TwoFactorCodeMail;
 
 
 
+
 class UtilisateurController extends Controller
 {
     protected AuthService $auth;
@@ -227,37 +228,49 @@ public function profile(Request $request)
      * 🛠️ Mise à jour du profil utilisateur connecté.
      * Vérifie l’unicité de l’email même en cas de soft delete.
      */
+
+    
     public function updateProfile(Request $request)
     {
         try {
             $validated = $request->validate([
-                'nom' => 'nullable|string',
-                'prenom' => 'nullable|string',
+                'nom'       => 'nullable|string',
+                'prenom'    => 'nullable|string',
                 'telephone' => 'nullable|string',
-                'email' => [
+                'email'     => [
                     'nullable',
                     'email',
                     Rule::unique('utilisateurs', 'email')
                         ->ignore(auth()->id(), 'id_utilisateur')
                         ->whereNull('deleted_at')
-                ]
+                ],
+                'mot_de_passe' => 'nullable|string|min:6|confirmed', 
+                // ⚠️ ajoute un champ "mot_de_passe_confirmation" côté frontend
             ]);
-
+    
             $user = auth()->user();
-            $user->update($validated);
-
+    
+            // ✅ Mise à jour des champs classiques
+            $user->fill($validated);
+    
+            // ✅ Si un nouveau mot de passe est fourni, on le hash
+            if (!empty($validated['mot_de_passe'])) {
+                $user->mot_de_passe = Hash::make($validated['mot_de_passe']);
+            }
+    
+            $user->save();
+    
             return response()->json([
-                'message' => 'Profil mis à jour',
+                'message'     => 'Profil mis à jour',
                 'utilisateur' => $user
             ]);
         } catch (\Throwable $e) {
             return response()->json([
                 'message' => 'Erreur lors de la mise à jour du profil',
-                'error' => $e->getMessage()
+                'error'   => $e->getMessage()
             ], 500);
         }
     }
-
     /**
      * 🔐 Changement du mot de passe de l’utilisateur connecté.
      * Vérifie l’ancien mot de passe avant mise à jour.

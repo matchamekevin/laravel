@@ -1,58 +1,68 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+// // import React, { useEffect, useState } from "react";
+// import axios from "axios";
 
-export default function AdminDashboard() {
-  const [stats, setStats] = useState({});
-  const [error, setError] = useState("");
+// function AdminDashboard() {
+//   const [stats, setStats] = useState(null);
+//   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    const token = localStorage.getItem("adminToken"); // ✅ récupère le token
+//   useEffect(() => {
+//     console.log("🔄 AdminDashboard monté");
 
-    axios
-      .get("/api/admin/dashboard", {
-        headers: {
-          Authorization: `Bearer ${token}`, // ✅ ajoute le token
-        },
-      })
-      .then((res) => setStats(res.data))
-      .catch((err) => {
-        setError(err.response?.data?.message || "Erreur d'accès au dashboard");
-      });
-  }, []);
+//     const token = localStorage.getItem("adminToken");
+//     console.log("📦 Token récupéré :", token);
 
-  return (
-    <>
-      <style>{`
-        .dashboard-wrapper { padding: 2rem; }
-        .dashboard-title { font-size: 2rem; font-weight: bold; margin-bottom: 2rem; color: #0f1e4a; }
-        .dashboard-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-        .card { background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: transform 0.2s ease, box-shadow 0.2s ease; }
-        .card:hover { transform: translateY(-4px); box-shadow: 0 6px 16px rgba(0,0,0,0.15); }
-        .card h2 { font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem; color: #333; }
-        .card p { font-size: 2rem; font-weight: bold; color: #0f1e4a; }
-        .error { color: red; margin-top: 1rem; }
-      `}</style>
+//     if (!token) {
+//       setError("Veuillez vous reconnecter");
+//       return;
+//     }
 
-      <div className="dashboard-wrapper">
-        <h1 className="dashboard-title">Tableau de bord Admin</h1>
+//     axios
+//       .get("http://localhost:8000/api/admin/dashboard", {
+//         headers: {
+//           Authorization: `Bearer ${token}`,
+//           Accept: "application/json",
+//         },
+//       })
+//       .then((res) => {
+//         console.log("✅ Réponse API reçue :", res.data);
+//         setStats(res.data);
+//       })
+//       .catch((err) => {
+//         console.error("❌ Erreur API :", err);
+//         if (err.response) {
+//           if (err.response.status === 401) {
+//             setError("Non authentifié. Veuillez vous reconnecter.");
+//           } else if (err.response.status === 403) {
+//             setError("Accès réservé aux administrateurs.");
+//           } else {
+//             setError(err.response.data.message || "Erreur API");
+//           }
+//         } else {
+//           setError("Impossible de contacter le serveur");
+//         }
+//       });
+//   }, []);
 
-        {error && <p className="error">{error}</p>}
+//   if (error) return <p className="text-red-600">{error}</p>;
+//   if (!stats) return <p>Chargement...</p>;
 
-        <div className="dashboard-grid">
-          <div className="card">
-            <h2>Utilisateurs</h2>
-            <p>{stats.utilisateurs_total}</p>
-          </div>
-          <div className="card">
-            <h2>Admins</h2>
-            <p>{stats.admins_total}</p>
-          </div>
-          <div className="card">
-            <h2>Formations</h2>
-            <p>{stats.formations_total}</p>
-          </div>
-        </div>
-      </div>
-    </>
-  );
-}
+//   return (
+//     <div className="p-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+//       {[
+//         { label: "Utilisateurs", value: stats.utilisateurs_total },
+//         { label: "Clients", value: stats.clients_total },
+//         { label: "Admins", value: stats.admins_total },
+//         { label: "Super Admins", value: stats.super_admins_total },
+//         { label: "Commandes", value: stats.commandes_total },
+//         { label: "Formations", value: stats.formations_total },
+//       ].map((item, index) => (
+//         <div key={index} className="bg-white shadow rounded p-4">
+//           <h2 className="text-lg font-bold">{item.label}</h2>
+//           <p>{item.value}</p>
+//         </div>
+//       ))}
+//     </div>
+//   );
+// }
+
+// export default AdminDashboard;

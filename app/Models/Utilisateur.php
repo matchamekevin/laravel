@@ -10,8 +10,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Hash;
 use Carbon\Carbon;
 use App\Notifications\CustomResetPasswordNotification;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 
-class Utilisateur extends Authenticatable
+class Utilisateur extends Authenticatable implements FilamentUser
 {
     use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
@@ -29,7 +31,8 @@ class Utilisateur extends Authenticatable
         'statut',
         'two_factor_code',
         'two_factor_expires_at',
-        'id_pays' // ✅ ajout du champ pays
+        'id_pays',
+        'remember_token',
     ];
 
     protected $hidden = [
@@ -39,39 +42,39 @@ class Utilisateur extends Authenticatable
         'two_factor_expires_at',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'is_admin' => 'boolean',
-            'two_factor_expires_at' => 'datetime',
-        ];
-    }
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+        'is_admin' => 'boolean',
+        'statut' => 'boolean',
+        'two_factor_expires_at' => 'datetime',
+    ];
 
     /**
-     * ✅ Indique à Laravel que le champ d'authentification est "mot_de_passe"
+     * Authentification : mot de passe personnalisé
      */
     public function getAuthPassword(): string
     {
         return $this->mot_de_passe;
     }
 
-    /**
-     * ✅ Mutator correct pour hasher "mot_de_passe"
-     */
     public function setMotDePasseAttribute($value): void
     {
-        $this->attributes['mot_de_passe'] = Hash::make($value);
+        if (!empty($value)) {
+            $this->attributes['mot_de_passe'] = Hash::make($value);
+        }
     }
 
     /**
-     * ✅ Notification personnalisée pour reset password
+     * Notifications de reset password
      */
-    public function sendPasswordResetNotification($token, $url = null)
+    public function sendPasswordResetNotification($token, $url = null): void
     {
         $this->notify(new CustomResetPasswordNotification($token, $url));
     }
 
+    /**
+     * Gestion du 2FA
+     */
     public function generateTwoFactorCode(): void
     {
         $this->two_factor_code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
@@ -86,9 +89,60 @@ class Utilisateur extends Authenticatable
         $this->save();
     }
 
-    /** ✅ Relation avec la table pays */
+    /**
+     * Relation avec Pays
+     */
     public function pays()
     {
         return $this->belongsTo(Pays::class, 'id_pays', 'id_pays');
+    }
+
+    /**
+     * Autorisation Filament - Méthode requise par FilamentUser
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->is_admin === true && $this->statut === true;
+    }
+
+    /**
+     * Ancienne méthode (gardée pour compatibilité)
+     */
+    public function canAccessFilament(): bool
+    {
+        return $this->canAccessPanel(Panel::make());
+    }
+
+    /**
+     * Nom affiché dans Filament - CORRIGÉ
+     */
+    public function getFilamentName(): string
+    {
+        // Construire le nom complet
+        $fullName = trim(($this->prenom ?? '') . ' ' . ($this->nom ?? ''));
+        
+        // Si le nom complet n'est pas vide, le retourner
+        if (!empty($fullName)) {
+            return $fullName;
+        }
+        
+        // Sinon, retourner l'email ou un fallback
+        return $this->email ?? 'Utilisateur #' . $this->id_utilisateur;
+    }
+
+    /**
+     * Alias pour la compatibilité avec d'autres parties du code
+     */
+    public function getUserName(): string
+    {
+        return $this->getFilamentName();
+    }
+
+    /**
+     * Attribut virtuel 'name' pour la compatibilité Laravel standard
+     */
+    public function getNameAttribute(): string
+    {
+        return $this->getFilamentName();
     }
 }
