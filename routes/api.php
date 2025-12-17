@@ -22,6 +22,8 @@ Route::prefix('auth')->group(function () {
     Route::post('/register', [UtilisateurController::class, 'register']);
     Route::post('/login', [UtilisateurController::class, 'login']);
     Route::post('/verify-2fa', [UtilisateurController::class, 'verify2FA']);
+    Route::post('/resend-2fa', [UtilisateurController::class, 'resend2FACode']); // ✅ AJOUTÉ
+
     Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLink']);
     Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword']);
 });

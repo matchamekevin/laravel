@@ -1,21 +1,14 @@
 import React, { useEffect, useState } from "react";
-import "../styles/global.css"; // si ce n’est pas déjà fait
-
+import "../styles/global.css";
 import Footer from "../components/Footer";
-import "../styles/home.css"; // 👉 on importe le CSS
-
-
-
-
-
+import "../styles/home.css";
 
 export default function Home() {
   const heroSlides = [
     { src: "/images/home/hero-1.jpg", alt: "Ingénierie et innovation ISD AFRIK" },
     { src: "/images/home/hero-2.jpg", alt: "Solutions sur mesure pour entreprises" },
     { src: "/images/home/hero-3.jpg", alt: "Formation et accompagnement" },
-    { src: "/images/home/hero-3.jpg", alt: "Formation et accompagnement" },
-    { src: "/images/home/hero-4.jpg", alt: "nos produit" },
+    { src: "/images/home/hero-4.jpg", alt: "Nos produits" },
   ];
   const [slideIndex, setSlideIndex] = useState(0);
 
@@ -33,6 +26,18 @@ export default function Home() {
     { title: "Présence régionale et réactivité", desc: "Support local, délais réduits.", icon: "⚡" },
     { title: "Engagement envers la formation", desc: "Montée en compétence continue.", icon: "📈" },
     { title: "Fiabilité et qualité", desc: "Livrables testés et conformes.", icon: "✅" },
+  ];
+
+  const offers = [
+    { title: "Pack Digital Starter", desc: "Site vitrine + hébergement 1 an", price: "99 000 FCFA", icon: "🚀" },
+    { title: "Pack Gestion PME", desc: "ERP + formation utilisateurs", price: "249 000 FCFA", icon: "📊" },
+    { title: "Pack Formation Express", desc: "Modules certifiants en 2 semaines", price: "149 000 FCFA", icon: "🎓" },
+  ];
+
+  const promotions = [
+    { title: "Promo Fin d’année", desc: "Réduction -20% sur nos solutions ERP", icon: "🎉" },
+    { title: "Offre spéciale étudiants", desc: "Formations à moitié prix", icon: "📚" },
+    { title: "Bonus partenaires", desc: "1 mois gratuit de support technique", icon: "🤝" },
   ];
 
   const sectors = [
@@ -69,7 +74,7 @@ export default function Home() {
           <h1>L’excellence au service de votre transformation digitale</h1>
           <p>Ingénierie, solutions sur mesure, formation et projets innovants pour accélérer votre croissance.</p>
           <div className="hero-buttons">
-            <a href="#sectors" className="btn-primary">Découvrir nos secteurs</a>
+            <a href="#offers" className="btn-primary">Nos Offres</a>
             <a href="#products" className="btn-secondary">Voir nos produits</a>
           </div>
         </div>
@@ -89,6 +94,37 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Offres */}
+      <section id="offers" className="offers">
+        <h2>Nos Offres</h2>
+        <div className="cards">
+          {offers.map((o, idx) => (
+            <div key={idx} className="card">
+              <div className="icon">{o.icon}</div>
+              <h3>{o.title}</h3>
+              <p>{o.desc}</p>
+              <p className="price">{o.price}</p>
+              <a href="/contact" className="btn-primary">Je profite</a>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Promotions */}
+      <section id="promotions" className="promotions">
+        <h2>Promotions</h2>
+        <div className="cards">
+          {promotions.map((p, idx) => (
+            <div key={idx} className="card highlight">
+              <div className="icon">{p.icon}</div>
+              <h3>{p.title}</h3>
+              <p>{p.desc}</p>
+              <a href="/boutique" className="btn-secondary">Voir détails</a>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Secteurs */}
       <section id="sectors" className="sectors">
         <h2>Nos secteurs d’activité</h2>
@@ -99,6 +135,24 @@ export default function Home() {
               <h3>{s.title}</h3>
               <p>{s.desc}</p>
               <a href={`/secteur/${encodeURIComponent(s.title.toLowerCase())}`} className="link">En savoir plus</a>
+            </div>
+          ))}
+        </div>
+      </section>
+
+            {/* Produits phares */}
+            <section id="products" className="products">
+        <h2>Produits phares</h2>
+        <div className="cards">
+          {featuredProducts.map((p, i) => (
+            <div key={i} className="card">
+              <img src={p.img} alt={p.title} className="product-img" />
+              <h3>{p.title}</h3>
+              <p>{p.price}</p>
+              <div className="actions">
+                <a href={`/produit/${i}`} className="btn-primary">Voir</a>
+                <a href="/boutique" className="btn-secondary">Boutique</a>
+              </div>
             </div>
           ))}
         </div>
@@ -157,6 +211,7 @@ export default function Home() {
 
       {/* Partenaires */}
       <section className="partners">
+        <h2>Nos partenaires</h2>
         <div className="logos">
           {partners.map((logo, i) => (
             <img key={i} src={logo} alt={`Partenaire ${i + 1}`} />
@@ -164,25 +219,8 @@ export default function Home() {
         </div>
       </section>
 
-           {/* Produits phares */}
-           <section id="products" className="products">
-        <h2>Produits phares</h2>
-        <div className="cards">
-          {featuredProducts.map((p, i) => (
-            <div key={i} className="card">
-              <img src={p.img} alt={p.title} className="product-img" />
-              <h3>{p.title}</h3>
-              <p>{p.price}</p>
-              <div className="actions">
-                <a href={`/produit/${i}`} className="btn-primary">Voir</a>
-                <a href="/boutique" className="btn-secondary">Boutique</a>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-            {/* Footer */}
-           
+      {/* Footer */}
+      <Footer />
     </div>
   );
 }

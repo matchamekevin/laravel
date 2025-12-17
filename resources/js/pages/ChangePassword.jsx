@@ -37,17 +37,15 @@ export default function ChangePassword() {
 
       setSuccess(res.data.message);
 
-      // ✅ Sécurité : déconnexion après succès
       setTimeout(() => {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
         navigate("/login");
       }, 1500);
-
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Erreur lors du changement du mot de passe"
+          "Erreur lors du changement du mot de passe"
       );
     } finally {
       setLoading(false);
@@ -55,91 +53,191 @@ export default function ChangePassword() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
-      <div className="w-full max-w-md bg-white rounded-xl shadow-lg p-6">
-        <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
-          🔐 Changer le mot de passe
-        </h2>
+    <>
+      {/* ===== CSS INTÉGRÉ ===== */}
+      <style>{`
+        .page {
+          min-height: 100vh;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          background-color: #f3f4f6;
+          padding: 16px;
+        }
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Ancien mot de passe */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Ancien mot de passe
-            </label>
-            <input
-              type={show ? "text" : "password"}
-              value={oldPassword}
-              onChange={(e) => setOldPassword(e.target.value)}
-              required
-              className="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
-            />
-          </div>
+        .card {
+          width: 100%;
+          max-width: 420px;
+          background: #ffffff;
+          border-radius: 14px;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+          padding: 24px;
+        }
 
-          {/* Nouveau mot de passe */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Nouveau mot de passe
-            </label>
-            <input
-              type={show ? "text" : "password"}
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              required
-              minLength={6}
-              className="mt-1 w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
-            />
-          </div>
+        .title {
+          text-align: center;
+          font-size: 22px;
+          font-weight: 700;
+          margin-bottom: 24px;
+          color: #1f2937;
+        }
 
-          {/* Show password */}
-          <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={show}
-              onChange={() => setShow(!show)}
-              className="rounded"
-            />
-            <span className="text-sm text-gray-600">
-              Afficher les mots de passe
-            </span>
-          </div>
+        .form {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+        }
 
-          {/* Messages */}
-          {error && (
-            <div className="text-red-600 text-sm bg-red-100 p-2 rounded">
-              ❌ {error}
+        label {
+          font-size: 14px;
+          font-weight: 600;
+          color: #374151;
+          margin-bottom: 4px;
+          display: block;
+        }
+
+        .input {
+          width: 100%;
+          padding: 10px 14px;
+          border: 1px solid #d1d5db;
+          border-radius: 8px;
+          font-size: 14px;
+        }
+
+        .input:focus {
+          outline: none;
+          border-color: #1e3a8a;
+          box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.2);
+        }
+
+        .show {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 13px;
+          color: #4b5563;
+        }
+
+        .message-error {
+          background: #fee2e2;
+          color: #b91c1c;
+          padding: 10px;
+          border-radius: 6px;
+          font-size: 13px;
+        }
+
+        .message-success {
+          background: #dcfce7;
+          color: #15803d;
+          padding: 10px;
+          border-radius: 6px;
+          font-size: 13px;
+        }
+
+        .actions {
+          display: flex;
+          gap: 12px;
+          margin-top: 8px;
+        }
+
+        .btn-primary {
+          flex: 1;
+          background-color: #1e3a8a;
+          color: white;
+          padding: 10px;
+          border-radius: 8px;
+          font-weight: 600;
+          border: none;
+          cursor: pointer;
+          transition: background-color 0.2s;
+        }
+
+        .btn-primary:hover {
+          background-color: #1e40af;
+        }
+
+        .btn-primary:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+
+        .btn-secondary {
+          flex: 1;
+          background-color: #e0e7ff;
+          color: #1e3a8a;
+          padding: 10px;
+          border-radius: 8px;
+          font-weight: 600;
+          border: none;
+          cursor: pointer;
+          transition: background-color 0.2s;
+        }
+
+        .btn-secondary:hover {
+          background-color: #c7d2fe;
+        }
+      `}</style>
+
+      <div className="page">
+        <div className="card">
+          <h2 className="title">🔐 Changer le mot de passe</h2>
+
+          <form onSubmit={handleSubmit} className="form">
+            <div>
+              <label>Ancien mot de passe</label>
+              <input
+                type={show ? "text" : "password"}
+                value={oldPassword}
+                onChange={(e) => setOldPassword(e.target.value)}
+                required
+                className="input"
+              />
             </div>
-          )}
 
-          {success && (
-            <div className="text-green-600 text-sm bg-green-100 p-2 rounded">
-              ✅ {success}
+            <div>
+              <label>Nouveau mot de passe</label>
+              <input
+                type={show ? "text" : "password"}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                required
+                minLength={6}
+                className="input"
+              />
             </div>
-          )}
 
-          {/* Actions */}
-          <div className="flex gap-3 pt-2">
-  <button
-    type="submit"
-    disabled={loading}
-    className="flex-1 bg-blue-900 text-white py-2 rounded-lg 
-               hover:bg-blue-800 transition disabled:opacity-50"
-  >
-    {loading ? "Modification..." : "Changer"}
-  </button>
+            <div className="show">
+              <input
+                type="checkbox"
+                checked={show}
+                onChange={() => setShow(!show)}
+              />
+              <span>Afficher les mots de passe</span>
+            </div>
 
-  <button
-    type="button"
-    onClick={() => navigate("/profile")}
-    className="flex-1 bg-blue-100 text-blue-900 py-2 rounded-lg 
-               hover:bg-blue-200 transition"
-  >
-    Annuler
-  </button>
-</div>
+            {error && <div className="message-error">❌ {error}</div>}
+            {success && <div className="message-success">✅ {success}</div>}
 
-        </form>
+            <div className="actions">
+              <button
+                type="submit"
+                disabled={loading}
+                className="btn-primary"
+              >
+                {loading ? "Modification..." : "Changer"}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate("/profile")}
+                className="btn-secondary"
+              >
+                Annuler
+              </button>
+            </div>
+          </form>
         </div>
-    </div>
+      </div>
+    </>
   );
 }

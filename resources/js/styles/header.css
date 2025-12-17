@@ -134,4 +134,66 @@
 }
 
 
+/* ====== ACCOUNT (Utilisateur connecté) ====== */
+
+.account {
+  position: relative;
+}
+
+.account-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #ffffff;
+  color: #080F70;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.account-btn:hover {
+  background-color: #080F70;
+  color: #ffffff;
+}
+
+.account-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 8px;
+  width: 220px;
+  background: #ffffff;
+  color: #080F70;
+  border-radius: 6px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  max-height: 240px;
+  overflow-y: auto;
+  z-index: 50;
+  padding: 4px 0;
+}
+
+.account-menu li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.account-menu li:hover {
+  background-color: #f3f4f6;
+  color: #1e3a8a;
+}
+
+.account-menu i {
+  width: 18px;
+  text-align: center;
+  font-size: 14px;
+}
+
+
 }

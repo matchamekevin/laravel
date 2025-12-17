@@ -29,10 +29,13 @@ class Utilisateur extends Authenticatable implements FilamentUser
         'role',
         'is_admin',
         'statut',
+        'two_factor_enabled',      // ✅ ajouté
         'two_factor_code',
         'two_factor_expires_at',
         'id_pays',
         'remember_token',
+        'admin_role',
+        'last_login',              // ✅ pour tracer la dernière connexion
     ];
 
     protected $hidden = [
@@ -43,15 +46,15 @@ class Utilisateur extends Authenticatable implements FilamentUser
     ];
 
     protected $casts = [
-        'email_verified_at' => 'datetime',
-        'is_admin' => 'boolean',
-        'statut' => 'boolean',
+        'email_verified_at'     => 'datetime',
+        'is_admin'              => 'boolean',
+        'statut'                => 'boolean',
+        'two_factor_enabled'    => 'boolean',   // ✅ ajouté
         'two_factor_expires_at' => 'datetime',
+        'last_login'            => 'datetime',  // ✅ cast ajouté
     ];
 
-    /**
-     * Authentification : mot de passe personnalisé
-     */
+    /** Authentification : mot de passe personnalisé */
     public function getAuthPassword(): string
     {
         return $this->mot_de_passe;
@@ -64,17 +67,13 @@ class Utilisateur extends Authenticatable implements FilamentUser
         }
     }
 
-    /**
-     * Notifications de reset password
-     */
+    /** Notifications de reset password */
     public function sendPasswordResetNotification($token, $url = null): void
     {
         $this->notify(new CustomResetPasswordNotification($token, $url));
     }
 
-    /**
-     * Gestion du 2FA
-     */
+    /** Gestion du 2FA */
     public function generateTwoFactorCode(): void
     {
         $this->two_factor_code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
@@ -89,60 +88,50 @@ class Utilisateur extends Authenticatable implements FilamentUser
         $this->save();
     }
 
-    /**
-     * Relation avec Pays
-     */
+    public function hasValidTwoFactorCode(string $code): bool
+    {
+        return $this->two_factor_code === $code
+            && $this->two_factor_expires_at
+            && Carbon::now()->lessThanOrEqualTo($this->two_factor_expires_at);
+    }
+
+    /** Relation avec Pays */
     public function pays()
     {
         return $this->belongsTo(Pays::class, 'id_pays', 'id_pays');
     }
 
-    /**
-     * Autorisation Filament - Méthode requise par FilamentUser
-     */
+    /** Autorisation Filament */
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->is_admin === true && $this->statut === true;
     }
 
-    /**
-     * Ancienne méthode (gardée pour compatibilité)
-     */
-    public function canAccessFilament(): bool
-    {
-        return $this->canAccessPanel(Panel::make());
-    }
-
-    /**
-     * Nom affiché dans Filament - CORRIGÉ
-     */
+    /** Nom affiché dans Filament */
     public function getFilamentName(): string
     {
-        // Construire le nom complet
         $fullName = trim(($this->prenom ?? '') . ' ' . ($this->nom ?? ''));
-        
-        // Si le nom complet n'est pas vide, le retourner
-        if (!empty($fullName)) {
-            return $fullName;
-        }
-        
-        // Sinon, retourner l'email ou un fallback
-        return $this->email ?? 'Utilisateur #' . $this->id_utilisateur;
+        return !empty($fullName) ? $fullName : ($this->email ?? 'Utilisateur #' . $this->id_utilisateur);
     }
 
-    /**
-     * Alias pour la compatibilité avec d'autres parties du code
-     */
     public function getUserName(): string
     {
         return $this->getFilamentName();
     }
 
-    /**
-     * Attribut virtuel 'name' pour la compatibilité Laravel standard
-     */
     public function getNameAttribute(): string
     {
         return $this->getFilamentName();
+    }
+
+    /** Vérification des rôles */
+    public function isSuperAdmin(): bool
+    {
+        return $this->is_admin && $this->admin_role === 'superadmin';
+    }
+
+    public function isAdminPays(): bool
+    {
+        return $this->is_admin && $this->admin_role === 'admin_pays';
     }
 }

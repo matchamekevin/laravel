@@ -23,6 +23,7 @@ class AppServiceProvider extends ServiceProvider
             // ajoute les autres si besoin
             'FORMATION' => \App\Models\Formation::class,
             'BLOG'      => \App\Models\Blog::class,
+            
         ]);
     }
 }

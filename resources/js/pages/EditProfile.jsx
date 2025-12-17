@@ -10,12 +10,11 @@ export default function EditProfile() {
     nom: "",
     prenom: "",
     email: "",
-    telephone: ""
+    telephone: "",
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Charger les infos actuelles
   useEffect(() => {
     axios
       .get(`${API_BASE}/api/auth/profile`, {
@@ -54,73 +53,150 @@ export default function EditProfile() {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100">
-      <div className="w-full max-w-lg bg-white shadow-lg rounded-lg p-8">
-        <h2 className="text-2xl font-bold text-blue-900 mb-6 text-center">
-          Modifier mon profil
-        </h2>
+    <>
+      {/* ===== CSS INTÉGRÉ ===== */}
+      <style>{`
+        .page {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          min-height: 100vh;
+          background-color: #f3f4f6;
+        }
 
-        {error && (
-          <p className="text-red-600 font-semibold mb-4 text-center">{error}</p>
-        )}
+        .card {
+          width: 100%;
+          max-width: 500px;
+          background: #ffffff;
+          padding: 32px;
+          border-radius: 10px;
+          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label className="block text-gray-700 font-medium mb-2">Nom</label>
-            <input
-              type="text"
-              name="nom"
-              value={form.nom}
-              onChange={handleChange}
-              required
-              className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-900"
-            />
-          </div>
+        .title {
+          text-align: center;
+          font-size: 24px;
+          font-weight: bold;
+          color: #1e3a8a;
+          margin-bottom: 24px;
+        }
 
-          <div>
-            <label className="block text-gray-700 font-medium mb-2">Prénom</label>
-            <input
-              type="text"
-              name="prenom"
-              value={form.prenom}
-              onChange={handleChange}
-              required
-              className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-900"
-            />
-          </div>
+        .error {
+          color: #dc2626;
+          font-weight: 600;
+          margin-bottom: 16px;
+          text-align: center;
+        }
 
-          <div>
-            <label className="block text-gray-700 font-medium mb-2">Email</label>
-            <input
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              required
-              className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-900"
-            />
-          </div>
+        .form {
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
+        }
 
-          <div>
-            <label className="block text-gray-700 font-medium mb-2">Téléphone</label>
-            <input
-              type="text"
-              name="telephone"
-              value={form.telephone || ""}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-900"
-            />
-          </div>
+        .field label {
+          display: block;
+          margin-bottom: 6px;
+          font-weight: 600;
+          color: #374151;
+        }
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-blue-900 text-white py-3 rounded-md font-semibold hover:bg-blue-700 transition duration-200"
-          >
-            {loading ? "Enregistrement..." : "Enregistrer"}
-          </button>
-        </form>
+        .input {
+          width: 100%;
+          padding: 12px 16px;
+          border: 1px solid #d1d5db;
+          border-radius: 6px;
+          font-size: 16px;
+        }
+
+        .input:focus {
+          outline: none;
+          border-color: #1e3a8a;
+          box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.2);
+        }
+
+        .button {
+          background-color: #1e3a8a;
+          color: white;
+          padding: 14px;
+          border: none;
+          border-radius: 6px;
+          font-size: 16px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: background-color 0.2s;
+        }
+
+        .button:hover {
+          background-color: #1d4ed8;
+        }
+
+        .button:disabled {
+          background-color: #9ca3af;
+          cursor: not-allowed;
+        }
+      `}</style>
+
+      <div className="page">
+        <div className="card">
+          <h2 className="title">Modifier mon profil</h2>
+
+          {error && <p className="error">{error}</p>}
+
+          <form onSubmit={handleSubmit} className="form">
+            <div className="field">
+              <label>Nom</label>
+              <input
+                type="text"
+                name="nom"
+                value={form.nom}
+                onChange={handleChange}
+                required
+                className="input"
+              />
+            </div>
+
+            <div className="field">
+              <label>Prénom</label>
+              <input
+                type="text"
+                name="prenom"
+                value={form.prenom}
+                onChange={handleChange}
+                required
+                className="input"
+              />
+            </div>
+
+            <div className="field">
+              <label>Email</label>
+              <input
+                type="email"
+                name="email"
+                value={form.email}
+                onChange={handleChange}
+                required
+                className="input"
+              />
+            </div>
+
+            <div className="field">
+              <label>Téléphone</label>
+              <input
+                type="text"
+                name="telephone"
+                value={form.telephone || ""}
+                onChange={handleChange}
+                className="input"
+              />
+            </div>
+
+            <button type="submit" disabled={loading} className="button">
+              {loading ? "Enregistrement..." : "Enregistrer"}
+            </button>
+          </form>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

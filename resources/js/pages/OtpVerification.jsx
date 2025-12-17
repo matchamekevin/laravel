@@ -1,0 +1,83 @@
+import React, { useState } from "react";
+import axios from "axios";
+import { useNavigate, useLocation } from "react-router-dom";
+import "../styles/otp.css";
+
+export default function OtpVerification() {
+  const [code, setCode] = useState(""); // 🔹 champ OTP
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(null);
+
+  const navigate = useNavigate();
+  const location = useLocation();
+  const API_BASE = "http://localhost:8000";
+
+  // 🔹 Données récupérées depuis Login.jsx
+  const user_id = location.state?.user_id;
+  const email = location.state?.email;
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    setError(null);
+    setSuccess(null);
+
+    try {
+      const res = await axios.post(`${API_BASE}/api/auth/verify-2fa`, {
+        user_id,
+        code,
+      });
+
+      console.log("Réponse verify-2fa:", res.data); // ✅ debug
+
+      if (res.data.token) {
+        // ✅ Sauvegarde du token et user
+        localStorage.setItem("token", res.data.token);
+        localStorage.setItem("user", JSON.stringify(res.data.user));
+        if (res.data.user?.id_pays) {
+          localStorage.setItem("pays", res.data.user.id_pays);
+        }
+        window.dispatchEvent(new Event("userUpdated"));
+
+        setSuccess("Connexion réussie ✅");
+        setTimeout(() => navigate("/"), 1000);
+      } else {
+        setError("Réponse inattendue du serveur ❌");
+      }
+    } catch (err) {
+      console.error("Erreur verify-2fa:", err.response?.data || err.message);
+      setError(
+        err.response?.data?.message || "Code OTP invalide ou expiré ❌"
+      );
+    }
+  };
+
+  return (
+    <div className="otp-container">
+      <div className="otp-box">
+        <h1 className="otp-title">Vérification en deux étapes</h1>
+        <p>Un code a été envoyé à {email}</p>
+
+        {success && <div className="success-msg">✅ {success}</div>}
+        {error && <div className="error-msg">{error}</div>}
+
+        <form onSubmit={handleVerifyOtp} className="otp-form">
+          <div className="input-group">
+            <i className="fas fa-key icon"></i>
+            <input
+              type="text"
+              placeholder="Entrez votre code OTP"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              className="input"
+              required
+            />
+          </div>
+
+          <button type="submit" className="submit-btn">
+            <i className="fas fa-check"></i> Vérifier
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

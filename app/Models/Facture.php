@@ -23,6 +23,7 @@ class Facture extends Model
         'id_commande',
         'id_paiement',
         'id_formation',
+        'id_pays',  // Ajouté
     ];
 
     /** Relations */
@@ -43,5 +44,11 @@ class Facture extends Model
     public function formation()
     {
         return $this->belongsTo(Formation::class, 'id_formation');
+    }
+
+    // Une facture appartient à un pays
+    public function pays()
+    {
+        return $this->belongsTo(Pays::class, 'id_pays');
     }
 }

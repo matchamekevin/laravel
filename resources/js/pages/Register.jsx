@@ -146,6 +146,7 @@ export default function Register() {
               <option value="11">Burkina Faso</option>
               <option value="12">Côte d’Ivoire</option>
               <option value="13">Niger</option>
+              <option value="99">Autres</option>
             </select>
           </div>
 

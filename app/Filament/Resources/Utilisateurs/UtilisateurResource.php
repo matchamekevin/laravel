@@ -66,10 +66,19 @@ class UtilisateurResource extends Resource
             ]);
     }
 
-    public static function getEloquentQuery(): Builder
+    public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
 {
-    return parent::getEloquentQuery()
-        ->withoutGlobalScopes([SoftDeletingScope::class])
-        ->with('pays'); // ✅ charge la relation pays
+    $query = parent::getEloquentQuery()
+        ->withoutGlobalScopes([SoftDeletingScope::class]);
+
+    $user = auth()->user();
+
+    if ($user && $user->isAdminPays()) {
+        // Admin Pays → limité à son pays
+        $query->where('id_pays', $user->id_pays);
+    }
+    // Super Admin → pas de filtre, accès global
+
+    return $query;
 }
 }

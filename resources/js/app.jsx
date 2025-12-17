@@ -18,6 +18,8 @@ import EditProfile from "./pages/EditProfile";
 import ChangePassword from "./pages/ChangePassword";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import OtpVerification from "./pages/OtpVerification";
+
 
 import "../css/app.css"; // ✅ Tailwind
 import "@fortawesome/fontawesome-free/css/all.min.css";
@@ -37,6 +39,8 @@ function App() {
                     <Route path="/projets" element={<Projets />} />
                     <Route path="/actualites" element={<Actualites />} />
                     <Route path="/contact" element={<Contact />} />
+                    <Route path="/verify-otp" element={<OtpVerification />} />
+
                     <Route path="/ingenierie" element={<Ingenierie />} />
                     <Route path="/apropos" element={<Apropos />} />
                     <Route path="/profile" element={<Profile />} />

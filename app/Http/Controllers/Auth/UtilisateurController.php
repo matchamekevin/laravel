@@ -10,270 +10,322 @@ use Illuminate\Validation\Rule;
 use Illuminate\Database\QueryException;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\TwoFactorCodeMail;
-
-
-
-
-
-
-
+use App\Jobs\SendTwoFactorCodeJob;
 
 class UtilisateurController extends Controller
 {
     protected AuthService $auth;
 
-    /**
-     * Injection du service d'authentification.
-     */
     public function __construct(AuthService $auth)
     {
         $this->auth = $auth;
     }
 
     /**
-     * 📝 Inscription d’un utilisateur (public).
-     * Valide les champs et empêche les doublons même en cas de soft delete.
+     * 📝 Inscription d'un utilisateur (public).
      */
- 
-
-     public function register(Request $request)
-     {
-         try {
-             // ✅ Validation des champs
-             $validated = $request->validate([
-                 'nom' => 'required|string|max:100',
-                 'prenom' => 'required|string|max:100',
-                 'email' => [
-                     'required',
-                     'email',
-                     Rule::unique('utilisateurs', 'email')->whereNull('deleted_at')
-                 ],
-                 'telephone' => 'required|string|max:20',
-                 'mot_de_passe' => 'required|string|min:6|confirmed',
-                 'role' => 'required|in:admin,client',
-                 'is_admin' => 'boolean',
-                 'id_pays' => 'required|exists:pays,id_pays',
-             ], [
-                 'email.unique' => "Cet email est déjà utilisé par un autre compte actif.",
-                 'id_pays.required' => "Le pays est obligatoire.",
-                 'id_pays.exists' => "Le pays sélectionné n'existe pas."
-             ]);
-     
-             // ✅ Création de l’utilisateur (le mutator du modèle hash automatiquement le mot de passe)
-             $user = Utilisateur::create($validated);
-     
-             return response()->json([
-                 'message' => 'Inscription réussie',
-                 'user' => $user->load('pays') // inclut le pays dans la réponse
-             ], 201);
-     
-         } catch (ValidationException $e) {
-             return response()->json([
-                 'message' => 'Erreur lors de l’inscription',
-                 'errors' => $e->errors()
-             ], 422);
-         } catch (QueryException $e) {
-             if ($e->getCode() == "23000") {
-                 return response()->json([
-                     'message' => 'Erreur lors de l’inscription',
-                     'error' => 'Cet email est déjà utilisé dans la base de données.'
-                 ], 409);
-             }
-             throw $e;
-         } catch (\Throwable $e) {
-             return response()->json([
-                 'message' => 'Erreur inattendue lors de l’inscription',
-                 'error' => $e->getMessage()
-             ], 500);
-         }
-     }
-  /**
-     * 🔐 Connexion d’un utilisateur (public).
-     * Retourne le token ou déclenche la vérification 2FA.
-     */
-    public function login(Request $request)
-{
-    $credentials = $request->validate([
-        'email' => 'required|email',
-        'mot_de_passe' => 'required|string|min:6',
-    ]);
-
-    $user = Utilisateur::where('email', $credentials['email'])->first();
-
-    if (!$user || !Hash::check($credentials['mot_de_passe'], $user->mot_de_passe)) {
-        return response()->json([
-            'message' => 'Identifiants invalides'
-        ], 401);
-    }
-
-    if (in_array($user->role, ['admin', 'super-admin'])) {
-        $user->two_factor_code = rand(100000, 999999);
-        $user->two_factor_expires_at = now()->addMinutes(10);
-        $user->save();
-
-        // ✅ Envoi du code OTP par email
-        Mail::to($user->email)->send(new TwoFactorCodeMail($user));
-
-        return response()->json([
-            'message' => 'Code OTP envoyé à votre email',
-            'user'    => $user->load('pays')
-        ], 200);
-    }
-
-    $token = $user->createToken('authToken')->plainTextToken;
-
-    return response()->json([
-        'message' => 'Connexion réussie',
-        'user'    => $user->load('pays'),
-        'token'   => $token
-    ], 200);
-}    /**
-     * 🔐 Vérification du code de double authentification (2FA).
-     * Active le compte et retourne le token si le code est valide.
-     */
-    public function verify2FA(Request $request)
-{
-    try {
-        $data = $request->validate([
-            'user_id' => 'required|integer|exists:utilisateurs,id_utilisateur',
-            'code'    => 'required|string|size:6'
-        ]);
-
-        $user = Utilisateur::find($data['user_id']);
-
-        // Vérification du code
-        if (!$user || $user->two_factor_code !== $data['code']) {
-            return response()->json(['message' => 'Code invalide'], 403);
-        }
-
-        if ($user->two_factor_expires_at->isPast()) {
-            return response()->json(['message' => 'Code expiré'], 403);
-        }
-
-        // Réinitialiser le code
-        $user->two_factor_code = null;
-        $user->two_factor_expires_at = null;
-        $user->save();
-
-        // Générer le token Sanctum
-        $token = $user->createToken('admin-token')->plainTextToken;
-
-        return response()->json([
-            'message' => '2FA validé',
-            'user'    => $user->load('pays'),
-            'role'    => $user->role,
-            'token'   => $token
-        ]);
-    } catch (\Throwable $e) {
-        return response()->json([
-            'message' => 'Erreur lors de la vérification 2FA',
-            'error'   => $e->getMessage()
-        ], 500);
-    }
-}    /**
-     * 🔐 Déconnexion de l’utilisateur connecté.
-     * Révoque le token actif.
-     */
-    public function logout()
+    public function register(Request $request)
     {
         try {
-            $this->auth->logout();
-            return response()->json(['message' => 'Déconnexion réussie']);
+            $validated = $request->validate([
+                'nom' => 'required|string|max:100',
+                'prenom' => 'required|string|max:100',
+                'email' => [
+                    'required',
+                    'email',
+                    Rule::unique('utilisateurs', 'email')->whereNull('deleted_at')
+                ],
+                'telephone' => 'required|string|max:20',
+                'mot_de_passe' => 'required|string|min:6|confirmed',
+                'role' => 'required|in:admin,client',
+                'is_admin' => 'boolean',
+                'id_pays' => 'required|exists:pays,id_pays',
+            ], [
+                'email.unique' => "Cet email est déjà utilisé par un autre compte actif.",
+                'id_pays.required' => "Le pays est obligatoire.",
+                'id_pays.exists' => "Le pays sélectionné n'existe pas."
+            ]);
+
+            $user = Utilisateur::create($validated);
+
+            return response()->json([
+                'message' => 'Inscription réussie',
+                'user' => $user->load('pays')
+            ], 201);
+
+        } catch (ValidationException $e) {
+            return response()->json([
+                'message' => 'Erreur lors de l\'inscription',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (QueryException $e) {
+            if ($e->getCode() == "23000") {
+                return response()->json([
+                    'message' => 'Erreur lors de l\'inscription',
+                    'error' => 'Cet email est déjà utilisé.'
+                ], 409);
+            }
+            throw $e;
         } catch (\Throwable $e) {
             return response()->json([
-                'message' => 'Erreur lors de la déconnexion',
+                'message' => 'Erreur inattendue',
                 'error' => $e->getMessage()
             ], 500);
         }
     }
 
     /**
-    
- * 👤 Récupération du profil de l’utilisateur connecté.
+ * 🔐 Connexion avec 2FA pour TOUS les utilisateurs.
  */
-public function profile(Request $request)
+
+
+public function login(Request $request)
 {
     try {
-        $user = $request->user();
-
-        return response()->json([
-            'id_utilisateur' => $user->id_utilisateur,
-            'nom'            => $user->nom,
-            'prenom'         => $user->prenom,
-            'email'          => $user->email,
-            'telephone'      => $user->telephone,
-            'role'           => $user->role,
-            'created_at'     => $user->created_at,
-            'avatar'         => $user->avatar,
-            'last_login'     => $user->last_login,
-            // 🔹 ajoute le champ id_pays
-            'id_pays'        => $user->id_pays,
-
-            // 🔹 relations si elles existent
-            'formations'     => $user->formations ?? null,
-            'produits'       => $user->produits ?? null,
-            'commandes'      => $user->commandes ?? null,
+        // ✅ Validation des credentials
+        $credentials = $request->validate([
+            'email'        => 'required|email',
+            'mot_de_passe' => 'required|string|min:6',
         ]);
-    } catch (\Throwable $e) {
+
+        // ✅ Recherche de l'utilisateur
+        $user = Utilisateur::where('email', $credentials['email'])->first();
+
+        if (!$user || !Hash::check($credentials['mot_de_passe'], $user->mot_de_passe)) {
+            return response()->json([
+                'message' => 'Identifiants invalides'
+            ], 401);
+        }
+
+        if (!$user->statut) {
+            return response()->json([
+                'message' => 'Compte désactivé'
+            ], 403);
+        }
+
+        // 🔐 Si 2FA est activé
+        if ($user->two_factor_enabled) {
+            // Génération du code OTP
+            $user->generateTwoFactorCode();
+
+            // ✅ Envoi du mail en arrière-plan (queue)
+            dispatch(new SendTwoFactorCodeJob($user));
+
+            return response()->json([
+                'message'      => 'Code OTP généré et envoi en cours',
+                'user_id'      => $user->id_utilisateur,
+                'email'        => $user->email,
+                'requires_2fa' => true
+            ], 200);
+        }
+
+        // ✅ Connexion classique sans 2FA
+        $token = $user->createToken('auth_token')->plainTextToken;
+
         return response()->json([
-            'message' => 'Erreur lors de la récupération du profil',
+            'message'      => 'Connexion réussie',
+            'token'        => $token,
+            'user'         => $user->load('pays'),
+            'role'         => $user->role,
+            'requires_2fa' => false
+        ], 200);
+
+    } catch (\Throwable $e) {
+        \Log::error('Erreur login: ' . $e->getMessage());
+        return response()->json([
+            'message' => 'Erreur lors de la connexion',
             'error'   => $e->getMessage()
         ], 500);
     }
-}    /**
-     * 🛠️ Mise à jour du profil utilisateur connecté.
-     * Vérifie l’unicité de l’email même en cas de soft delete.
-     */
+}  /**
+ * 🔐 Vérification du code 2FA.
+ */
+public function verify2FA(Request $request)
+{
+    try {
+        // ✅ Validation des données
+        $data = $request->validate([
+            'user_id' => 'required|integer|exists:utilisateurs,id_utilisateur',
+            'code'    => 'required|string|size:6',
+        ]);
 
-    
+        // ✅ Récupération de l'utilisateur
+        $user = Utilisateur::find($data['user_id']);
+
+        if (!$user) {
+            return response()->json([
+                'message' => 'Utilisateur introuvable'
+            ], 404);
+        }
+
+        // 🔐 Vérification du code OTP
+        if ($user->two_factor_code !== $data['code']) {
+            return response()->json([
+                'message' => 'Code invalide'
+            ], 403);
+        }
+
+        // 🔐 Vérification de l’expiration
+        if (!$user->two_factor_expires_at || now()->greaterThan($user->two_factor_expires_at)) {
+            return response()->json([
+                'message' => 'Code expiré'
+            ], 403);
+        }
+
+        // ✅ Réinitialiser le code OTP
+        $user->resetTwoFactorCode();
+
+        // ✅ Mettre à jour la dernière connexion
+        $user->last_login = now();
+        $user->save();
+
+        // 🔑 Générer un token Sanctum
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        return response()->json([
+            'message'      => 'Connexion réussie',
+            'user'         => $user->load('pays'),
+            'role'         => $user->role,
+            'token'        => $token,
+            'requires_2fa' => false
+        ], 200);
+
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        return response()->json([
+            'message' => 'Erreur de validation',
+            'errors'  => $e->errors()
+        ], 422);
+    } catch (\Throwable $e) {
+        \Log::error('Erreur verify2FA: ' . $e->getMessage());
+        return response()->json([
+            'message' => 'Erreur lors de la vérification',
+            'error'   => $e->getMessage()
+        ], 500);
+    }
+}   /**
+     * 🔄 Renvoyer un nouveau code 2FA.
+     */
+    public function resend2FACode(Request $request)
+    {
+        try {
+            $data = $request->validate([
+                'user_id' => 'required|integer|exists:utilisateurs,id_utilisateur',
+            ]);
+
+            $user = Utilisateur::find($data['user_id']);
+
+            if (!$user) {
+                return response()->json([
+                    'message' => 'Utilisateur introuvable'
+                ], 404);
+            }
+
+            $user->generateTwoFactorCode();
+            Mail::to($user->email)->send(new TwoFactorCodeMail($user));
+
+            return response()->json([
+                'message' => 'Nouveau code envoyé'
+            ], 200);
+
+        } catch (\Throwable $e) {
+            return response()->json([
+                'message' => 'Erreur',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * 🔐 Déconnexion.
+     */
+    public function logout()
+    {
+        try {
+            $this->auth->logout();
+            return response()->json([
+                'message' => 'Déconnexion réussie'
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'message' => 'Erreur',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * 👤 Profil utilisateur.
+     */
+    public function profile(Request $request)
+    {
+        try {
+            $user = $request->user();
+
+            return response()->json([
+                'id_utilisateur' => $user->id_utilisateur,
+                'nom' => $user->nom,
+                'prenom' => $user->prenom,
+                'email' => $user->email,
+                'telephone' => $user->telephone,
+                'role' => $user->role,
+                'avatar' => $user->avatar,
+                'last_login' => $user->last_login,
+                'id_pays' => $user->id_pays,
+                'pays' => $user->pays,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'message' => 'Erreur',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * 🛠️ Mise à jour du profil.
+     */
     public function updateProfile(Request $request)
     {
         try {
             $validated = $request->validate([
-                'nom'       => 'nullable|string',
-                'prenom'    => 'nullable|string',
+                'nom' => 'nullable|string',
+                'prenom' => 'nullable|string',
                 'telephone' => 'nullable|string',
-                'email'     => [
+                'email' => [
                     'nullable',
                     'email',
                     Rule::unique('utilisateurs', 'email')
                         ->ignore(auth()->id(), 'id_utilisateur')
                         ->whereNull('deleted_at')
                 ],
-                'mot_de_passe' => 'nullable|string|min:6|confirmed', 
-                // ⚠️ ajoute un champ "mot_de_passe_confirmation" côté frontend
+                'mot_de_passe' => 'nullable|string|min:6|confirmed',
             ]);
-    
+
             $user = auth()->user();
-    
-            // ✅ Mise à jour des champs classiques
             $user->fill($validated);
-    
-            // ✅ Si un nouveau mot de passe est fourni, on le hash
+
             if (!empty($validated['mot_de_passe'])) {
                 $user->mot_de_passe = Hash::make($validated['mot_de_passe']);
             }
-    
+
             $user->save();
-    
+
             return response()->json([
-                'message'     => 'Profil mis à jour',
+                'message' => 'Profil mis à jour',
                 'utilisateur' => $user
             ]);
         } catch (\Throwable $e) {
             return response()->json([
-                'message' => 'Erreur lors de la mise à jour du profil',
-                'error'   => $e->getMessage()
+                'message' => 'Erreur',
+                'error' => $e->getMessage()
             ], 500);
         }
     }
+
     /**
-     * 🔐 Changement du mot de passe de l’utilisateur connecté.
-     * Vérifie l’ancien mot de passe avant mise à jour.
+     * 🔐 Changement de mot de passe.
      */
     public function changePassword(Request $request)
     {
@@ -285,25 +337,28 @@ public function profile(Request $request)
 
             $user = auth()->user();
 
-            if (!\Hash::check($data['old'], $user->mot_de_passe)) {
-                return response()->json(['message' => 'Ancien mot de passe incorrect'], 403);
+            if (!Hash::check($data['old'], $user->mot_de_passe)) {
+                return response()->json([
+                    'message' => 'Ancien mot de passe incorrect'
+                ], 403);
             }
 
             $user->mot_de_passe = bcrypt($data['new']);
             $user->save();
 
-            return response()->json(['message' => 'Mot de passe changé avec succès']);
+            return response()->json([
+                'message' => 'Mot de passe changé'
+            ]);
         } catch (\Throwable $e) {
             return response()->json([
-                'message' => 'Erreur lors du changement de mot de passe',
+                'message' => 'Erreur',
                 'error' => $e->getMessage()
             ], 500);
         }
     }
 
     /**
-     * 🛠️ Liste des utilisateurs actifs (admin uniquement).
-     * Exclut les comptes soft-deleted.
+     * 🛠️ Liste des utilisateurs (admin).
      */
     public function index()
     {
@@ -312,14 +367,14 @@ public function profile(Request $request)
             return response()->json($utilisateurs);
         } catch (\Throwable $e) {
             return response()->json([
-                'message' => 'Erreur lors de la récupération des utilisateurs',
+                'message' => 'Erreur',
                 'error' => $e->getMessage()
             ], 500);
         }
     }
 
     /**
-     * 🛠️ Affichage d’un utilisateur spécifique (admin uniquement).
+     * 🛠️ Afficher un utilisateur (admin).
      */
     public function show($id)
     {
@@ -334,9 +389,8 @@ public function profile(Request $request)
         }
     }
 
-        /**
-     * 🛠️ Mise à jour d’un utilisateur (admin uniquement).
-     * Vérifie l’unicité de l’email même en cas de soft delete.
+    /**
+     * 🛠️ Mise à jour utilisateur (admin).
      */
     public function update(Request $request, $id)
     {
@@ -364,15 +418,14 @@ public function profile(Request $request)
             ]);
         } catch (\Throwable $e) {
             return response()->json([
-                'message' => 'Erreur lors de la mise à jour',
+                'message' => 'Erreur',
                 'error' => $e->getMessage()
             ], 500);
         }
     }
 
     /**
-     * 🗑️ Suppression logique d’un utilisateur (admin uniquement).
-     * Le compte est marqué comme supprimé mais reste en base (soft delete).
+     * 🗑️ Suppression (admin).
      */
     public function destroy($id)
     {
@@ -380,18 +433,19 @@ public function profile(Request $request)
             $user = Utilisateur::findOrFail($id);
             $user->delete();
 
-            return response()->json(['message' => 'Utilisateur supprimé avec succès']);
+            return response()->json([
+                'message' => 'Utilisateur supprimé'
+            ]);
         } catch (\Throwable $e) {
             return response()->json([
-                'message' => 'Erreur lors de la suppression',
+                'message' => 'Erreur',
                 'error' => $e->getMessage()
             ], 500);
         }
     }
 
     /**
-     * 🗑️ Suppression logique de son propre compte (client uniquement).
-     * Le compte est désactivé mais conservé dans la base.
+     * 🗑️ Suppression de son propre compte.
      */
     public function deleteSelf()
     {
@@ -399,77 +453,70 @@ public function profile(Request $request)
             $user = auth()->user();
             $user->delete();
 
-            return response()->json(['message' => 'Compte supprimé avec succès']);
+            return response()->json([
+                'message' => 'Compte supprimé'
+            ]);
         } catch (\Throwable $e) {
             return response()->json([
-                'message' => 'Erreur lors de la suppression du compte',
+                'message' => 'Erreur',
                 'error' => $e->getMessage()
             ], 500);
         }
     }
 
+    /**
+     * ♻️ Restauration (admin).
+     */
+    public function restore($id)
+    {
+        try {
+            $user = Utilisateur::withTrashed()->findOrFail($id);
+
+            if (!$user->trashed()) {
+                return response()->json([
+                    'message' => 'Compte déjà actif'
+                ], 400);
+            }
+
+            $user->restore();
+
+            return response()->json([
+                'message' => 'Utilisateur restauré',
+                'utilisateur' => $user
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'message' => 'Erreur',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
 
     /**
- * ♻️ Restauration d’un utilisateur supprimé (admin uniquement).
- * Permet de réactiver un compte soft-deleted.
- */
-public function restore($id)
-{
-    try {
-        $user = Utilisateur::withTrashed()->findOrFail($id);
+     * 🖼️ Mise à jour avatar.
+     */
+    public function updateAvatar(Request $request)
+    {
+        try {
+            $request->validate([
+                'avatar' => 'required|image|mimes:jpg,jpeg,png|max:2048',
+            ]);
 
-        if (!$user->trashed()) {
-            return response()->json(['message' => 'Ce compte est déjà actif.'], 400);
+            $path = $request->file('avatar')->store('avatars', 'public');
+
+            $user = $request->user();
+            $user->avatar = $path;
+            $user->save();
+
+            return response()->json([
+                'message' => 'Avatar mis à jour',
+                'avatar' => $path,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'message' => 'Erreur',
+                'error' => $e->getMessage()
+            ], 500);
         }
-
-        $user->restore();
-
-        return response()->json(['message' => 'Utilisateur restauré avec succès', 'utilisateur' => $user]);
-    } catch (\Throwable $e) {
-        return response()->json([
-            'message' => 'Erreur lors de la restauration',
-            'error' => $e->getMessage()
-        ], 500);
     }
-}
-// ️ Mise à jour de l’avatar de l’utilisateur connecté.
-public function updateAvatar(Request $request)
-{
-    $request->validate([
-        'avatar' => 'required|image|mimes:jpg,jpeg,png|max:2048',
-    ]);
-
-    $path = $request->file('avatar')->store('avatars', 'public');
-
-    $user = $request->user();
-    $user->avatar = $path; // ← stocke le chemin relatif
-    $user->save();
-
-    return response()->json([
-        'avatar' => $path, // ← renvoie bien le chemin
-    ]);
-}
-
-public function verify(Request $request)
-{
-    $request->validate([
-        'email' => 'required|email',
-        'code'  => 'required|numeric',
-    ]);
-
-    $user = Utilisateur::where('email', $request->email)->first();
-
-    if (!$user || $user->two_factor_code != $request->code || now()->greaterThan($user->two_factor_expires_at)) {
-        return response()->json(['message' => 'Code OTP invalide ou expiré'], 401);
-    }
-
-    $token = $user->createToken('authToken')->plainTextToken;
-
-    return response()->json([
-        'message' => 'Connexion réussie',
-        'token'   => $token,
-        'user'    => $user->load('pays'),
-    ]);
-}
-
 }

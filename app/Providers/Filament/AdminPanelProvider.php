@@ -20,6 +20,7 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use App\Http\Middleware\RedirectTo2FA; // ✅ importer ton middleware
 use App\Filament\Auth\TwoFactorChallenge;
+use App\Filament\Widgets\ChiffreAffaireStats; // ✅ importer ton widget
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -39,12 +40,12 @@ class AdminPanelProvider extends PanelProvider
             ->pages([
                 Dashboard::class,
                 TwoFactorChallenge::class, // ✅ ajout manuel
-
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
                 AccountWidget::class,
                 FilamentInfoWidget::class,
+                ChiffreAffaireStats::class, // ✅ ajout de ton widget global
             ])
             ->middleware([
                 EncryptCookies::class,

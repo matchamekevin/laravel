@@ -47,8 +47,17 @@ class UtilisateurForm
             Toggle::make('statut')
                 ->label('Actif ?'),
 
+            Select::make('admin_role')
+                ->label('Rôle administratif')
+                ->options([
+                    'superadmin' => 'Super Admin',
+                    'admin_pays' => 'Admin Pays',
+                ])
+                ->visible(fn () => auth()->user()?->isSuperAdmin())
+                ->required(),
+
             Select::make('id_pays')
-                ->relationship('pays', 'nom_pays') // ✅ correction ici
+                ->relationship('pays', 'nom_pays')
                 ->label('Pays')
                 ->required(),
         ]);

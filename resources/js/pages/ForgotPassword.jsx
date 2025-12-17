@@ -7,7 +7,6 @@ export default function ForgotPassword() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  // ✅ Traduction des messages Laravel
   const translateMessage = (key) => {
     const messages = {
       "passwords.sent": "Lien envoyé à votre email ✅",
@@ -25,52 +24,125 @@ export default function ForgotPassword() {
     setError("");
 
     try {
-      const res = await axios.post(`${API_BASE}/api/auth/forgot-password`, { email });
+      const res = await axios.post(
+        `${API_BASE}/api/auth/forgot-password`,
+        { email }
+      );
       setMessage(res.data.message);
-      setEmail(""); // ✅ vider le champ email
+      setEmail("");
 
-      // ✅ effacer le message après 3 secondes
-      setTimeout(() => {
-        setMessage("");
-      }, 3000);
+      setTimeout(() => setMessage(""), 3000);
     } catch (err) {
       const msg = err.response?.data?.message || "Erreur inconnue ❌";
       setError(msg);
 
-      // ✅ effacer l’erreur après 3 secondes
-      setTimeout(() => {
-        setError("");
-      }, 3000);
+      setTimeout(() => setError(""), 3000);
     }
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100">
-      <div className="w-full max-w-md bg-white shadow-lg rounded-lg p-8">
-        <h2 className="text-2xl font-bold text-blue-900 mb-6 text-center">
-          Mot de passe oublié
-        </h2>
+    <>
+      <style>{`
+        .container {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          min-height: 100vh;
+          background-color: #f3f4f6;
+        }
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <input
-            type="email"
-            placeholder="Votre email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-900"
-          />
-          <button
-            type="submit"
-            className="w-full bg-blue-900 text-white py-3 rounded-md font-semibold hover:bg-blue-700 transition duration-200"
-          >
-            Envoyer le lien
-          </button>
-        </form>
+        .card {
+          width: 100%;
+          max-width: 400px;
+          background: white;
+          padding: 32px;
+          border-radius: 10px;
+          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
 
-        {message && <p className="text-green-600 mt-4">{translateMessage(message)}</p>}
-        {error && <p className="text-red-600 mt-4">{translateMessage(error)}</p>}
+        .title {
+          text-align: center;
+          font-size: 24px;
+          font-weight: bold;
+          color: #1e3a8a;
+          margin-bottom: 24px;
+        }
+
+        .form {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+        }
+
+        .input {
+          padding: 12px 16px;
+          border: 1px solid #d1d5db;
+          border-radius: 6px;
+          font-size: 16px;
+        }
+
+        .input:focus {
+          outline: none;
+          border-color: #1e3a8a;
+          box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.2);
+        }
+
+        .button {
+          background-color: #1e3a8a;
+          color: white;
+          padding: 14px;
+          border: none;
+          border-radius: 6px;
+          font-size: 16px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: background-color 0.2s;
+        }
+
+        .button:hover {
+          background-color: #1d4ed8;
+        }
+
+        .success {
+          color: #16a34a;
+          margin-top: 16px;
+          text-align: center;
+        }
+
+        .error {
+          color: #dc2626;
+          margin-top: 16px;
+          text-align: center;
+        }
+      `}</style>
+
+      <div className="container">
+        <div className="card">
+          <h2 className="title">Mot de passe oublié</h2>
+
+          <form onSubmit={handleSubmit} className="form">
+            <input
+              type="email"
+              placeholder="Votre email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="input"
+            />
+
+            <button type="submit" className="button">
+              Envoyer le lien
+            </button>
+          </form>
+
+          {message && (
+            <p className="success">{translateMessage(message)}</p>
+          )}
+          {error && (
+            <p className="error">{translateMessage(error)}</p>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

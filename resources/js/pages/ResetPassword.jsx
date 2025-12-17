@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
-import api from "../axios"; // 👉 fichier axios centralisé (baseURL = http://localhost:8000/api)
+import api from "../axios";
 
 export default function ResetPassword() {
   const { token } = useParams();
@@ -41,7 +41,6 @@ export default function ResetPassword() {
       setPassword("");
       setPasswordConfirmation("");
 
-      // ✅ Redirection après succès avec message
       setTimeout(() => {
         navigate("/login", {
           state: { success: "Mot de passe réinitialisé ✅" },
@@ -55,60 +54,146 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100">
-      <div className="w-full max-w-md bg-white shadow-lg rounded-lg p-8">
-        <h2 className="text-2xl font-bold text-blue-900 mb-6 text-center">
-          Réinitialiser le mot de passe
-        </h2>
+    <>
+      <style>{`
+        .container {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          min-height: 100vh;
+          background-color: #f3f4f6;
+        }
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Champ mot de passe */}
-          <div className="relative">
-            <input
-              type={showPassword ? "text" : "password"}
-              placeholder="Nouveau mot de passe"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-900"
-            />
-            <span
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-2.5 cursor-pointer text-gray-500"
-            >
-              {showPassword ? "👁️" : "🙈"}
-            </span>
-          </div>
+        .card {
+          width: 100%;
+          max-width: 400px;
+          background: #ffffff;
+          padding: 32px;
+          border-radius: 10px;
+          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
 
-          {/* Champ confirmation */}
-          <div className="relative">
-            <input
-              type={showConfirmation ? "text" : "password"}
-              placeholder="Confirmer le mot de passe"
-              value={passwordConfirmation}
-              onChange={(e) => setPasswordConfirmation(e.target.value)}
-              required
-              className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-900"
-            />
-            <span
-              onClick={() => setShowConfirmation(!showConfirmation)}
-              className="absolute right-3 top-2.5 cursor-pointer text-gray-500"
-            >
-              {showConfirmation ? "👁️" : "🙈"}
-            </span>
-          </div>
+        .title {
+          text-align: center;
+          font-size: 24px;
+          font-weight: bold;
+          color: #1e3a8a;
+          margin-bottom: 24px;
+        }
 
-          <button
-            type="submit"
-            className="w-full bg-blue-900 text-white py-3 rounded-md font-semibold hover:bg-blue-700 transition duration-200"
-          >
-            Réinitialiser
-          </button>
-        </form>
+        .form {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+        }
 
-        {message && <p className="text-green-600 mt-4">{message}</p>}
-        {error && <p className="text-red-600 mt-4">{error}</p>}
+        .field {
+          position: relative;
+        }
+
+        .input {
+          width: 100%;
+          padding: 12px 16px;
+          border: 1px solid #d1d5db;
+          border-radius: 6px;
+          font-size: 16px;
+        }
+
+        .input:focus {
+          outline: none;
+          border-color: #1e3a8a;
+          box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.2);
+        }
+
+        .toggle {
+          position: absolute;
+          right: 12px;
+          top: 50%;
+          transform: translateY(-50%);
+          cursor: pointer;
+          font-size: 18px;
+          color: #6b7280;
+        }
+
+        .button {
+          background-color: #1e3a8a;
+          color: white;
+          padding: 14px;
+          border: none;
+          border-radius: 6px;
+          font-size: 16px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: background-color 0.2s;
+        }
+
+        .button:hover {
+          background-color: #1d4ed8;
+        }
+
+        .success {
+          color: #16a34a;
+          margin-top: 16px;
+          text-align: center;
+        }
+
+        .error {
+          color: #dc2626;
+          margin-top: 16px;
+          text-align: center;
+        }
+      `}</style>
+
+      <div className="container">
+        <div className="card">
+          <h2 className="title">Réinitialiser le mot de passe</h2>
+
+          <form onSubmit={handleSubmit} className="form">
+            {/* Mot de passe */}
+            <div className="field">
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Nouveau mot de passe"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="input"
+              />
+              <span
+                className="toggle"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? "👁️" : "🙈"}
+              </span>
+            </div>
+
+            {/* Confirmation */}
+            <div className="field">
+              <input
+                type={showConfirmation ? "text" : "password"}
+                placeholder="Confirmer le mot de passe"
+                value={passwordConfirmation}
+                onChange={(e) => setPasswordConfirmation(e.target.value)}
+                required
+                className="input"
+              />
+              <span
+                className="toggle"
+                onClick={() => setShowConfirmation(!showConfirmation)}
+              >
+                {showConfirmation ? "👁️" : "🙈"}
+              </span>
+            </div>
+
+            <button type="submit" className="button">
+              Réinitialiser
+            </button>
+          </form>
+
+          {message && <p className="success">{message}</p>}
+          {error && <p className="error">{error}</p>}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

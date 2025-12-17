@@ -17,11 +17,10 @@ export default function Login() {
   const location = useLocation();
   const API_BASE = "http://localhost:8000";
 
-  // ✅ Message de confirmation après reset password
   useEffect(() => {
     if (location.state?.success) {
       setSuccess(location.state.success);
-      setTimeout(() => setSuccess(null), 3000); // disparaît après 3s
+      setTimeout(() => setSuccess(null), 3000);
     }
   }, [location.state]);
 
@@ -41,6 +40,15 @@ export default function Login() {
     try {
       const res = await axios.post(`${API_BASE}/api/auth/login`, formData);
 
+      console.log("Réponse login:", res.data); // ✅ debug
+
+      // 🔐 Si 2FA est requis, rediriger vers la page OTP
+      if (res.data.requires_2fa === true) {
+        navigate("/verify-otp", { state: { user_id: res.data.user_id, email: res.data.email } });
+        return;
+      }
+
+      // ✅ Connexion classique
       if (res.data.token) {
         localStorage.setItem("token", res.data.token);
 
@@ -59,10 +67,10 @@ export default function Login() {
           }
           window.dispatchEvent(new Event("userUpdated"));
         }
-      }
 
-      setSuccess("Connexion réussie ✅");
-      setTimeout(() => navigate("/"), 1000);
+        setSuccess("Connexion réussie ✅");
+        setTimeout(() => navigate("/"), 1000);
+      }
     } catch (err) {
       console.error("Erreur Axios:", err);
       if (err.response && err.response.data) {
@@ -82,12 +90,7 @@ export default function Login() {
       <div className="login-box">
         <h1 className="login-title">Connexion</h1>
 
-        {/* ✅ Message de confirmation après reset */}
-        {success && (
-          <div className="success-msg">
-            ✅ {success}
-          </div>
-        )}
+        {success && <div className="success-msg">✅ {success}</div>}
 
         <form onSubmit={handleSubmit} className="login-form">
           <div className="input-group">
