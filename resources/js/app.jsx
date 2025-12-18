@@ -19,6 +19,10 @@ import ChangePassword from "./pages/ChangePassword";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import OtpVerification from "./pages/OtpVerification";
+import Expertise from "./pages/Expertise";
+import Presence from "./pages/Presence";
+import Fiabilite from "./pages/Fiablite";
+import Services from "./pages/Services";
 
 
 import "../css/app.css"; // ✅ Tailwind
@@ -40,7 +44,7 @@ function App() {
                     <Route path="/actualites" element={<Actualites />} />
                     <Route path="/contact" element={<Contact />} />
                     <Route path="/verify-otp" element={<OtpVerification />} />
-
+                    <Route path="/expertise" element={<Expertise />} /> 
                     <Route path="/ingenierie" element={<Ingenierie />} />
                     <Route path="/apropos" element={<Apropos />} />
                     <Route path="/profile" element={<Profile />} />
@@ -49,6 +53,10 @@ function App() {
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
                     <Route path="/reset-password/:token" element={<ResetPassword />} />
+                    <Route path="/presence" element={<Presence />} />
+                    <Route path="/fiabilite" element={<Fiabilite />} />
+                    <Route path="/services" element={<Services />} />
+
                 </Routes>
             </MainLayout>
         </BrowserRouter>

@@ -29,11 +29,28 @@ export default function Home() {
   ];
 
   const offers = [
-    { title: "Pack Digital Starter", desc: "Site vitrine + hébergement 1 an", price: "99 000 FCFA", icon: "🚀" },
-    { title: "Pack Gestion PME", desc: "ERP + formation utilisateurs", price: "249 000 FCFA", icon: "📊" },
-    { title: "Pack Formation Express", desc: "Modules certifiants en 2 semaines", price: "149 000 FCFA", icon: "🎓" },
+    { 
+      title: "Pack Digital Starter", 
+      desc: "Site vitrine + hébergement 1 an", 
+      price: "99 000 FCFA", 
+    
+      img: "/images/offers/offre1.jpg" 
+    },
+    { 
+      title: "Pack Gestion PME", 
+      desc: "ERP + formation utilisateurs", 
+      price: "249 000 FCFA", 
+      
+      img: "/images/offers/offre2.jpg" 
+    },
+    { 
+      title: "Pack Formation Express", 
+      desc: "Modules certifiants en 2 semaines", 
+      price: "149 000 FCFA", 
+     
+      img: "/images/offers/offre3.jpg" 
+    },
   ];
-
   const promotions = [
     { title: "Promo Fin d’année", desc: "Réduction -20% sur nos solutions ERP", icon: "🎉" },
     { title: "Offre spéciale étudiants", desc: "Formations à moitié prix", icon: "📚" },
@@ -49,13 +66,22 @@ export default function Home() {
     { title: "Drones & pilotage", desc: "Cartographie, inspection, data.", icon: "🚁" },
   ];
 
-  const collaborators = ["/images/collab-1.png","/images/collab-2.png","/images/collab-3.png","/images/collab-4.png","/images/collab-5.png"];
+  const collaborators = [
+    "/images/collab-1.png","/images/collab-2.png","/images/collab-3.png",
+    "/images/collab-4.png","/images/collab-5.png"
+  ];
+
   const testimonials = [
     { name: "A. K.", role: "DG", text: "Service rapide et qualité au rendez-vous.", rating: 5 },
     { name: "M. D.", role: "Manager", text: "Équipe à l’écoute, solutions efficaces.", rating: 4 },
     { name: "E. S.", role: "Entrepreneur", text: "Formation utile et opérationnelle.", rating: 5 },
   ];
-  const partners = ["/images/partner-1.png","/images/partner-2.png","/images/partner-3.png","/images/partner-4.png","/images/partner-5.png"];
+
+  const partners = [
+    "/images/partner-1.png","/images/partner-2.png","/images/partner-3.png",
+    "/images/partner-4.png","/images/partner-5.png"
+  ];
+
   const featuredProducts = [
     { title: "Suite Gestion Pro", price: "299 000 FCFA", img: "/images/prod-1.jpg" },
     { title: "Module Formation LMS", price: "199 000 FCFA", img: "/images/prod-2.jpg" },
@@ -80,35 +106,47 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Pourquoi nous choisir */}
-      <section className="why">
-        <h2>Pourquoi avoir choisi ISD AFRIK ?</h2>
-        <div className="cards">
-          {whyUs.map((w, idx) => (
-            <div key={idx} className="card">
-              <div className="icon">{w.icon}</div>
-              <h3>{w.title}</h3>
-              <p>{w.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <section className="why-visual">
+  <h2>POURQUOI CHOISIR ISD AFRIK ?</h2>
+  <div className="grid">
+    {[
+      { img: "/images/why/expertise.jpg", title: "EXPERTISE ET SAVOIR FAIRE", link: "/expertise" },
+      { img: "/images/why/solution.jpg", title: "SOLUTIONS SUR MESURE", link: "/solutions" },
+      { img: "/images/why/services.jpg", title: "LARGE GAMME DE SERVICES", link: "/services" },
+      { img: "/images/why/presence.jpg", title: "PRESENCE REGIONALE ET REACTIVITE", link: "/presence" },
+      { img: "/images/why/formation.jpg", title: "ENGAGEMENT ENVERS LA FORMATION", link: "/formations" }, 
+      { img: "/images/why/fiabilite.jpg", title: "FIABILITE ET QUALITE", link: "/fiabilite" },
+    ].map((item, idx) => (
+      <a key={idx} href={item.link} className="card">
+        <img src={item.img} alt={item.title} />
+        <h3>{item.title}</h3>
+      </a>
+    ))}
+  </div>
+</section>
 
-      {/* Offres */}
-      <section id="offers" className="offers">
-        <h2>Nos Offres</h2>
-        <div className="cards">
-          {offers.map((o, idx) => (
-            <div key={idx} className="card">
-              <div className="icon">{o.icon}</div>
-              <h3>{o.title}</h3>
-              <p>{o.desc}</p>
-              <p className="price">{o.price}</p>
-              <a href="/contact" className="btn-primary">Je profite</a>
-            </div>
-          ))}
-        </div>
-      </section>
+<section id="offers" className="offers">
+  <h2>Nos Offres</h2>
+  <div className="cards">
+    {offers.map((o, idx) => (
+      <div key={idx} className="card">
+        {/* Image */}
+        <img src={o.img} alt={o.title} className="card-img" />
+
+        {/* Icône */}
+        <div className="icon">{o.icon}</div>
+
+        {/* Contenu */}
+        <h3>{o.title}</h3>
+        <p>{o.desc}</p>
+        <p className="price">{o.price}</p>
+
+        {/* Bouton */}
+        <a href="/contact" className="btn-primary">Je profite</a>
+      </div>
+    ))}
+  </div>
+</section>
 
       {/* Promotions */}
       <section id="promotions" className="promotions">
@@ -140,8 +178,8 @@ export default function Home() {
         </div>
       </section>
 
-            {/* Produits phares */}
-            <section id="products" className="products">
+      {/* Produits phares */}
+      <section id="products" className="products">
         <h2>Produits phares</h2>
         <div className="cards">
           {featuredProducts.map((p, i) => (
@@ -158,12 +196,15 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Devenir vendeur */}
+           {/* Devenir vendeur */}
       <section className="seller">
         <img src="/images/seller-banner.jpg" alt="Devenir vendeur" className="seller-bg" />
         <div className="seller-content">
           <h2>Devenir vendeur</h2>
-          <p>Rejoignez notre marketplace et bénéficiez d’un accompagnement technique, d’une mise en avant de vos produits et d’outils de gestion.</p>
+          <p>
+            Rejoignez notre marketplace et bénéficiez d’un accompagnement technique, 
+            d’une mise en avant de vos produits et d’outils de gestion.
+          </p>
           <a href="/vendeur" className="btn-primary">Je commence</a>
         </div>
       </section>
@@ -174,12 +215,16 @@ export default function Home() {
         <div className="cards">
           <div className="card">
             <h3>Étudiant</h3>
-            <p>Parcours pratiques, projets guidés, mise en situation pour accélérer votre employabilité.</p>
+            <p>
+              Parcours pratiques, projets guidés, mise en situation pour accélérer votre employabilité.
+            </p>
             <a href="/formations/etudiant" className="btn-primary">En savoir plus</a>
           </div>
           <div className="card">
             <h3>Particulier</h3>
-            <p>Modules flexibles, accompagnement personnalisé, certification et suivi.</p>
+            <p>
+              Modules flexibles, accompagnement personnalisé, certification et suivi.
+            </p>
             <a href="/formations/particulier" className="btn-primary">En savoir plus</a>
           </div>
         </div>

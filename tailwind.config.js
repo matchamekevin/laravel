@@ -16,6 +16,10 @@ export default {
       fontFamily: {
         sans: ['Figtree', ...defaultTheme.fontFamily.sans],
       },
+      colors: {
+        darkblue: '#172243',
+        darkorange: '#fb9c08',
+      },
     },
   },
   plugins: [forms],

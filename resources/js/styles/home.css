@@ -1,38 +1,42 @@
-/* === Global === */
-.home {
-    font-family: Arial, sans-serif;
-    color: #333;
-    line-height: 1.6;
+/* ===========================
+   GLOBAL STYLES
+   =========================== */
+   .home {
+    font-family: Arial, sans-serif; /* Police globale */
+    color: #333;                   /* Couleur du texte par défaut */
+    line-height: 1.6;              /* Hauteur de ligne pour lisibilité */
   }
   
   h2 {
-    text-align: center;
-    margin-bottom: 1.5rem;
-    color: #172243;
+    text-align: center;            /* Titres centrés */
+    margin-bottom: 1.5rem;         /* Espacement sous le titre */
+    color: #172243;                /* Bleu sombre pour les titres */
   }
   
   a {
-    text-decoration: none;
-    cursor: pointer;
+    text-decoration: none;         /* Supprime le soulignement des liens */
+    cursor: pointer;               /* Curseur main au survol */
   }
   
-  /* === Boutons dynamiques === */
+  /* ===========================
+     BOUTONS
+     =========================== */
   .btn-primary {
-    background-color: #fb9c08;
-    color: #fff;
-    padding: 0.6rem 1.2rem;
-    border-radius: 4px;
-    font-weight: bold;
-    transition: background 0.3s;
+    background-color: #172243 !important; /* Bleu sombre */
+    color: #fff;                          /* Texte blanc */
+    padding: 0.6rem 1.2rem;               /* Espacement interne */
+    border-radius: 4px;                   /* Coins arrondis */
+    font-weight: bold;                    /* Texte en gras */
+    transition: background 0.3s;          /* Animation fluide */
   }
   
   .btn-primary:hover {
-    background-color: #d87f06;
+    background-color: #d87f06;            /* Orange sombre au survol */
   }
   
   .btn-secondary {
-    background-color: #172243;
-    color: #fff;
+    background-color: #d87f06 !important; /* Orange sombre */
+    color: #000;                          /* Texte noir */
     padding: 0.6rem 1.2rem;
     border-radius: 4px;
     font-weight: bold;
@@ -40,47 +44,49 @@
   }
   
   .btn-secondary:hover {
-    background-color: #0f162f;
+    background-color: #0f162f;            /* Bleu très foncé au survol */
   }
   
-  /* === Hero === */
+  /* ===========================
+     HERO SECTION
+     =========================== */
   .hero {
     position: relative;
-    height: 80vh;
-    overflow: hidden;
+    height: 80vh;                         /* Hauteur de la section */
+    overflow: hidden;                     /* Cache débordements */
   }
   
   .hero-slide {
     position: absolute;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    opacity: 0;
-    transition: opacity 1s ease-in-out;
+    object-fit: cover;                     /* Image couvre toute la zone */
+    opacity: 0;                            /* Invisible par défaut */
+    transition: opacity 1s ease-in-out;    /* Animation fondu */
   }
   
   .hero-slide.active {
-    opacity: 1;
+    opacity: 1;                            /* Slide actif visible */
   }
   
   .hero-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(23, 34, 67, 0.6);
+    background: rgba(23, 34, 67, 0.6);     /* Overlay bleu sombre semi-transparent */
   }
   
   .hero-content {
     position: absolute;
-    top: 50%;
-    left: 50%;
+    top: 50%;                              /* Centrage vertical */
+    left: 50%;                             /* Centrage horizontal */
     transform: translate(-50%, -50%);
     text-align: center;
-    color: #fff;
-    max-width: 700px;
+    color: #fff;                           /* Texte blanc */
+    max-width: 700px;                      /* Largeur max du contenu */
   }
   
   .hero-content h1 {
-    font-size: 2.5rem;
+    font-size: 2.5rem;                     /* Gros titre */
     margin-bottom: 1rem;
   }
   
@@ -88,13 +94,15 @@
     margin-top: 1.5rem;
     display: flex;
     justify-content: center;
-    gap: 1rem;
+    gap: 1rem;                             /* Espacement entre les boutons */
   }
   
-  /* === Cards génériques === */
+  /* ===========================
+     CARDS (SECTIONS GÉNÉRIQUES)
+     =========================== */
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); /* Grille responsive */
     gap: 1.5rem;
     padding: 2rem;
   }
@@ -105,11 +113,11 @@
     border-radius: 8px;
     padding: 1.2rem;
     text-align: center;
-    transition: transform 0.3s, box-shadow 0.3s;
+    transition: transform 0.3s, box-shadow 0.3s; /* Animation hover */
   }
   
   .card:hover {
-    transform: translateY(-5px);
+    transform: translateY(-5px);           /* Légère élévation */
     box-shadow: 0 4px 12px rgba(0,0,0,0.1);
   }
   
@@ -118,7 +126,9 @@
     margin-bottom: 0.5rem;
   }
   
-  /* === Seller section === */
+  /* ===========================
+     SELLER SECTION
+     =========================== */
   .seller {
     position: relative;
     margin: 3rem 0;
@@ -141,30 +151,35 @@
     max-width: 600px;
   }
   
-  /* === Collaborators & Partners === */
+  /* ===========================
+     COLLABORATORS & PARTNERS
+     =========================== */
   .logos {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 1.5rem;
     padding: 2rem;
-   
   }
   
   .logos img {
     max-height: 60px;
     object-fit: contain;
-    border-radius: 100px;
+    border-radius: 100px;                  /* Logos arrondis */
   }
   
-  /* === Testimonials === */
+  /* ===========================
+     TESTIMONIALS
+     =========================== */
   .testimonials .stars {
-    color: #fb9c08;
+    color: #fb9c08;                        /* Orange sombre pour étoiles */
     font-size: 1.2rem;
     margin-top: 0.5rem;
   }
   
-  /* === Products === */
+  /* ===========================
+     PRODUCTS
+     =========================== */
   .products .product-img {
     width: 100%;
     height: 180px;
@@ -179,3 +194,179 @@
     gap: 1rem;
     margin-top: 0.8rem;
   }
+/* Section visuelle Pourquoi choisir */
+.why-visual {
+  padding: 4rem 2rem;
+  background: #f5f7fa;
+  text-align: center;
+}
+
+.why-visual h2 {
+  font-size: 2rem;
+  margin-bottom: 3rem;
+  color: #222;
+  font-weight: 700;
+}
+
+/* Grille fixe : 3 colonnes */
+.why-visual .grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* 3 colonnes fixes */
+  gap: 2rem;
+  justify-items: center; /* centre les cartes dans chaque colonne */
+}
+
+/* Carte avec image et titre */
+.why-visual .card {
+  width: 100%;
+  max-width: 320px; /* largeur max pour uniformiser */
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  transition: transform 0.3s ease;
+}
+
+.why-visual .card:hover {
+  transform: translateY(-6px);
+}
+
+.why-visual .card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+
+.why-visual .card h3 {
+  padding: 1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #333;
+}
+
+/* Responsive : 2 colonnes sur tablette, 1 sur mobile */
+@media (max-width: 900px) {
+  .why-visual .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .why-visual .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Section Offres */
+.offers {
+  padding: 4rem 2rem;
+  background: #f9fafb;
+  text-align: center;
+}
+
+.offers h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #172243;
+  margin-bottom: 3rem;
+  position: relative;
+}
+
+.offers h2::after {
+  content: "";
+  display: block;
+  width: 60px;
+  height: 4px;
+  background: #0077b6;
+  margin: 0.5rem auto 0;
+  border-radius: 2px;
+}
+
+/* Grille responsive */
+.offers .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+}
+
+/* Carte */
+.offers .card {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 480px;
+}
+
+.offers .card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.12);
+}
+
+/* Image */
+.offers .card-img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.offers .card:hover .card-img {
+  transform: scale(1.05);
+}
+
+/* Icône */
+.offers .icon {
+  font-size: 2rem;
+  color: #0077b6;
+  margin: 1rem 0;
+  text-align: center;
+}
+
+/* Titre */
+.offers .card h3 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #333;
+  margin: 0.5rem 0;
+  text-align: center;
+}
+
+/* Description */
+.offers .card p {
+  font-size: 0.95rem;
+  color: #555;
+  margin: 0.25rem 1rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Prix */
+.offers .card .price {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0077b6;
+  margin: 1rem 0;
+  text-align: center;
+}
+
+/* Bouton */
+.offers .btn-primary {
+  display: inline-block;
+  margin: 1rem auto 2rem;
+  padding: 0.75rem 1.5rem;
+  background: #0077b6;
+  color: #fff;
+  font-weight: 600;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: background 0.3s ease;
+}
+
+.offers .btn-primary:hover {
+  background: #005f8a;
+}

@@ -3,8 +3,8 @@
     top: 0;
     left: 0;
     width: 100%;
-    background-color: #fb9c08;
-    color: white;
+    background-color: #d87f06;
+    color: #080F70;
     padding: 1rem;
     display: flex;
     justify-content: space-between;
@@ -33,13 +33,13 @@
   }
   
   .nav-link {
-  color: #fff !important; /* bleu foncé forcé */
+  color: #172243 !important; /* bleu foncé forcé */
   transition: all 0.3s;
     
   }
   
   .nav-link:hover {
-    color: #001f3f!important;
+    color: #fff !important;
   }
   
   .selectors {
