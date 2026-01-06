@@ -2,14 +2,156 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Formation;
 use Illuminate\Http\Request;
 
 class FormationController extends Controller
 {
-    public function mesInscriptions()
+    /** Liste toutes les formations */
+    public function index()
     {
-        return response()->json([
-            'message' => 'Cette route est prête. La logique sera ajoutée dans le module formations.'
+        $formations = Formation::with(['pays', 'images', 'commentaires'])->get();
+        return response()->json($formations, 200);
+    }
+
+    /** Crée une nouvelle formation */
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'titre' => 'required|string|max:255',
+            'description' => 'required|string',
+            'duree' => 'required|integer',
+            'prix' => 'required|numeric',
+            'categorie' => 'required|string|in:particulier,etudiant,entreprise',
+            'date_debut' => 'required|date',
+            'places_disponibles' => 'required|integer|min:1',
+            'id_pays' => 'required|exists:pays,id_pays',
         ]);
+
+        $formation = Formation::create($data);
+
+        return response()->json($formation->load(['pays', 'images', 'commentaires']), 201);
+    }
+
+    /** Affiche une formation précise */
+    public function show($id)
+    {
+        $formation = Formation::with(['pays', 'images', 'commentaires'])->findOrFail($id);
+        return response()->json($formation, 200);
+    }
+
+    /** Met à jour une formation */
+    public function update(Request $request, $id)
+    {
+        $formation = Formation::findOrFail($id);
+
+        $data = $request->validate([
+            'titre' => 'sometimes|string|max:255',
+            'description' => 'sometimes|string',
+            'duree' => 'sometimes|integer',
+            'prix' => 'sometimes|numeric',
+            'categorie' => 'sometimes|string|in:particulier,etudiant,entreprise',
+            'date_debut' => 'sometimes|date',
+            'places_disponibles' => 'sometimes|integer|min:1',
+            'id_pays' => 'sometimes|exists:pays,id_pays',
+        ]);
+
+        $formation->update($data);
+
+        return response()->json($formation->load(['pays', 'images', 'commentaires']), 200);
+    }
+
+    /** Supprime une formation */
+    public function destroy($id)
+    {
+        Formation::findOrFail($id)->delete();
+        return response()->json(['message' => 'Formation supprimée avec succès'], 200);
+    }
+
+    /** Filtrer par type (particulier, étudiant, entreprise) */
+    public function getByType($type)
+    {
+        $formations = Formation::with(['pays', 'images', 'commentaires'])
+            ->where('categorie', $type)
+            ->get();
+
+        return response()->json($formations, 200);
+    }
+
+    /** Inscrire un utilisateur à une formation */
+    public function registerUser(Request $request, $id)
+    {
+        $formation = Formation::findOrFail($id);
+
+        $userId = $request->validate([
+            'user_id' => 'required|exists:users,id',
+        ])['user_id'];
+
+        if (!$formation->users()->where('user_id', $userId)->exists()) {
+            $formation->users()->attach($userId);
+        }
+
+        return response()->json(['message' => 'Utilisateur inscrit avec succès'], 201);
+    }
+
+    /** Ajouter une image à une formation */
+    public function addImage(Request $request, $id)
+    {
+        $formation = Formation::findOrFail($id);
+
+        $data = $request->validate([
+            'url' => 'required|string',
+            'alt' => 'nullable|string',
+        ]);
+
+        $image = $formation->images()->create($data);
+
+        return response()->json($image, 201);
+    }
+
+    /** Ajouter un commentaire à une formation */
+    public function addCommentaire(Request $request, $id)
+    {
+        $formation = Formation::findOrFail($id);
+
+        $data = $request->validate([
+            'contenu' => 'required|string',
+            'user_id' => 'required|exists:users,id',
+        ]);
+
+        $commentaire = $formation->commentaires()->create($data);
+
+        return response()->json($commentaire, 201);
+    }
+
+    /** Créer une formation avec image et commentaire en une seule requête */
+    public function storeWithRelations(Request $request)
+    {
+        $data = $request->validate([
+            'titre' => 'required|string|max:255',
+            'description' => 'required|string',
+            'duree' => 'required|integer',
+            'prix' => 'required|numeric',
+            'categorie' => 'required|string|in:particulier,etudiant,entreprise',
+            'date_debut' => 'required|date',
+            'places_disponibles' => 'required|integer|min:1',
+            'id_pays' => 'required|exists:pays,id_pays',
+            'image.url' => 'nullable|string',
+            'image.alt' => 'nullable|string',
+            'commentaire.contenu' => 'nullable|string',
+            'commentaire.user_id' => 'nullable|exists:users,id',
+        ]);
+
+        $formation = Formation::create($data);
+
+        if (!empty($data['image']['url'])) {
+            $formation->images()->create($data['image']);
+        }
+
+        if (!empty($data['commentaire']['contenu'])) {
+            $formation->commentaires()->create($data['commentaire']);
+        }
+
+        return response()->json($formation->load(['pays', 'images', 'commentaires']), 201);
     }
 }

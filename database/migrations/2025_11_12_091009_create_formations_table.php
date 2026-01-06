@@ -9,18 +9,20 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('formations', function (Blueprint $table) {
-            $table->bigIncrements('id_formation'); // PostgreSQL ne supporte pas "unsigned"
+            $table->bigIncrements('id_formation'); // PK
             $table->string('titre', 200);
             $table->text('description')->nullable();
-            $table->integer('duree')->nullable();
-            $table->decimal('prix', 10, 2);
-            $table->string('categorie', 100)->nullable();
+            $table->integer('duree')->nullable(); // en heures ou jours
+            $table->decimal('prix', 10, 2)->default(0); // prix avec 2 décimales
+            $table->enum('categorie', ['particulier', 'etudiant', 'entreprise'])->nullable(); // cohérent avec ton contrôleur
             $table->date('date_debut')->nullable();
-            $table->integer('places_disponibles')->nullable();
+            $table->integer('places_disponibles')->default(0);
 
-            $table->bigInteger('id_pays'); // FK explicite pour PostgreSQL
+            // Clé étrangère vers pays
+            $table->unsignedBigInteger('id_pays');
 
             $table->timestamps();
+            $table->softDeletes();
 
             $table->foreign('id_pays')
                   ->references('id_pays')

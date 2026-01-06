@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "../styles/global.css";
-import Footer from "../components/Footer";
+
 import "../styles/home.css";
 
 export default function Home() {
@@ -264,8 +264,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Footer */}
-      <Footer />
+    
     </div>
   );
 }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Class Formation
@@ -11,10 +12,11 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Formation extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'formations';
     protected $primaryKey = 'id_formation';
+    public $timestamps = true;
 
     protected $fillable = [
         'titre',
@@ -27,24 +29,42 @@ class Formation extends Model
         'id_pays',
     ];
 
+    protected $casts = [
+        'date_debut' => 'date',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+    ];
+
     /** Relations */
+
+    // Relation avec le pays
     public function pays()
     {
-        return $this->belongsTo(Pays::class, 'id_pays');
+        return $this->belongsTo(Pays::class, 'id_pays', 'id_pays');
     }
 
+    // Relation polymorphique avec les images
     public function images()
     {
         return $this->morphMany(Image::class, 'imageable');
     }
 
+    // Relation polymorphique avec les commentaires
     public function commentaires()
     {
         return $this->morphMany(Commentaire::class, 'commentable');
     }
 
+    // Relation avec les factures
     public function factures()
     {
-        return $this->hasMany(Facture::class, 'id_formation');
+        return $this->hasMany(Facture::class, 'id_formation', 'id_formation');
+    }
+
+    // Relation avec les utilisateurs inscrits (pivot formation_user)
+    public function users()
+    {
+        return $this->belongsToMany(User::class, 'formation_user', 'id_formation', 'user_id')
+                    ->withTimestamps();
     }
 }

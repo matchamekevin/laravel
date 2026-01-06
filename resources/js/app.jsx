@@ -23,9 +23,9 @@ import Expertise from "./pages/Expertise";
 import Presence from "./pages/Presence";
 import Fiabilite from "./pages/Fiablite";
 import Services from "./pages/Services";
+import FormationDetail from "./pages/FormationDetail";
 
-
-import "../css/app.css"; // ✅ Tailwind
+import "../css/app.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "./i18n";
 
@@ -56,7 +56,7 @@ function App() {
                     <Route path="/presence" element={<Presence />} />
                     <Route path="/fiabilite" element={<Fiabilite />} />
                     <Route path="/services" element={<Services />} />
-
+                    <Route path="/formations/:id" element={<FormationDetail />} />
                 </Routes>
             </MainLayout>
         </BrowserRouter>

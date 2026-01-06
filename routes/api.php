@@ -125,3 +125,10 @@ Route::middleware(['auth:sanctum', 'isSuperAdmin'])->prefix('super-admin')->grou
 */
 
 //Route::post('/auth/verify', [UtilisateurController::class, 'verify']);
+
+Route::apiResource('formations', FormationController::class);
+Route::get('formations/type/{type}', [FormationController::class, 'getByType']);
+Route::post('formations/{id}/register', [FormationController::class, 'registerUser']);
+Route::post('formations/{id}/images', [FormationController::class, 'addImage']);
+Route::post('formations/{id}/commentaires', [FormationController::class, 'addCommentaire']);
+Route::post('formations/full', [FormationController::class, 'storeWithRelations']);
