@@ -1,0 +1,102 @@
+.etudiant-page {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f5f7fa;
+    color: #172243;
+  }
+  
+  /* Hero */
+  .etudiant-hero {
+    background: #172243;
+    padding: 80px 20px;
+    text-align: center;
+    color: white;
+  }
+  
+  .etudiant-hero h1 {
+    font-size: 3rem;
+    margin-bottom: 10px;
+    color: #fb9c08;
+  }
+  
+  .etudiant-hero p {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+  }
+  
+  .etudiant-hero button {
+    background-color: #fb9c08;
+    color: #172243;
+    border: none;
+    padding: 12px 24px;
+    font-weight: bold;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.3s ease;
+  }
+  
+  .etudiant-hero button:hover {
+    background-color: #172243;
+    color: #fb9c08;
+  }
+  
+  /* Grid */
+  .etudiant-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    padding: 40px 20px;
+  }
+  
+  .etudiant-card {
+    background-color: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+  
+  .etudiant-card:hover {
+    transform: translateY(-5px);
+  }
+  
+  .etudiant-card-image {
+    height: 180px;
+    background-size: cover;
+    background-position: center;
+  }
+  
+  .etudiant-card-body {
+    padding: 20px;
+  }
+  
+  .etudiant-card-body h3 {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    color: #172243;
+  }
+  
+  .etudiant-card-body p {
+    margin: 6px 0;
+    font-size: 0.95rem;
+    color: #333;
+  }
+  
+  .btn-inscrire {
+    background-color: #fb9c08;       /* orange vif */
+    color: #172243;                  /* bleu foncé */
+    border: none;
+    padding: 10px 20px;
+    font-weight: bold;
+    font-size: 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+  
+  .btn-inscrire:hover {
+    background-color: #172243;
+    color: #fb9c08;
+  }
+  

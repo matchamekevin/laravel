@@ -23,7 +23,13 @@ import Expertise from "./pages/Expertise";
 import Presence from "./pages/Presence";
 import Fiabilite from "./pages/Fiablite";
 import Services from "./pages/Services";
-import FormationDetail from "./pages/FormationDetail";
+import Etudiant from './pages/Etudiant';
+import Particulier from './pages/Particulier';
+import Entreprise from './pages/Entreprise';
+import FormationRegister from "./pages/FormationRegister";
+
+
+
 
 import "../css/app.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
@@ -56,7 +62,15 @@ function App() {
                     <Route path="/presence" element={<Presence />} />
                     <Route path="/fiabilite" element={<Fiabilite />} />
                     <Route path="/services" element={<Services />} />
-                    <Route path="/formations/:id" element={<FormationDetail />} />
+                    <Route path="/formations" element={<Formations />} />
+                    <Route path="/formations/etudiant" element={<Etudiant />} />
+                    <Route path="/formations/particulier" element={<Particulier />} />
+                    <Route path="/formations/entreprise" element={<Entreprise />} />
+                    <Route path="/formations/:id/register" element={<FormationRegister />} />
+
+ 
+                 
+
                 </Routes>
             </MainLayout>
         </BrowserRouter>

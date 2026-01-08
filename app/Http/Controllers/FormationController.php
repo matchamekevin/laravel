@@ -33,10 +33,17 @@ class FormationController extends Controller
         return response()->json($formation->load(['pays', 'images', 'commentaires']), 201);
     }
 
-    /** Affiche une formation précise */
+    /** Affiche une formation précise par ID */
     public function show($id)
     {
-        $formation = Formation::with(['pays', 'images', 'commentaires'])->findOrFail($id);
+        // Vérifie que $id est bien numérique
+        if (!is_numeric($id)) {
+            return response()->json([
+                'error' => 'L’identifiant doit être un nombre. Utilisez /formations/type/{categorie} pour filtrer par type.'
+            ], 400);
+        }
+
+        $formation = Formation::with(['pays', 'images', 'commentaires'])->findOrFail((int)$id);
         return response()->json($formation, 200);
     }
 

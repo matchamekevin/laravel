@@ -1,0 +1,116 @@
+.register-page {
+  max-width: 800px;
+  margin: 50px auto;
+  padding: 30px;
+  background: #f9f9f9;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  font-family: 'Segoe UI', sans-serif;
+  color: #172243;
+  padding-top: 300px;
+}
+
+.formation-banner {
+  height: 220px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 12px;
+  margin-bottom: 30px;
+}
+
+.formation-header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.formation-header h1 {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #fb9c08;
+  margin-bottom: 10px;
+}
+
+.formation-intro {
+  font-size: 1rem;
+  color: #555;
+  margin-top: 0;
+}
+
+.register-info {
+  background: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.register-info p {
+  font-size: 1.05rem;
+  margin: 10px 0;
+}
+
+.register-form {
+  text-align: center;
+}
+
+.btn-inscrire {
+  background-color: #fb9c08;
+  color: #fff;
+  border: none;
+  padding: 14px 28px;
+  font-weight: bold;
+  font-size: 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+
+.btn-inscrire:hover {
+  background-color: #172243;
+  color: #fb9c08;
+}
+
+.register-message {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 1rem;
+  color: #d00;
+}
+
+.formation-learn {
+    background: #fff;
+    margin: 30px 0;
+    padding: 25px 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+  
+  .formation-learn h2 {
+    font-size: 1.4rem;
+    color: #172243;
+    margin-bottom: 15px;
+    border-left: 4px solid #fb9c08;
+    padding-left: 10px;
+  }
+  
+  .formation-learn ul {
+    list-style: none;
+    padding-left: 0;
+  }
+  
+  .formation-learn li {
+    margin-bottom: 10px;
+    font-size: 1.05rem;
+    position: relative;
+    padding-left: 20px;
+  }
+  
+  .formation-learn li::before {
+    content: "✔";
+    position: absolute;
+    left: 0;
+    color: #fb9c08;
+    font-weight: bold;
+  }
+  
