@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";   // ✅ pour redirection
+import { useNavigate } from "react-router-dom";
 import "../styles/profile.css";
 
 export default function Profile() {
   const [utilisateur, setUtilisateur] = useState(null);
   const [preview, setPreview] = useState(null);
   const API_BASE = "http://localhost:8000";
-  const navigate = useNavigate();   // ✅ hook navigation
+  const navigate = useNavigate();
 
   useEffect(() => {
     axios
@@ -21,7 +21,7 @@ export default function Profile() {
       .catch((err) => console.error("Erreur API :", err));
   }, []);
 
-  // Fonction upload avatar
+  // ✅ Upload avatar
   const handleAvatarChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -45,13 +45,8 @@ export default function Profile() {
   };
 
   // ✅ Actions
-  const handleEditProfile = () => {
-    navigate("/profile/edit");
-  };
-
-  const handleChangePassword = () => {
-    navigate("/profile/password");
-  };
+  const handleEditProfile = () => navigate("/profile/edit");
+  const handleChangePassword = () => navigate("/profile/password");
 
   const handleDeleteAccount = async () => {
     if (window.confirm("Êtes-vous sûr de vouloir supprimer votre compte ?")) {
@@ -152,42 +147,71 @@ export default function Profile() {
       {/* Formations */}
       <div className="profile-card">
         <h2>Mes Formations 🎓</h2>
-        {utilisateur.formations?.length > 0 ? (
-          <ul>
-            {utilisateur.formations.map((f, i) => (
-              <li key={i}>{f.titre} — {f.date}</li>
+        {Array.isArray(utilisateur.formations) && utilisateur.formations.length > 0 ? (
+          <div className="formation-grid">
+            {utilisateur.formations.map((f) => (
+              <div key={f.id_formation} className="formation-box">
+                <div className="formation-header">
+                  <i className="fas fa-graduation-cap icon"></i>
+                  <h3>{f.titre}</h3>
+                </div>
+                <p className="formation-description">{f.description}</p>
+                <div className="formation-details">
+                  <span><strong>📅 Début :</strong> {new Date(f.date_debut).toLocaleDateString()}</span>
+                  <span><strong>⏱ Durée :</strong> {f.duree}h</span>
+                  <span><strong>💰 Prix :</strong> {parseInt(f.prix).toLocaleString()} FCFA</span>
+                </div>
+              </div>
             ))}
-          </ul>
+          </div>
         ) : (
-          <p>Aucune formation enregistrée.</p>
+          <p className="no-formation">Aucune formation enregistrée.</p>
         )}
       </div>
 
       {/* Produits */}
       <div className="profile-card">
         <h2>Mes Produits 📦</h2>
-        {utilisateur.produits?.length > 0 ? (
-          <ul>
-            {utilisateur.produits.map((p, i) => (
-              <li key={i}>{p.nom} — {p.prix} FCFA</li>
+        {Array.isArray(utilisateur.produits) && utilisateur.produits.length > 0 ? (
+          <div className="formation-grid">
+            {utilisateur.produits.map((p) => (
+              <div key={p.id} className="formation-box">
+                <div className="formation-header">
+                  <i className="fas fa-box icon"></i>
+                  <h3>{p.nom}</h3>
+                </div>
+                <div className="formation-details">
+                  <span><strong>💰 Prix :</strong> {parseInt(p.prix).toLocaleString()} FCFA</span>
+                  <span><strong>📦 Référence :</strong> #{p.id}</span>
+                </div>
+              </div>
             ))}
-          </ul>
+          </div>
         ) : (
-          <p>Aucun produit enregistré.</p>
+          <p className="no-formation">Aucun produit enregistré.</p>
         )}
       </div>
 
       {/* Commandes */}
       <div className="profile-card">
         <h2>Mes Commandes 🧾</h2>
-        {utilisateur.commandes?.length > 0 ? (
-          <ul>
-            {utilisateur.commandes.map((c, i) => (
-              <li key={i}>Commande #{c.id} — {c.status}</li>
+        {Array.isArray(utilisateur.commandes) && utilisateur.commandes.length > 0 ? (
+          <div className="formation-grid">
+            {utilisateur.commandes.map((c) => (
+              <div key={c.id} className="formation-box">
+                <div className="formation-header">
+                  <i className="fas fa-file-invoice icon"></i>
+                  <h3>Commande #{c.id}</h3>
+                </div>
+                <div className="formation-details">
+                  <span><strong>📅 Date :</strong> {new Date(c.created_at).toLocaleDateString()}</span>
+                  <span><strong>📌 Statut :</strong> {c.status}</span>
+                </div>
+              </div>
             ))}
-          </ul>
+          </div>
         ) : (
-          <p>Aucune commande enregistrée.</p>
+          <p className="no-formation">Aucune commande enregistrée.</p>
         )}
       </div>
 

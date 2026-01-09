@@ -52,31 +52,34 @@ export default function OtpVerification() {
   };
 
   return (
-    <div className="otp-container">
-      <div className="otp-box">
-        <h1 className="otp-title">Vérification en deux étapes</h1>
-        <p>Un code a été envoyé à {email}</p>
+    // 🎯 WRAPPER D'ISOLATION AJOUTÉ ICI
+    <div className="otp-page-wrapper">
+      <div className="otp-container">
+        <div className="otp-box">
+          <h1 className="otp-title">Vérification en deux étapes</h1>
+          <p>Un code a été envoyé à {email}</p>
 
-        {success && <div className="success-msg">✅ {success}</div>}
-        {error && <div className="error-msg">{error}</div>}
+          {success && <div className="success-msg">✅ {success}</div>}
+          {error && <div className="error-msg">{error}</div>}
 
-        <form onSubmit={handleVerifyOtp} className="otp-form">
-          <div className="input-group">
-            <i className="fas fa-key icon"></i>
-            <input
-              type="text"
-              placeholder="Entrez votre code OTP"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              className="input"
-              required
-            />
-          </div>
+          <form onSubmit={handleVerifyOtp} className="otp-form">
+            <div className="input-group">
+              <i className="fas fa-key icon"></i>
+              <input
+                type="text"
+                placeholder="Entrez votre code OTP"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                className="input"
+                required
+              />
+            </div>
 
-          <button type="submit" className="submit-btn">
-            <i className="fas fa-check"></i> Vérifier
-          </button>
-        </form>
+            <button type="submit" className="submit-btn">
+              <i className="fas fa-check"></i> Vérifier
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   );

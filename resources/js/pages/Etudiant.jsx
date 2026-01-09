@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import "../styles/etudiant.css";
 
 const Etudiant = () => {
   const navigate = useNavigate();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [formations, setFormations] = useState([]);
 
   // ⚡ Vérification de l'authentification
   useEffect(() => {
@@ -26,25 +28,20 @@ const Etudiant = () => {
     }
   }, []);
 
-  const formations = [
-    { id: 1, titre: "Comptabilité & Immobilisations (CEFI)", duree: "48h", prix: "65.000 FCFA", categorie: "Logiciels de Gestion", image: "/images/formation/etudiant.jpg" },
-    { id: 2, titre: "Gestion Commerciale & Stock (GC/GS)", duree: "48h", prix: "65.000 FCFA", categorie: "Logiciels de Gestion", image: "/images/commerce.jpg" },
-    { id: 3, titre: "Paie & Ressources Humaines (GP/GRH)", duree: "48h", prix: "65.000 FCFA", categorie: "Logiciels de Gestion", image: "/images/rh.jpg" },
-    { id: 4, titre: "Hôtellerie & Restauration (GH/GBR)", duree: "48h", prix: "65.000 FCFA", categorie: "Logiciels de Gestion", image: "/images/hotel.jpg" },
-    { id: 5, titre: "Réformes SYSCOHADA Révisé", duree: "48h", prix: "65.000 FCFA", categorie: "Logiciels de Gestion", image: "/images/syscohada.jpg" },
-    { id: 6, titre: "Microsoft Avancé (Excel & PowerPoint)", duree: "48h", prix: "65.000 FCFA", categorie: "Logiciels de Gestion", image: "/images/excel.jpg" },
-    { id: 7, titre: "Conception Photoshop, InDesign, Illustrator", duree: "120h", prix: "100.000 FCFA", categorie: "Informatique", image: "/images/design.jpg" },
-    { id: 8, titre: "Gestion Multimédia", duree: "120h", prix: "100.000 FCFA", categorie: "Informatique", image: "/images/multimedia.jpg" },
-    { id: 9, titre: "Conception de Site Web (WordPress)", duree: "120h", prix: "100.000 FCFA", categorie: "Informatique", image: "/images/web.jpg" },
-    { id: 10, titre: "Formation en Vidéo Surveillance", duree: "120h", prix: "100.000 FCFA", categorie: "Informatique", image: "/images/video.jpg" },
-  ];
+  // ⚡ Charger les formations depuis l'API
+  useEffect(() => {
+    axios.get("http://localhost:8000/api/formations")
+      .then((res) => setFormations(res.data))
+      .catch((err) => console.error("Erreur chargement formations:", err));
+  }, []);
 
-  const handleInscription = (id) => {
+  // ⚡ Gestion inscription
+  const handleInscription = (id_formation) => {
     const token = localStorage.getItem("token");
     if (!token) {
       navigate("/login");
     } else {
-      navigate(`/formations/${id}/register`);
+      navigate(`/formations/${id_formation}/register`);
     }
   };
 
@@ -57,7 +54,7 @@ const Etudiant = () => {
 
       <section className="etudiant-grid">
         {formations.map((f) => (
-          <div key={f.id} className="etudiant-card">
+          <div key={f.id_formation} className="etudiant-card">
             <div
               className="etudiant-card-image"
               style={{ backgroundImage: `url(${f.image})` }}
@@ -70,7 +67,7 @@ const Etudiant = () => {
 
               <button
                 className="btn-inscrire"
-                onClick={() => handleInscription(f.id)}
+                onClick={() => handleInscription(f.id_formation)}
               >
                 S’inscrire
               </button>

@@ -259,30 +259,44 @@ public function verify2FA(Request $request)
      * 👤 Profil utilisateur.
      */
     public function profile(Request $request)
-    {
-        try {
-            $user = $request->user();
+{
+    try {
+        $user = $request->user();
 
+        if (!$user) {
             return response()->json([
-                'id_utilisateur' => $user->id_utilisateur,
-                'nom' => $user->nom,
-                'prenom' => $user->prenom,
-                'email' => $user->email,
-                'telephone' => $user->telephone,
-                'role' => $user->role,
-                'avatar' => $user->avatar,
-                'last_login' => $user->last_login,
-                'id_pays' => $user->id_pays,
-                'pays' => $user->pays,
-            ]);
-        } catch (\Throwable $e) {
-            return response()->json([
-                'message' => 'Erreur',
-                'error' => $e->getMessage()
-            ], 500);
+                'message' => 'Utilisateur non authentifié'
+            ], 401);
         }
-    }
 
+        // Charger les relations
+        $user->load(['formations', 'produits', 'commandes', 'pays']);
+
+        return response()->json([
+            'id_utilisateur' => $user->id_utilisateur,
+            'nom'            => $user->nom,
+            'prenom'         => $user->prenom,
+            'email'          => $user->email,
+            'telephone'      => $user->telephone,
+            'role'           => $user->role,
+            'avatar'         => $user->avatar,
+            'last_login'     => $user->last_login,
+            'id_pays'        => $user->id_pays,
+            'pays'           => $user->pays,
+            'formations'     => $user->formations,   // ⚡ formations souscrites
+            'produits'       => $user->produits,     // ⚡ produits achetés
+            'commandes'      => $user->commandes,    // ⚡ commandes passées
+        ]);
+    } catch (\Throwable $e) {
+        \Log::error('Erreur profile: ' . $e->getMessage());
+        return response()->json([
+            'message' => 'Erreur serveur',
+            'error'   => $e->getMessage()
+        ], 500);
+    }
+}
+
+    
     /**
      * 🛠️ Mise à jour du profil.
      */

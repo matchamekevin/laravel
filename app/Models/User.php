@@ -67,4 +67,10 @@ class User extends Authenticatable
     {
         return $this->mot_de_passe;
     }
+    public function formations()
+{
+    return $this->belongsToMany(Formation::class, 'formation_user', 'id_utilisateur', 'id_formation')
+                ->withTimestamps();
+}
+
 }

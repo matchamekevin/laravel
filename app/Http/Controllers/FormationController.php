@@ -84,22 +84,30 @@ class FormationController extends Controller
 
         return response()->json($formations, 200);
     }
-
-    /** Inscrire un utilisateur à une formation */
     public function registerUser(Request $request, $id)
-    {
-        $formation = Formation::findOrFail($id);
+{
+    $formation = Formation::findOrFail($id);
 
-        $userId = $request->validate([
-            'user_id' => 'required|exists:users,id',
-        ])['user_id'];
+    $data = $request->validate([
+        'id_utilisateur' => 'required|exists:utilisateurs,id_utilisateur',
+    ]);
 
-        if (!$formation->users()->where('user_id', $userId)->exists()) {
-            $formation->users()->attach($userId);
-        }
+    $userId = $data['id_utilisateur'];
 
-        return response()->json(['message' => 'Utilisateur inscrit avec succès'], 201);
+    // Vérifie si déjà inscrit
+    if ($formation->users()->wherePivot('id_utilisateur', $userId)->exists()) {
+        return response()->json(['message' => 'Déjà inscrit'], 200);
     }
+
+    // Inscrire l'utilisateur
+    $formation->users()->attach($userId);
+
+    return response()->json(['message' => 'Inscription réussie ✅'], 201);
+}
+
+    
+    
+
 
     /** Ajouter une image à une formation */
     public function addImage(Request $request, $id)

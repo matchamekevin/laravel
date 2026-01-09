@@ -27,6 +27,9 @@ import Etudiant from './pages/Etudiant';
 import Particulier from './pages/Particulier';
 import Entreprise from './pages/Entreprise';
 import FormationRegister from "./pages/FormationRegister";
+import MesFormations from "./pages/MesFormations"; 
+import MesProduits from "./pages/MesProduits"; 
+import MesCommandes from "./pages/MesCommandes";
 
 
 
@@ -67,6 +70,10 @@ function App() {
                     <Route path="/formations/particulier" element={<Particulier />} />
                     <Route path="/formations/entreprise" element={<Entreprise />} />
                     <Route path="/formations/:id/register" element={<FormationRegister />} />
+                    <Route path="/profile/formations" element={<MesFormations />} />
+                    <Route path="/profile/produits" element={<MesProduits />} />
+                     <Route path="/profile/commandes" element={<MesCommandes />} />
+                    
 
  
                  

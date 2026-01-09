@@ -105,6 +105,18 @@
     position: relative;
     padding-left: 20px;
   }
+
+  .register-message {
+    margin: 1rem 0;
+    padding: 1rem;
+    background-color: #e6ffe6;
+    border: 1px solid #00cc66;
+    color: #006633;
+    font-weight: bold;
+    text-align: center;
+    border-radius: 5px;
+  }
+  
   
   .formation-learn li::before {
     content: "✔";

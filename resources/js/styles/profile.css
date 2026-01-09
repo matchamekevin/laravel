@@ -201,4 +201,18 @@ body { background: var(--bg); }
     width: 100%;
     justify-content: flex-start;
   }
+  .section-description {
+    margin-bottom: 12px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  
+  .module-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  
+  
 }

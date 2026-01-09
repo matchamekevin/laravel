@@ -27,12 +27,13 @@ const FormationRegister = () => {
     try {
       await axios.post(
         `http://localhost:8000/api/formations/${id}/register`,
-        { user_id: user.id },
+        { id_utilisateur: user.id_utilisateur },
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setMessage("Inscription réussie ✅");
-      setTimeout(() => navigate("/profil"), 1500);
-    } catch {
+      setTimeout(() => navigate("/profile"), 1500); // ⚡ redirection confirmée
+    } catch (err) {
+      console.error("Erreur API:", err.response?.data || err.message);
       setMessage("Erreur lors de l'inscription ❌");
     }
   };
@@ -51,21 +52,28 @@ const FormationRegister = () => {
             <p><strong>Catégorie :</strong> {formation.categorie}</p>
           </div>
 
+          {/* ✅ Message d'inscription visible */}
+          {message && (
+            <div className="register-message">
+              <p>{message}</p>
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="register-form">
             <button type="submit" className="btn-inscrire">
               Confirmer mon inscription
             </button>
           </form>
-          <div className="formation-learn">
-  <h2>Ce que vous allez apprendre</h2>
-  <ul>
-    <li>Maîtriser les outils et techniques liés à la formation</li>
-    <li>Acquérir des compétences pratiques et certifiantes</li>
-    <li>Comprendre les enjeux professionnels du domaine</li>
-    <li>Être opérationnel dès la fin du module</li>
-  </ul>
-</div>
 
+          <div className="formation-learn">
+            <h2>Ce que vous allez apprendre</h2>
+            <ul>
+              <li>Maîtriser les outils et techniques liés à la formation</li>
+              <li>Acquérir des compétences pratiques et certifiantes</li>
+              <li>Comprendre les enjeux professionnels du domaine</li>
+              <li>Être opérationnel dès la fin du module</li>
+            </ul>
+          </div>
         </>
       ) : (
         <p>{message || "Chargement en cours..."}</p>

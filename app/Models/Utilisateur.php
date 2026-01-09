@@ -124,6 +124,25 @@ class Utilisateur extends Authenticatable implements FilamentUser
         return $this->getFilamentName();
     }
 
+    public function formations()
+{
+    return $this->belongsToMany(Formation::class, 'formation_user', 'id_utilisateur', 'id_formation')
+                ->withTimestamps();
+}
+
+public function produits()
+{
+    return $this->hasMany(Produit::class, 'id_utilisateur', 'id_utilisateur');
+}
+
+public function commandes()
+{
+    return $this->hasMany(Commande::class, 'id_utilisateur', 'id_utilisateur');
+}
+
+
+
+
     /** Vérification des rôles */
     public function isSuperAdmin(): bool
     {
@@ -134,4 +153,5 @@ class Utilisateur extends Authenticatable implements FilamentUser
     {
         return $this->is_admin && $this->admin_role === 'admin_pays';
     }
+
 }
