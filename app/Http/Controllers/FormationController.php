@@ -11,6 +11,16 @@ class FormationController extends Controller
     public function index()
     {
         $formations = Formation::with(['pays', 'images', 'commentaires'])->get();
+
+        // Transformer les URLs des images
+        $formations->map(function ($formation) {
+            $formation->images->map(function ($img) {
+                $img->url = asset($img->url);
+                return $img;
+            });
+            return $formation;
+        });
+
         return response()->json($formations, 200);
     }
 
@@ -36,7 +46,6 @@ class FormationController extends Controller
     /** Affiche une formation précise par ID */
     public function show($id)
     {
-        // Vérifie que $id est bien numérique
         if (!is_numeric($id)) {
             return response()->json([
                 'error' => 'L’identifiant doit être un nombre. Utilisez /formations/type/{categorie} pour filtrer par type.'
@@ -44,6 +53,13 @@ class FormationController extends Controller
         }
 
         $formation = Formation::with(['pays', 'images', 'commentaires'])->findOrFail((int)$id);
+
+        // Transformer les URLs des images
+        $formation->images->map(function ($img) {
+            $img->url = asset($img->url);
+            return $img;
+        });
+
         return response()->json($formation, 200);
     }
 
@@ -82,32 +98,37 @@ class FormationController extends Controller
             ->where('categorie', $type)
             ->get();
 
+        // Transformer les URLs des images
+        $formations->map(function ($formation) {
+            $formation->images->map(function ($img) {
+                $img->url = asset($img->url);
+                return $img;
+            });
+            return $formation;
+        });
+
         return response()->json($formations, 200);
     }
+
+    /** Inscrire un utilisateur à une formation */
     public function registerUser(Request $request, $id)
-{
-    $formation = Formation::findOrFail($id);
+    {
+        $formation = Formation::findOrFail($id);
 
-    $data = $request->validate([
-        'id_utilisateur' => 'required|exists:utilisateurs,id_utilisateur',
-    ]);
+        $data = $request->validate([
+            'id_utilisateur' => 'required|exists:utilisateurs,id_utilisateur',
+        ]);
 
-    $userId = $data['id_utilisateur'];
+        $userId = $data['id_utilisateur'];
 
-    // Vérifie si déjà inscrit
-    if ($formation->users()->wherePivot('id_utilisateur', $userId)->exists()) {
-        return response()->json(['message' => 'Déjà inscrit'], 200);
+        if ($formation->users()->wherePivot('id_utilisateur', $userId)->exists()) {
+            return response()->json(['message' => 'Déjà inscrit'], 200);
+        }
+
+        $formation->users()->attach($userId);
+
+        return response()->json(['message' => 'Inscription réussie ✅'], 201);
     }
-
-    // Inscrire l'utilisateur
-    $formation->users()->attach($userId);
-
-    return response()->json(['message' => 'Inscription réussie ✅'], 201);
-}
-
-    
-    
-
 
     /** Ajouter une image à une formation */
     public function addImage(Request $request, $id)
@@ -120,6 +141,9 @@ class FormationController extends Controller
         ]);
 
         $image = $formation->images()->create($data);
+
+        // Transformer l’URL en chemin complet
+        $image->url = asset($image->url);
 
         return response()->json($image, 201);
     }
@@ -160,7 +184,8 @@ class FormationController extends Controller
         $formation = Formation::create($data);
 
         if (!empty($data['image']['url'])) {
-            $formation->images()->create($data['image']);
+            $image = $formation->images()->create($data['image']);
+            $image->url = asset($image->url);
         }
 
         if (!empty($data['commentaire']['contenu'])) {

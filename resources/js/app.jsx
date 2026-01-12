@@ -27,12 +27,14 @@ import Etudiant from './pages/Etudiant';
 import Particulier from './pages/Particulier';
 import Entreprise from './pages/Entreprise';
 import FormationRegister from "./pages/FormationRegister";
+import FormationDetails from "./pages/FormationDetails"; // ✅ AJOUTE CE COMPOSANT
 import MesFormations from "./pages/MesFormations"; 
 import MesProduits from "./pages/MesProduits"; 
 import MesCommandes from "./pages/MesCommandes";
-
-
-
+import ComptabiliteImmobilisations from "./pages/ComptabiliteImmobilisations"; 
+import GestionCommercialeStock from "./pages/GestionCommercialeStock";
+import MicrosoftAvance from "./pages/MicrosoftAvance"; 
+import VideoSurveillance from "./pages/VideoSurveillance";
 
 import "../css/app.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
@@ -65,19 +67,24 @@ function App() {
                     <Route path="/presence" element={<Presence />} />
                     <Route path="/fiabilite" element={<Fiabilite />} />
                     <Route path="/services" element={<Services />} />
-                    <Route path="/formations" element={<Formations />} />
+                    
+                    {/* ✅ ROUTES SPÉCIFIQUES DE FORMATIONS (en premier) */}
                     <Route path="/formations/etudiant" element={<Etudiant />} />
                     <Route path="/formations/particulier" element={<Particulier />} />
                     <Route path="/formations/entreprise" element={<Entreprise />} />
+                    <Route path="/formations/comptabilite-immobilisations" element={<ComptabiliteImmobilisations />} />
+                    <Route path="/formations/gestion-commerciale-stock" element={<GestionCommercialeStock />} />
+                    <Route path="/formations/microsoft-avance" element={<MicrosoftAvance />} /> 
+                    <Route path="/formations/video-surveillance" element={<VideoSurveillance />} />
+                    
+                    {/* ✅ ROUTES DYNAMIQUES (en dernier) */}
+                    <Route path="/formations/:id/details" element={<FormationDetails />} />
                     <Route path="/formations/:id/register" element={<FormationRegister />} />
+                    
+                    {/* Routes profil */}
                     <Route path="/profile/formations" element={<MesFormations />} />
                     <Route path="/profile/produits" element={<MesProduits />} />
-                     <Route path="/profile/commandes" element={<MesCommandes />} />
-                    
-
- 
-                 
-
+                    <Route path="/profile/commandes" element={<MesCommandes />} />
                 </Routes>
             </MainLayout>
         </BrowserRouter>

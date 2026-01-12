@@ -28,10 +28,13 @@ const Etudiant = () => {
     }
   }, []);
 
-  // ⚡ Charger les formations depuis l'API
+  // ⚡ Charger uniquement les formations de type "etudiant"
   useEffect(() => {
-    axios.get("http://localhost:8000/api/formations")
-      .then((res) => setFormations(res.data))
+    axios.get("http://localhost:8000/api/formations/type/etudiant")
+      .then((res) => {
+        console.log("Formations reçues:", res.data); // 🔍 Pour déboguer
+        setFormations(res.data);
+      })
       .catch((err) => console.error("Erreur chargement formations:", err));
   }, []);
 
@@ -45,6 +48,21 @@ const Etudiant = () => {
     }
   };
 
+  // ⚡ Voir détails
+  const handleVoirDetails = (id_formation) => {
+    navigate(`/formations/${id_formation}/details`);
+  };
+
+  // ✅ Fonction pour obtenir l'URL de l'image
+  const getImageUrl = (formation) => {
+    // Si la formation a des images
+    if (formation.images && formation.images.length > 0) {
+      return formation.images[0].url; // Déjà transformée par Laravel avec asset()
+    }
+    // Image par défaut si aucune image
+    return "http://localhost:8000/images/default-formation.jpg";
+  };
+
   return (
     <div className="etudiant-page">
       <section className="etudiant-hero">
@@ -55,22 +73,38 @@ const Etudiant = () => {
       <section className="etudiant-grid">
         {formations.map((f) => (
           <div key={f.id_formation} className="etudiant-card">
-            <div
-              className="etudiant-card-image"
-              style={{ backgroundImage: `url(${f.image})` }}
-            ></div>
+            {/* ✅ UTILISER <img> au lieu de background-image */}
+            <div className="etudiant-card-image">
+              <img 
+                src={getImageUrl(f)} 
+                alt={f.titre}
+                onError={(e) => {
+                  console.error('Erreur de chargement image:', e.target.src);
+                  e.target.src = 'http://localhost:8000/images/default.jpg';
+                }}
+              />
+            </div>
             <div className="etudiant-card-body">
               <h3>{f.titre}</h3>
-              <p><strong>Durée :</strong> {f.duree}</p>
-              <p><strong>Prix :</strong> {f.prix}</p>
+              <p><strong>Durée :</strong> {f.duree}h</p>
+              <p><strong>Prix :</strong> {parseInt(f.prix).toLocaleString()} FCFA</p>
               <p><strong>Catégorie :</strong> {f.categorie}</p>
 
-              <button
-                className="btn-inscrire"
-                onClick={() => handleInscription(f.id_formation)}
-              >
-                S’inscrire
-              </button>
+              <div className="etudiant-buttons">
+                <button
+                  className="btn-inscrire"
+                  onClick={() => handleInscription(f.id_formation)}
+                >
+                  S'inscrire
+                </button>
+
+                <button
+                  className="btn-details"
+                  onClick={() => handleVoirDetails(f.id_formation)}
+                >
+                  En savoir plus
+                </button>
+              </div>
             </div>
           </div>
         ))}

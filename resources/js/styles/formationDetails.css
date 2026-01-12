@@ -1,0 +1,342 @@
+/* ============================================
+   PAGE DÉTAILS FORMATION
+============================================ */
+
+.formation-details-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+  padding-top: 200px;
+}
+
+.formation-details-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(23, 34, 67, 0.15);
+  overflow: hidden;
+  animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================
+   BOUTON RETOUR
+============================================ */
+
+.btn-back {
+  margin: 20px;
+  padding: 12px 24px;
+  background: #172243;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-back:hover {
+  background: #0f1629;
+  transform: translateX(-5px);
+  box-shadow: 0 4px 15px rgba(23, 34, 67, 0.3);
+}
+
+/* ============================================
+   HEADER DE LA FORMATION
+============================================ */
+
+.formation-details-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+  padding: 40px;
+  background: linear-gradient(135deg, #172243 0%, #2a3a5f 100%);
+  color: white;
+}
+
+.formation-details-image {
+  width: 100%;
+  max-width: 400px;
+  height: 300px;
+  object-fit: cover;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  border: 3px solid #fb9c08;
+}
+
+.formation-details-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.formation-details-info h1 {
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fb9c08;
+}
+
+.formation-categorie,
+.formation-type {
+  font-size: 1.1rem;
+  margin-bottom: 10px;
+  opacity: 0.95;
+}
+
+.formation-categorie strong,
+.formation-type strong {
+  color: #fb9c08;
+}
+
+/* ============================================
+   CORPS DE LA FORMATION
+============================================ */
+
+.formation-details-body {
+  padding: 40px;
+}
+
+.formation-details-section {
+  margin-bottom: 40px;
+}
+
+.formation-details-section h2 {
+  font-size: 1.8rem;
+  color: #172243;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 3px solid #fb9c08;
+  font-weight: 600;
+  position: relative;
+}
+
+.formation-details-section h2::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 0;
+  width: 80px;
+  height: 3px;
+  background: #172243;
+}
+
+.formation-details-section p {
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: #555;
+  text-align: justify;
+}
+
+.formation-details-section ul {
+  list-style: none;
+  padding: 0;
+}
+
+.formation-details-section ul li {
+  font-size: 1.1rem;
+  padding: 12px 0;
+  border-bottom: 1px solid #e0e0e0;
+  color: #333;
+  transition: all 0.3s ease;
+}
+
+.formation-details-section ul li:hover {
+  padding-left: 10px;
+  border-left: 3px solid #fb9c08;
+}
+
+.formation-details-section ul li:last-child {
+  border-bottom: none;
+}
+
+.formation-details-section ul li strong {
+  color: #172243;
+  margin-right: 10px;
+  font-weight: 700;
+}
+
+/* ============================================
+   BOUTON INSCRIPTION
+============================================ */
+
+.btn-inscrire-details {
+  width: 100%;
+  max-width: 400px;
+  display: block;
+  margin: 40px auto 0;
+  padding: 18px 40px;
+  background: linear-gradient(135deg, #fb9c08 0%, #ff8800 100%);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 5px 20px rgba(251, 156, 8, 0.4);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.btn-inscrire-details:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(251, 156, 8, 0.6);
+  background: linear-gradient(135deg, #ff8800 0%, #fb9c08 100%);
+}
+
+.btn-inscrire-details:active {
+  transform: translateY(-1px);
+}
+
+/* ============================================
+   ÉTATS DE CHARGEMENT ET ERREUR
+============================================ */
+
+.formation-details-loading,
+.formation-details-error {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 40px;
+}
+
+.formation-details-loading p {
+  font-size: 1.5rem;
+  color: #172243;
+  font-weight: 600;
+}
+
+.formation-details-loading p::after {
+  content: '...';
+  animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+  0%, 20% { content: '.'; }
+  40% { content: '..'; }
+  60%, 100% { content: '...'; }
+}
+
+.formation-details-error h2 {
+  font-size: 2rem;
+  color: #e74c3c;
+  margin-bottom: 15px;
+}
+
+.formation-details-error p {
+  font-size: 1.2rem;
+  color: #555;
+  margin-bottom: 25px;
+}
+
+.formation-details-error button {
+  padding: 12px 30px;
+  background: #172243;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.formation-details-error button:hover {
+  background: #0f1629;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(23, 34, 67, 0.3);
+}
+
+/* ============================================
+   BADGE DE CATÉGORIE
+============================================ */
+
+.formation-categorie::before,
+.formation-type::before {
+  content: '●';
+  color: #fb9c08;
+  margin-right: 8px;
+  font-size: 1.3rem;
+}
+
+/* ============================================
+   RESPONSIVE
+============================================ */
+
+@media (max-width: 768px) {
+  .formation-details-header {
+    flex-direction: column;
+    padding: 30px 20px;
+  }
+
+  .formation-details-image {
+    max-width: 100%;
+    height: 250px;
+  }
+
+  .formation-details-info h1 {
+    font-size: 1.8rem;
+  }
+
+  .formation-categorie,
+  .formation-type {
+    font-size: 1rem;
+  }
+
+  .formation-details-body {
+    padding: 30px 20px;
+  }
+
+  .formation-details-section h2 {
+    font-size: 1.5rem;
+  }
+
+  .formation-details-section p,
+  .formation-details-section ul li {
+    font-size: 1rem;
+  }
+
+  .btn-inscrire-details {
+    font-size: 1rem;
+    padding: 15px 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .formation-details-page {
+    padding: 20px 10px;
+  }
+
+  .formation-details-info h1 {
+    font-size: 1.5rem;
+  }
+
+  .formation-details-section h2 {
+    font-size: 1.3rem;
+  }
+
+  .btn-back {
+    font-size: 14px;
+    padding: 10px 20px;
+  }
+}
