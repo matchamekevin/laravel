@@ -32,7 +32,7 @@ const Etudiant = () => {
   useEffect(() => {
     axios.get("http://localhost:8000/api/formations/type/etudiant")
       .then((res) => {
-        console.log("Formations reçues:", res.data); // 🔍 Pour déboguer
+        console.log("Formations reçues:", res.data);
         setFormations(res.data);
       })
       .catch((err) => console.error("Erreur chargement formations:", err));
@@ -55,11 +55,9 @@ const Etudiant = () => {
 
   // ✅ Fonction pour obtenir l'URL de l'image
   const getImageUrl = (formation) => {
-    // Si la formation a des images
     if (formation.images && formation.images.length > 0) {
-      return formation.images[0].url; // Déjà transformée par Laravel avec asset()
+      return formation.images[0].url;
     }
-    // Image par défaut si aucune image
     return "http://localhost:8000/images/default-formation.jpg";
   };
 
@@ -68,12 +66,19 @@ const Etudiant = () => {
       <section className="etudiant-hero">
         <h1>Formations pour Étudiants</h1>
         <p>Préparez votre avenir avec des formations certifiantes reconnues par les entreprises.</p>
+        
+        {/* ✅ BOUTON DE RETOUR en bas du paragraphe */}
+        <button 
+          className="btn-retour" 
+          onClick={() => navigate('/formations')}
+        >
+          <i className="fas fa-arrow-left"></i> Retour aux formations
+        </button>
       </section>
 
       <section className="etudiant-grid">
         {formations.map((f) => (
           <div key={f.id_formation} className="etudiant-card">
-            {/* ✅ UTILISER <img> au lieu de background-image */}
             <div className="etudiant-card-image">
               <img 
                 src={getImageUrl(f)} 

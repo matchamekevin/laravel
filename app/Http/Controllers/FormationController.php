@@ -111,42 +111,77 @@ class FormationController extends Controller
     }
 
     /** Inscrire un utilisateur à une formation */
-    public function registerUser(Request $request, $id)
-    {
-        $formation = Formation::findOrFail($id);
+    /** Inscrire un utilisateur à une formation avec formulaire complet */
+public function registerUser(Request $request, $id)
+{
+    $formation = Formation::findOrFail($id);
 
-        $data = $request->validate([
-            'id_utilisateur' => 'required|exists:utilisateurs,id_utilisateur',
-        ]);
+    $data = $request->validate([
+        'id_utilisateur'       => 'required|exists:utilisateurs,id_utilisateur',
+        'responsable_nom'      => 'required|string|max:255',
+        'responsable_prenom'   => 'required|string|max:255',
+        'civilite'             => 'nullable|string|in:Monsieur,Madame,Mademoiselle',
+        'fonction'             => 'nullable|string|max:255',
+        'email'                => 'required|email',
+        'telephone'            => 'nullable|string|max:50',
+        'mobile'               => 'nullable|string|max:50',
+        'societe'              => 'nullable|string|max:255',
+        'adresse_societe'      => 'nullable|string|max:255',
+        'participants'         => 'required|array|min:1',
+        'participants.*.nom'   => 'required|string|max:255',
+        'participants.*.prenom'=> 'required|string|max:255',
+        'participants.*.fonction' => 'nullable|string|max:255',
+        'participants.*.contact'  => 'nullable|string|max:100',
+        'participants.*.prix'     => 'nullable|numeric',
+        'facturation'          => 'required|string|in:participant,societe',
+    ]);
 
-        $userId = $data['id_utilisateur'];
-
-        if ($formation->users()->wherePivot('id_utilisateur', $userId)->exists()) {
-            return response()->json(['message' => 'Déjà inscrit'], 200);
-        }
-
-        $formation->users()->attach($userId);
-
-        return response()->json(['message' => 'Inscription réussie ✅'], 201);
+    // Vérifier si déjà inscrit
+    $userId = $data['id_utilisateur'];
+    if ($formation->users()->wherePivot('id_utilisateur', $userId)->exists()) {
+        return response()->json(['message' => 'Déjà inscrit'], 200);
     }
 
-    /** Ajouter une image à une formation */
-    public function addImage(Request $request, $id)
-    {
-        $formation = Formation::findOrFail($id);
+    // Attacher l’utilisateur à la formation
+    $formation->users()->attach($userId, [
+        'responsable_nom'    => $data['responsable_nom'],
+        'responsable_prenom' => $data['responsable_prenom'],
+        'civilite'           => $data['civilite'] ?? null,
+        'fonction'           => $data['fonction'] ?? null,
+        'email'              => $data['email'],
+        'telephone'          => $data['telephone'] ?? null,
+        'mobile'             => $data['mobile'] ?? null,
+        'societe'            => $data['societe'] ?? null,
+        'adresse_societe'    => $data['adresse_societe'] ?? null,
+        'facturation'        => $data['facturation'],
+    ]);
 
-        $data = $request->validate([
-            'url' => 'required|string',
-            'alt' => 'nullable|string',
+    // Sauvegarder les participants liés
+    foreach ($data['participants'] as $participant) {
+        $formation->participants()->create([
+            'nom'      => $participant['nom'],
+            'prenom'   => $participant['prenom'],
+            'fonction' => $participant['fonction'] ?? null,
+            'contact'  => $participant['contact'] ?? null,
+            'prix'     => $participant['prix'] ?? null,
+            'id_utilisateur' => $userId,
         ]);
-
-        $image = $formation->images()->create($data);
-
-        // Transformer l’URL en chemin complet
-        $image->url = asset($image->url);
-
-        return response()->json($image, 201);
     }
+
+    foreach ($data['participants'] as $participant) {
+        $formation->participants()->create([
+            'id_utilisateur' => $data['id_utilisateur'],
+            'nom'            => $participant['nom'],
+            'prenom'         => $participant['prenom'],
+            'fonction'       => $participant['fonction'] ?? null,
+            'contact'        => $participant['contact'] ?? null,
+            'prix'           => $participant['prix'] ?? null,
+        ]);
+    }
+    
+
+    return response()->json(['message' => 'Inscription réussie ✅'], 201);
+}
 
     /** Ajouter un commentaire à une formation */
     public function addCommentaire(Request $request, $id)

@@ -9,6 +9,20 @@ const FormationRegister = () => {
   const [formation, setFormation] = useState(null);
   const [message, setMessage] = useState("");
 
+  const [formData, setFormData] = useState({
+    responsable_nom: "",
+    responsable_prenom: "",
+    civilite: "",
+    fonction: "",
+    email: "",
+    telephone: "",
+    mobile: "",
+    societe: "",
+    adresse_societe: "",
+    participants: [{ nom: "", prenom: "", fonction: "", contact: "", prix: "" }],
+    facturation: "participant",
+  });
+
   useEffect(() => {
     const token = localStorage.getItem("token");
     axios
@@ -16,22 +30,48 @@ const FormationRegister = () => {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => setFormation(res.data))
-      .catch(() => setMessage("Erreur chargement formation"));
+      .catch(() => setMessage("Erreur chargement formation ❌"));
   }, [id]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleParticipantChange = (index, e) => {
+    const { name, value } = e.target;
+    const updated = [...formData.participants];
+    updated[index][name] = value;
+    setFormData((prev) => ({ ...prev, participants: updated }));
+  };
+
+  const addParticipant = () => {
+    setFormData((prev) => ({
+      ...prev,
+      participants: [
+        ...prev.participants,
+        { nom: "", prenom: "", fonction: "", contact: "", prix: "" },
+      ],
+    }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     const token = localStorage.getItem("token");
-    const user = JSON.parse(localStorage.getItem("user"));
+    const user = JSON.parse(localStorage.getItem("user")); // ⚡ récupérer l’utilisateur connecté
 
     try {
-      await axios.post(
+      const res = await axios.post(
         `http://localhost:8000/api/formations/${id}/register`,
-        { id_utilisateur: user.id_utilisateur },
+        {
+          ...formData,
+          id_utilisateur: user.id_utilisateur, // ⚡ obligatoire pour le backend
+        },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      setMessage("Inscription réussie ✅");
-      setTimeout(() => navigate("/profile"), 1500); // ⚡ redirection confirmée
+      // ⚡ Utiliser le message du backend si dispo
+      setMessage(res.data.message || "Inscription réussie ✅");
+      setTimeout(() => navigate("/profile"), 1500);
     } catch (err) {
       console.error("Erreur API:", err.response?.data || err.message);
       setMessage("Erreur lors de l'inscription ❌");
@@ -52,28 +92,59 @@ const FormationRegister = () => {
             <p><strong>Catégorie :</strong> {formation.categorie}</p>
           </div>
 
-          {/* ✅ Message d'inscription visible */}
+          {/* ✅ Message avec style success/error */}
           {message && (
-            <div className="register-message">
+            <div
+              className={`register-message ${
+                message.includes("✅") ? "success" : "error"
+              }`}
+            >
               <p>{message}</p>
             </div>
           )}
 
+          {/* ✅ Formulaire complet */}
           <form onSubmit={handleSubmit} className="register-form">
-            <button type="submit" className="btn-inscrire">
-              Confirmer mon inscription
-            </button>
-          </form>
+            <h2>Responsable de l'inscription</h2>
+            <input type="text" name="responsable_nom" placeholder="Nom" onChange={handleChange} />
+            <input type="text" name="responsable_prenom" placeholder="Prénom" onChange={handleChange} />
+            <select name="civilite" onChange={handleChange}>
+              <option value="">Civilité</option>
+              <option value="Monsieur">Monsieur</option>
+              <option value="Madame">Madame</option>
+              <option value="Mademoiselle">Mademoiselle</option>
+            </select>
+            <input type="text" name="fonction" placeholder="Fonction" onChange={handleChange} />
+            <input type="email" name="email" placeholder="Email" onChange={handleChange} />
+            <input type="text" name="telephone" placeholder="Téléphone" onChange={handleChange} />
+            <input type="text" name="mobile" placeholder="Mobile" onChange={handleChange} />
+            <input type="text" name="societe" placeholder="Nom de société" onChange={handleChange} />
+            <input type="text" name="adresse_societe" placeholder="Adresse de la société" onChange={handleChange} />
 
-          <div className="formation-learn">
-            <h2>Ce que vous allez apprendre</h2>
-            <ul>
-              <li>Maîtriser les outils et techniques liés à la formation</li>
-              <li>Acquérir des compétences pratiques et certifiantes</li>
-              <li>Comprendre les enjeux professionnels du domaine</li>
-              <li>Être opérationnel dès la fin du module</li>
-            </ul>
-          </div>
+            <h2>Participant(s)</h2>
+            {formData.participants.map((p, i) => (
+              <div key={i} className="participant-block">
+                <input type="text" name="nom" placeholder="Nom" value={p.nom} onChange={(e) => handleParticipantChange(i, e)} />
+                <input type="text" name="prenom" placeholder="Prénom" value={p.prenom} onChange={(e) => handleParticipantChange(i, e)} />
+                <input type="text" name="fonction" placeholder="Fonction" value={p.fonction} onChange={(e) => handleParticipantChange(i, e)} />
+                <input type="text" name="contact" placeholder="Contact" value={p.contact} onChange={(e) => handleParticipantChange(i, e)} />
+                <input type="text" name="prix" placeholder="Prix HT+" value={p.prix} onChange={(e) => handleParticipantChange(i, e)} />
+              </div>
+            ))}
+            <button type="button" onClick={addParticipant}>+ Ajouter un participant</button>
+
+            <h2>Facturation</h2>
+            <label>
+              <input type="radio" name="facturation" value="participant" checked={formData.facturation === "participant"} onChange={handleChange} />
+              Au participant
+            </label>
+            <label>
+              <input type="radio" name="facturation" value="societe" checked={formData.facturation === "societe"} onChange={handleChange} />
+              A la société
+            </label>
+
+            <button type="submit" className="btn-inscrire">Confirmer mon inscription</button>
+          </form>
         </>
       ) : (
         <p>{message || "Chargement en cours..."}</p>

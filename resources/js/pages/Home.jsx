@@ -198,7 +198,7 @@ export default function Home() {
 
            {/* Devenir vendeur */}
       <section className="seller">
-        <img src="/images/seller-banner.jpg" alt="Devenir vendeur" className="seller-bg" />
+        <img src="/images/vendeur/vendeur.jpg" alt="Devenir vendeur" className="seller-bg" />
         <div className="seller-content">
           <h2>Devenir vendeur</h2>
           <p>

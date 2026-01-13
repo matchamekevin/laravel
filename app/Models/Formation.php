@@ -62,6 +62,27 @@ class Formation extends Model
     }
 
     // Relation avec les utilisateurs inscrits (pivot formation_user)
-    public function users() { 
-        return $this->belongsToMany(User::class, 'formation_user', 'id_formation', 'id_utilisateur') ->withTimestamps(); }
+    public function users()
+    {
+        return $this->belongsToMany(User::class, 'formation_user', 'id_formation', 'id_utilisateur')
+                    ->withPivot([
+                        'responsable_nom',
+                        'responsable_prenom',
+                        'civilite',
+                        'fonction',
+                        'email',
+                        'telephone',
+                        'mobile',
+                        'societe',
+                        'adresse_societe',
+                        'facturation'
+                    ])
+                    ->withTimestamps();
+    }
+
+    // Relation avec les participants (table formation_participants)
+    public function participants()
+    {
+        return $this->hasMany(FormationParticipant::class, 'id_formation', 'id_formation');
+    }
 }
