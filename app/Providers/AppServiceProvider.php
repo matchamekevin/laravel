@@ -4,8 +4,6 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use App\Models\Produit;
-use App\Models\Formation;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -14,16 +12,12 @@ class AppServiceProvider extends ServiceProvider
         //
     }
 
-    
-
     public function boot(): void
     {
-        Relation::morphMap([
-            'PRODUIT' => \App\Models\Produit::class,
-            // ajoute les autres si besoin
-            'FORMATION' => \App\Models\Formation::class,
-            'BLOG'      => \App\Models\Blog::class,
-            
+        Relation::enforceMorphMap([
+            'Produit'   => \App\Models\Produit::class,
+            'Formation' => \App\Models\Formation::class,
+            'Blog'      => \App\Models\Blog::class,
         ]);
     }
 }

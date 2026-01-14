@@ -7,15 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Class Paiement
- * Représente un paiement lié à une commande.
- *
- * @property int $id_paiement
- * @property string $reference_transaction
- * @property string $moyen_paiement
- * @property string $statut_paiement
- * @property float $montant
- * @property \DateTime $date_paiement
- * @property int $id_commande
+ * Représente un paiement lié à une commande ou une formation.
  */
 class Paiement extends Model
 {
@@ -31,19 +23,38 @@ class Paiement extends Model
         'montant',
         'date_paiement',
         'id_commande',
+        'id_utilisateur',
+        'id_formation', // ✅ ajouté pour lier aux formations
+    ];
+
+    protected $casts = [
+        'date_paiement' => 'datetime',
+        'montant'       => 'float',
     ];
 
     /** Relations */
 
-    // Un paiement appartient à une commande
+    // Un paiement appartient à une commande (produit)
     public function commande()
     {
-        return $this->belongsTo(Commande::class, 'id_commande');
+        return $this->belongsTo(Commande::class, 'id_commande', 'id_commande');
+    }
+
+    // Un paiement peut être lié à une formation
+    public function formation()
+    {
+        return $this->belongsTo(Formation::class, 'id_formation', 'id_formation');
+    }
+
+    // Un paiement appartient à un utilisateur
+    public function utilisateur()
+    {
+        return $this->belongsTo(User::class, 'id_utilisateur', 'id_utilisateur');
     }
 
     // Un paiement peut être lié à une facture
     public function facture()
     {
-        return $this->hasOne(Facture::class, 'id_paiement');
+        return $this->hasOne(Facture::class, 'id_paiement', 'id_paiement');
     }
 }

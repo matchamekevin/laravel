@@ -85,4 +85,10 @@ class Formation extends Model
     {
         return $this->hasMany(FormationParticipant::class, 'id_formation', 'id_formation');
     }
+
+    // ✅ Relation avec les paiements
+    public function paiements()
+    {
+        return $this->hasMany(Paiement::class, 'id_formation', 'id_formation');
+    }
 }

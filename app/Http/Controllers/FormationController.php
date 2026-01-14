@@ -54,7 +54,6 @@ class FormationController extends Controller
 
         $formation = Formation::with(['pays', 'images', 'commentaires'])->findOrFail((int)$id);
 
-        // Transformer les URLs des images
         $formation->images->map(function ($img) {
             $img->url = asset($img->url);
             return $img;
@@ -98,7 +97,6 @@ class FormationController extends Controller
             ->where('categorie', $type)
             ->get();
 
-        // Transformer les URLs des images
         $formations->map(function ($formation) {
             $formation->images->map(function ($img) {
                 $img->url = asset($img->url);
@@ -111,77 +109,61 @@ class FormationController extends Controller
     }
 
     /** Inscrire un utilisateur à une formation */
-    /** Inscrire un utilisateur à une formation avec formulaire complet */
-public function registerUser(Request $request, $id)
-{
-    $formation = Formation::findOrFail($id);
+    public function registerUser(Request $request, $id)
+    {
+        $formation = Formation::findOrFail($id);
 
-    $data = $request->validate([
-        'id_utilisateur'       => 'required|exists:utilisateurs,id_utilisateur',
-        'responsable_nom'      => 'required|string|max:255',
-        'responsable_prenom'   => 'required|string|max:255',
-        'civilite'             => 'nullable|string|in:Monsieur,Madame,Mademoiselle',
-        'fonction'             => 'nullable|string|max:255',
-        'email'                => 'required|email',
-        'telephone'            => 'nullable|string|max:50',
-        'mobile'               => 'nullable|string|max:50',
-        'societe'              => 'nullable|string|max:255',
-        'adresse_societe'      => 'nullable|string|max:255',
-        'participants'         => 'required|array|min:1',
-        'participants.*.nom'   => 'required|string|max:255',
-        'participants.*.prenom'=> 'required|string|max:255',
-        'participants.*.fonction' => 'nullable|string|max:255',
-        'participants.*.contact'  => 'nullable|string|max:100',
-        'participants.*.prix'     => 'nullable|numeric',
-        'facturation'          => 'required|string|in:participant,societe',
-    ]);
-
-    // Vérifier si déjà inscrit
-    $userId = $data['id_utilisateur'];
-    if ($formation->users()->wherePivot('id_utilisateur', $userId)->exists()) {
-        return response()->json(['message' => 'Déjà inscrit'], 200);
-    }
-
-    // Attacher l’utilisateur à la formation
-    $formation->users()->attach($userId, [
-        'responsable_nom'    => $data['responsable_nom'],
-        'responsable_prenom' => $data['responsable_prenom'],
-        'civilite'           => $data['civilite'] ?? null,
-        'fonction'           => $data['fonction'] ?? null,
-        'email'              => $data['email'],
-        'telephone'          => $data['telephone'] ?? null,
-        'mobile'             => $data['mobile'] ?? null,
-        'societe'            => $data['societe'] ?? null,
-        'adresse_societe'    => $data['adresse_societe'] ?? null,
-        'facturation'        => $data['facturation'],
-    ]);
-
-    // Sauvegarder les participants liés
-    foreach ($data['participants'] as $participant) {
-        $formation->participants()->create([
-            'nom'      => $participant['nom'],
-            'prenom'   => $participant['prenom'],
-            'fonction' => $participant['fonction'] ?? null,
-            'contact'  => $participant['contact'] ?? null,
-            'prix'     => $participant['prix'] ?? null,
-            'id_utilisateur' => $userId,
+        $data = $request->validate([
+            'id_utilisateur'       => 'required|exists:utilisateurs,id_utilisateur',
+            'responsable_nom'      => 'required|string|max:255',
+            'responsable_prenom'   => 'required|string|max:255',
+            'civilite'             => 'nullable|string|in:Monsieur,Madame,Mademoiselle',
+            'fonction'             => 'nullable|string|max:255',
+            'email'                => 'required|email',
+            'telephone'            => 'nullable|string|max:50',
+            'mobile'               => 'nullable|string|max:50',
+            'societe'              => 'nullable|string|max:255',
+            'adresse_societe'      => 'nullable|string|max:255',
+            'participants'         => 'required|array|min:1',
+            'participants.*.nom'   => 'required|string|max:255',
+            'participants.*.prenom'=> 'required|string|max:255',
+            'participants.*.fonction' => 'nullable|string|max:255',
+            'participants.*.contact'  => 'nullable|string|max:100',
+            'participants.*.prix'     => 'nullable|numeric',
+            'facturation'          => 'required|string|in:participant,societe',
         ]);
-    }
 
-    foreach ($data['participants'] as $participant) {
-        $formation->participants()->create([
-            'id_utilisateur' => $data['id_utilisateur'],
-            'nom'            => $participant['nom'],
-            'prenom'         => $participant['prenom'],
-            'fonction'       => $participant['fonction'] ?? null,
-            'contact'        => $participant['contact'] ?? null,
-            'prix'           => $participant['prix'] ?? null,
+        $userId = $data['id_utilisateur'];
+        if ($formation->users()->wherePivot('id_utilisateur', $userId)->exists()) {
+            return response()->json(['message' => 'Déjà inscrit'], 200);
+        }
+
+        $formation->users()->attach($userId, [
+            'responsable_nom'    => $data['responsable_nom'],
+            'responsable_prenom' => $data['responsable_prenom'],
+            'civilite'           => $data['civilite'] ?? null,
+            'fonction'           => $data['fonction'] ?? null,
+            'email'              => $data['email'],
+            'telephone'          => $data['telephone'] ?? null,
+            'mobile'             => $data['mobile'] ?? null,
+            'societe'            => $data['societe'] ?? null,
+            'adresse_societe'    => $data['adresse_societe'] ?? null,
+            'facturation'        => $data['facturation'],
         ]);
-    }
-    
 
-    return response()->json(['message' => 'Inscription réussie ✅'], 201);
-}
+        foreach ($data['participants'] as $participant) {
+            $formation->participants()->create([
+                'nom'      => $participant['nom'],
+                'prenom'   => $participant['prenom'],
+                'fonction' => $participant['fonction'] ?? null,
+                'contact'  => $participant['contact'] ?? null,
+                'prix'     => $participant['prix'] ?? null,
+                'id_utilisateur' => $userId,
+            ]);
+        }
+
+        return response()->json(['message' => 'Inscription réussie ✅'], 201);
+    }
 
     /** Ajouter un commentaire à une formation */
     public function addCommentaire(Request $request, $id)
@@ -201,7 +183,7 @@ public function registerUser(Request $request, $id)
     /** Créer une formation avec image et commentaire en une seule requête */
     public function storeWithRelations(Request $request)
     {
-        $data = $request->validate([
+        $formationData = $request->validate([
             'titre' => 'required|string|max:255',
             'description' => 'required|string',
             'duree' => 'required|integer',
@@ -210,21 +192,17 @@ public function registerUser(Request $request, $id)
             'date_debut' => 'required|date',
             'places_disponibles' => 'required|integer|min:1',
             'id_pays' => 'required|exists:pays,id_pays',
-            'image.url' => 'nullable|string',
-            'image.alt' => 'nullable|string',
-            'commentaire.contenu' => 'nullable|string',
-            'commentaire.user_id' => 'nullable|exists:users,id',
         ]);
 
-        $formation = Formation::create($data);
+        $formation = Formation::create($formationData);
 
-        if (!empty($data['image']['url'])) {
-            $image = $formation->images()->create($data['image']);
+        if ($request->filled('image.url')) {
+            $image = $formation->images()->create($request->input('image'));
             $image->url = asset($image->url);
         }
 
-        if (!empty($data['commentaire']['contenu'])) {
-            $formation->commentaires()->create($data['commentaire']);
+        if ($request->filled('commentaire.contenu')) {
+            $formation->commentaires()->create($request->input('commentaire'));
         }
 
         return response()->json($formation->load(['pays', 'images', 'commentaires']), 201);

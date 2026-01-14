@@ -67,8 +67,11 @@ export default function Home() {
   ];
 
   const collaborators = [
-    "/images/collab-1.png","/images/collab-2.png","/images/collab-3.png",
-    "/images/collab-4.png","/images/collab-5.png"
+    "/images/collaborateur/col1.jpg",
+    "/images/collab-2.png",
+    "/images/collab-3.png",
+    "/images/collab-4.png",
+    "/images/collab-5.png"
   ];
 
   const testimonials = [

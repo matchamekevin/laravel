@@ -1,0 +1,37 @@
+.payment-page {
+    max-width: 500px;
+    margin: 40px auto;
+    padding-top: 200px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #f9f9f9;
+    text-align: center;
+  }
+  
+  .payment-page h1 {
+    margin-bottom: 20px;
+  }
+  
+  .payment-message.success {
+    color: green;
+    font-weight: bold;
+  }
+  
+  .payment-message.error {
+    color: red;
+    font-weight: bold;
+  }
+  
+  .btn-pay {
+    background: #007bff;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 20px;
+  }
+  
+  .btn-pay:hover {
+    background: #0056b3;
+  }

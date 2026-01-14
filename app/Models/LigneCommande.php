@@ -6,22 +6,23 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Class LigneCommande
- * Détail d’une commande : produit, quantité et prix.
+ * Class LignesCommande
+ * Détail d’une commande : formation ou produit, quantité et prix.
  *
  * @property int $id_ligne
  * @property int $quantite
  * @property float $prix_unitaire
  * @property float $sous_total
  * @property int $id_commande
- * @property int $id_produit
+ * @property int|null $id_produit
+ * @property int|null $id_formation
  */
-class LigneCommande extends Model
+class LignesCommande extends Model
 {
     use HasFactory;
 
-    protected $table = 'lignes_commandes';
-    protected $primaryKey = 'id_ligne';
+    protected $table = 'lignes_commandes';   // ✅ nom exact de la table
+    protected $primaryKey = 'id_ligne';      // ✅ PK correcte
 
     protected $fillable = [
         'quantite',
@@ -29,6 +30,7 @@ class LigneCommande extends Model
         'sous_total',
         'id_commande',
         'id_produit',
+        'id_formation',
     ];
 
     /** Relations */
@@ -36,12 +38,18 @@ class LigneCommande extends Model
     // Chaque ligne appartient à une commande
     public function commande()
     {
-        return $this->belongsTo(Commande::class, 'id_commande');
+        return $this->belongsTo(Commande::class, 'id_commande', 'id_commande');
     }
 
-    // Chaque ligne concerne un produit
+    // Chaque ligne peut concerner un produit
     public function produit()
     {
-        return $this->belongsTo(Produit::class, 'id_produit');
+        return $this->belongsTo(Produit::class, 'id_produit', 'id_produit');
+    }
+
+    // Chaque ligne peut concerner une formation
+    public function formation()
+    {
+        return $this->belongsTo(Formation::class, 'id_formation', 'id_formation');
     }
 }

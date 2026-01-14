@@ -9,32 +9,26 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('factures', function (Blueprint $table) {
-            $table->bigIncrements('id_facture'); // PostgreSQL ne supporte pas "unsigned"
+            $table->bigIncrements('id_facture'); // PK
             $table->string('numero_facture', 50)->unique();
-            $table->timestamp('date_facture')->useCurrent(); // PostgreSQL préfère timestamp
+            $table->timestamp('date_facture')->useCurrent();
             $table->decimal('montant', 10, 2);
 
-            // Liens optionnels avec FK explicites
-            $table->bigInteger('id_commande')->nullable()->unique();
-            $table->bigInteger('id_paiement')->nullable()->unique();
-            $table->bigInteger('id_formation')->nullable()->unique();
-
-            $table->timestamps();
-
-            $table->foreign('id_commande')
-                  ->references('id_commande')
-                  ->on('commandes')
-                  ->onDelete('set null');
-
+            // FK vers paiement (obligatoire)
+            $table->bigInteger('id_paiement');
             $table->foreign('id_paiement')
                   ->references('id_paiement')
                   ->on('paiements')
+                  ->onDelete('cascade');
+
+            // Optionnel : rattacher à un pays (TVA, fiscalité)
+            $table->bigInteger('id_pays')->nullable();
+            $table->foreign('id_pays')
+                  ->references('id_pays')
+                  ->on('pays')
                   ->onDelete('set null');
 
-            $table->foreign('id_formation')
-                  ->references('id_formation')
-                  ->on('formations')
-                  ->onDelete('set null');
+            $table->timestamps();
         });
     }
 

@@ -29,13 +29,13 @@ class Utilisateur extends Authenticatable implements FilamentUser
         'role',
         'is_admin',
         'statut',
-        'two_factor_enabled',      // ✅ ajouté
+        'two_factor_enabled',
         'two_factor_code',
         'two_factor_expires_at',
         'id_pays',
         'remember_token',
         'admin_role',
-        'last_login',              // ✅ pour tracer la dernière connexion
+        'last_login',
     ];
 
     protected $hidden = [
@@ -48,10 +48,10 @@ class Utilisateur extends Authenticatable implements FilamentUser
     protected $casts = [
         'email_verified_at'     => 'datetime',
         'is_admin'              => 'boolean',
-        'statut'                => 'boolean',
-        'two_factor_enabled'    => 'boolean',   // ✅ ajouté
+        'statut'                => 'string',   // ✅ corrigé
+        'two_factor_enabled'    => 'boolean',
         'two_factor_expires_at' => 'datetime',
-        'last_login'            => 'datetime',  // ✅ cast ajouté
+        'last_login'            => 'datetime',
     ];
 
     /** Authentification : mot de passe personnalisé */
@@ -104,7 +104,7 @@ class Utilisateur extends Authenticatable implements FilamentUser
     /** Autorisation Filament */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->is_admin === true && $this->statut === true;
+        return $this->is_admin === true && $this->statut === 'actif'; // ✅ corrigé
     }
 
     /** Nom affiché dans Filament */
@@ -124,24 +124,22 @@ class Utilisateur extends Authenticatable implements FilamentUser
         return $this->getFilamentName();
     }
 
+    /** Relations */
     public function formations()
-{
-    return $this->belongsToMany(Formation::class, 'formation_user', 'id_utilisateur', 'id_formation')
-                ->withTimestamps();
-}
+    {
+        return $this->belongsToMany(Formation::class, 'formation_user', 'id_utilisateur', 'id_formation')
+                    ->withTimestamps();
+    }
 
-public function produits()
-{
-    return $this->hasMany(Produit::class, 'id_utilisateur', 'id_utilisateur');
-}
+    public function produits()
+    {
+        return $this->hasMany(Produit::class, 'id_utilisateur', 'id_utilisateur');
+    }
 
-public function commandes()
-{
-    return $this->hasMany(Commande::class, 'id_utilisateur', 'id_utilisateur');
-}
-
-
-
+    public function commandes()
+    {
+        return $this->hasMany(Commande::class, 'id_utilisateur', 'id_utilisateur');
+    }
 
     /** Vérification des rôles */
     public function isSuperAdmin(): bool
@@ -153,5 +151,4 @@ public function commandes()
     {
         return $this->is_admin && $this->admin_role === 'admin_pays';
     }
-
 }

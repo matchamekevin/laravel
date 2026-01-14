@@ -1,10 +1,10 @@
 .register-page {
   max-width: 900px;
   margin: 40px auto;
-  padding: 20px;
+  padding-top: 100px;
   background: #f9f9f9;
   border-radius: 12px;
-  box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+  box-shadow: 1 6px 16px rgba(0,0,0,0.1);
   font-family: 'Segoe UI', sans-serif;
 }
 

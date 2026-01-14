@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('langue_principale', 50)->nullable(); // Langue principale (ex: Français)
 
             $table->timestamps(); // Champs created_at et updated_at
+            $table->softDeletes(); // Ajoute la colonne deleted_at pour SoftDeletes
         });
     }
 

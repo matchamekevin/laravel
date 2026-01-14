@@ -9,6 +9,8 @@ use App\Http\Controllers\FormationController;
 use App\Http\Controllers\PaysController;
 use App\Http\Controllers\ImageController;
 use App\Http\Controllers\CommentaireController;
+
+use App\Http\Controllers\PaiementController;
 // use App\Http\Controllers\AdminController; // ❌ Désactivé car Filament gère déjà /admin
 
 // 🏠 Routes de test
@@ -139,3 +141,8 @@ Route::post('formations/{id}/commentaires', [FormationController::class, 'addCom
 
 // apiResource EN DERNIER (crée les routes CRUD standard)
 Route::apiResource('formations', FormationController::class);
+
+//les routes de paiement
+Route::post('/formations/{id}/paiement', [PaiementController::class, 'payFormation']);
+Route::post('/commandes/{id}/paiement', [PaiementController::class, 'payCommande']);
+Route::post('/paiement/callback', [PaiementController::class, 'callback']);

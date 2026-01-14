@@ -141,12 +141,12 @@ export default function Register() {
               required
             >
               <option value="">-- Sélectionnez votre pays --</option>
-              <option value="9">Togo</option>
-              <option value="10">Bénin</option>
-              <option value="11">Burkina Faso</option>
-              <option value="12">Côte d’Ivoire</option>
-              <option value="13">Niger</option>
-              <option value="99">Autres</option>
+              <option value="1">Togo</option>
+              <option value="2">Bénin</option>
+              <option value="3">Burkina Faso</option>
+              <option value="4">Côte d’Ivoire</option>
+              <option value="5">Niger</option>
+              <option value="6">Autres</option>
             </select>
           </div>
 

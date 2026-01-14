@@ -7,7 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Class Facture
- * Représente une facture liée à une commande, un paiement ou une formation.
+ * Représente une facture générée après un paiement validé.
+ *
+ * @property int $id_facture
+ * @property string $numero_facture
+ * @property \DateTime $date_facture
+ * @property float $montant
+ * @property int $id_paiement
+ * @property int|null $id_pays
  */
 class Facture extends Model
 {
@@ -20,35 +27,37 @@ class Facture extends Model
         'numero_facture',
         'date_facture',
         'montant',
-        'id_commande',
         'id_paiement',
-        'id_formation',
-        'id_pays',  // Ajouté
+        'id_pays',
     ];
 
     /** Relations */
 
-    // Une facture peut concerner une commande
-    public function commande()
-    {
-        return $this->belongsTo(Commande::class, 'id_commande');
-    }
-
-    // Une facture peut concerner un paiement
+    // Une facture est liée à un paiement
     public function paiement()
     {
         return $this->belongsTo(Paiement::class, 'id_paiement');
     }
 
-    // Une facture peut concerner une formation
-    public function formation()
-    {
-        return $this->belongsTo(Formation::class, 'id_formation');
-    }
-
-    // Une facture appartient à un pays
+    // Une facture peut être rattachée à un pays (TVA, fiscalité)
     public function pays()
     {
         return $this->belongsTo(Pays::class, 'id_pays');
+    }
+
+    /** Relations indirectes */
+
+    // Accéder à la commande via le paiement
+    public function commande()
+    {
+        return $this->paiement ? $this->paiement->commande : null;
+    }
+
+    // Accéder aux formations ou produits via la commande
+    public function items()
+    {
+        return $this->paiement && $this->paiement->commande
+            ? $this->paiement->commande->items
+            : collect();
     }
 }

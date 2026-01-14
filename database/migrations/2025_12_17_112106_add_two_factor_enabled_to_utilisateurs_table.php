@@ -7,14 +7,16 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('utilisateurs', function (Blueprint $table) {
-            $table->boolean('two_factor_enabled')->default(true)->change();
+            // Ajoute la colonne two_factor_enabled avec valeur par défaut true
+            $table->boolean('two_factor_enabled')->default(true);
         });
     }
 
     public function down(): void
     {
         Schema::table('utilisateurs', function (Blueprint $table) {
-            $table->boolean('two_factor_enabled')->default(false)->change();
+            // Supprime la colonne si on rollback
+            $table->dropColumn('two_factor_enabled');
         });
     }
 };

@@ -35,6 +35,8 @@ import ComptabiliteImmobilisations from "./pages/ComptabiliteImmobilisations";
 import GestionCommercialeStock from "./pages/GestionCommercialeStock";
 import MicrosoftAvance from "./pages/MicrosoftAvance"; 
 import VideoSurveillance from "./pages/VideoSurveillance";
+import PaymentPage from "./pages/PaymentPage"; // la page qu’on vient de créer
+
 
 import "../css/app.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
@@ -85,6 +87,10 @@ function App() {
                     <Route path="/profile/formations" element={<MesFormations />} />
                     <Route path="/profile/produits" element={<MesProduits />} />
                     <Route path="/profile/commandes" element={<MesCommandes />} />
+
+                     {/* Page de paiement */}
+                   <Route path="/paiement/:id" element={<PaymentPage />} />
+
                 </Routes>
             </MainLayout>
         </BrowserRouter>
