@@ -36,6 +36,7 @@ import GestionCommercialeStock from "./pages/GestionCommercialeStock";
 import MicrosoftAvance from "./pages/MicrosoftAvance"; 
 import VideoSurveillance from "./pages/VideoSurveillance";
 import PaymentPage from "./pages/PaymentPage"; // la page qu’on vient de créer
+import FacturePage from "./pages/FacturePage"; // Importation de la page Facture
 
 
 import "../css/app.css";
@@ -90,6 +91,10 @@ function App() {
 
                      {/* Page de paiement */}
                    <Route path="/paiement/:id" element={<PaymentPage />} />
+
+                         {/* Route pour facture */}
+                         <Route path="/facture/:id" element={<FacturePage />} />
+
 
                 </Routes>
             </MainLayout>

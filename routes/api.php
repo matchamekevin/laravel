@@ -9,6 +9,7 @@ use App\Http\Controllers\FormationController;
 use App\Http\Controllers\PaysController;
 use App\Http\Controllers\ImageController;
 use App\Http\Controllers\CommentaireController;
+use App\Http\Controllers\FactureController;
 
 use App\Http\Controllers\PaiementController;
 // use App\Http\Controllers\AdminController; // ❌ Désactivé car Filament gère déjà /admin
@@ -145,4 +146,13 @@ Route::apiResource('formations', FormationController::class);
 //les routes de paiement
 Route::post('/formations/{id}/paiement', [PaiementController::class, 'payFormation']);
 Route::post('/commandes/{id}/paiement', [PaiementController::class, 'payCommande']);
+Route::get('/paiement/{id}', [PaiementController::class, 'show']);
 Route::post('/paiement/callback', [PaiementController::class, 'callback']);
+Route::get('/paiement/{id}/facture', [PaiementController::class, 'facture']);
+
+
+// Route pour obtenir les détails d'un paiement par son ID
+
+Route::get('/api/paiement/{id}', function ($id) {
+    return Paiement::findOrFail($id);
+});

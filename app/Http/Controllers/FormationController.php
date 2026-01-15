@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Formation;
 use Illuminate\Http\Request;
+use App\Models\Paiement;
+use Illuminate\Support\Str;
 
 class FormationController extends Controller
 {
@@ -109,10 +111,12 @@ class FormationController extends Controller
     }
 
     /** Inscrire un utilisateur à une formation */
+    
+    
     public function registerUser(Request $request, $id)
     {
         $formation = Formation::findOrFail($id);
-
+    
         $data = $request->validate([
             'id_utilisateur'       => 'required|exists:utilisateurs,id_utilisateur',
             'responsable_nom'      => 'required|string|max:255',
@@ -132,12 +136,24 @@ class FormationController extends Controller
             'participants.*.prix'     => 'nullable|numeric',
             'facturation'          => 'required|string|in:participant,societe',
         ]);
-
+    
         $userId = $data['id_utilisateur'];
+    
+        // ✅ Vérifier si déjà inscrit
         if ($formation->users()->wherePivot('id_utilisateur', $userId)->exists()) {
-            return response()->json(['message' => 'Déjà inscrit'], 200);
+            // Récupérer le paiement existant
+            $paiement = \App\Models\Paiement::where('id_formation', $formation->id_formation)
+                ->where('id_utilisateur', $userId)
+                ->latest()
+                ->first();
+    
+            return response()->json([
+                'message'  => 'Déjà inscrit',
+                'paiement' => $paiement
+            ], 200);
         }
-
+    
+        // ✅ Enregistrer l’inscription
         $formation->users()->attach($userId, [
             'responsable_nom'    => $data['responsable_nom'],
             'responsable_prenom' => $data['responsable_prenom'],
@@ -150,7 +166,7 @@ class FormationController extends Controller
             'adresse_societe'    => $data['adresse_societe'] ?? null,
             'facturation'        => $data['facturation'],
         ]);
-
+    
         foreach ($data['participants'] as $participant) {
             $formation->participants()->create([
                 'nom'      => $participant['nom'],
@@ -161,10 +177,24 @@ class FormationController extends Controller
                 'id_utilisateur' => $userId,
             ]);
         }
+    
+        // ✅ Créer un paiement simulé
+        $paiement = \App\Models\Paiement::create([
+            'reference_transaction' => \Illuminate\Support\Str::uuid(),
+            'moyen_paiement'        => 'simulation',
+            'statut_paiement'       => 'en_attente',
+            'montant'               => $formation->prix,
+            'date_paiement'         => now(),
+            'id_formation'          => $formation->id_formation,
+            'id_utilisateur'        => $userId,
+        ]);
+    
+        return response()->json([
+            'message' => 'Inscription réussie ✅',
+            'paiement' => $paiement
+        ], 201);
 
-        return response()->json(['message' => 'Inscription réussie ✅'], 201);
-    }
-
+    } 
     /** Ajouter un commentaire à une formation */
     public function addCommentaire(Request $request, $id)
     {

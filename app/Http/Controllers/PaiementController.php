@@ -6,6 +6,7 @@ use App\Models\Paiement;
 use App\Models\Formation;
 use App\Models\Commande;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class PaiementController extends Controller
 {
@@ -56,6 +57,26 @@ class PaiementController extends Controller
     }
 
     /**
+     * Afficher un paiement par ID
+     */
+    public function show($id)
+    {
+        $paiement = Paiement::with('formation')->findOrFail($id);
+    
+        return response()->json([
+            'paiement' => [
+                'id_paiement' => $paiement->id_paiement,
+                'reference_transaction' => $paiement->reference_transaction,
+                'date_paiement' => $paiement->date_paiement,
+                'montant' => $paiement->montant,
+                'statut_paiement' => $paiement->statut_paiement,
+                'moyen_paiement' => $paiement->moyen_paiement,
+                'nom_formation' => $paiement->formation ? $paiement->formation->titre : null, // ✅ ici
+            ]
+        ]);
+    }
+
+    /**
      * Callback de validation (simulation)
      */
     public function callback(Request $request)
@@ -68,9 +89,28 @@ class PaiementController extends Controller
                 'date_paiement'   => now(),
             ]);
 
-            return response()->json(['message' => 'Paiement validé ✅']);
+            return response()->json([
+                'message'  => 'Paiement validé ✅',
+                'paiement' => $paiement
+            ]);
         }
 
         return response()->json(['message' => 'Transaction introuvable ❌'], 404);
     }
+
+    /**
+     * Générer une facture PDF pour un paiement
+     */
+    public function facture($id)
+    {
+        $paiement = Paiement::findOrFail($id);
+
+        $pdf = Pdf::loadView('facture', ['paiement' => $paiement]);
+
+        return $pdf->download('facture_'.$paiement->id_paiement.'.pdf');
+    }
+
+    
+
+    
 }
