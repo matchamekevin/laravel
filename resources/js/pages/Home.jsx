@@ -20,7 +20,7 @@ export default function Home() {
   }, []);
 
   const whyUs = [
-    { title: "Expertise et savoir-faire", desc: "Équipes qualifiées et processus maîtrisés.", icon: "🎓" },
+    { title: "Expertise et savoir-faire", desc: "Équipes qualifiées et processus maîtrisés.", icon: "🎓",src: "/images/home/hero-1.jpg" },
     { title: "Solutions sur mesure", desc: "Adaptées à vos besoins métiers.", icon: "🧩" },
     { title: "Large gamme de services", desc: "De l’ingénierie à la formation.", icon: "🛠️" },
     { title: "Présence régionale et réactivité", desc: "Support local, délais réduits.", icon: "⚡" },
@@ -166,20 +166,25 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Secteurs */}
-      <section id="sectors" className="sectors">
-        <h2>Nos secteurs d’activité</h2>
-        <div className="cards">
-          {sectors.map((s, idx) => (
-            <div key={idx} className="card">
-              <div className="icon">{s.icon}</div>
-              <h3>{s.title}</h3>
-              <p>{s.desc}</p>
-              <a href={`/secteur/${encodeURIComponent(s.title.toLowerCase())}`} className="link">En savoir plus</a>
-            </div>
-          ))}
-        </div>
-      </section>
+  {/* Secteurs d'activité */}
+<section id="sectors" className="sectors">
+  <h2>Nos secteurs d'activité</h2>
+  <div className="cards">
+    {sectors.map((s, idx) => (
+      <div key={idx} className="card">
+        <div className="icon">{s.icon}</div>
+        <h3>{s.title}</h3>
+        <p>{s.desc}</p>
+        <button 
+          className="link"
+          onClick={() => navigate(s.link)}
+        >
+          En savoir plus →
+        </button>
+      </div>
+    ))}
+  </div>
+</section>
 
       {/* Produits phares */}
       <section id="products" className="products">

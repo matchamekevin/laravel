@@ -7,17 +7,16 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 
 class AppServiceProvider extends ServiceProvider
 {
-    public function register(): void
+    public function boot()
     {
-        //
-    }
-
-    public function boot(): void
-    {
+        // Configuration du morph map pour les relations polymorphiques
         Relation::enforceMorphMap([
-            'Produit'   => \App\Models\Produit::class,
-            'Formation' => \App\Models\Formation::class,
-            'Blog'      => \App\Models\Blog::class,
+            'utilisateur' => 'App\Models\Utilisateur',
+            'formation' => 'App\Models\Formation',
+            'produit' => 'App\Models\Produit',
+            'commande' => 'App\Models\Commande',
+            'blog' => 'App\Models\Blog',
+            // Ajoutez d'autres modèles si nécessaire
         ]);
     }
 }

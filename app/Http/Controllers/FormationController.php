@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Formation;
+use App\Models\Image;
 use Illuminate\Http\Request;
 use App\Models\Paiement;
 use Illuminate\Support\Str;
@@ -12,16 +13,20 @@ class FormationController extends Controller
     /** Liste toutes les formations */
     public function index()
     {
-        $formations = Formation::with(['pays', 'images', 'commentaires'])->get();
+        $formations = Formation::with(['pays'])->get();
 
-        // Transformer les URLs des images
-        $formations->map(function ($formation) {
-            $formation->images->map(function ($img) {
+        // Charger les images manuellement
+        foreach ($formations as $formation) {
+            $images = Image::where('imageable_id', $formation->id_formation)
+                ->where('imageable_type', 'Formation')
+                ->get();
+            
+            foreach ($images as $img) {
                 $img->url = asset($img->url);
-                return $img;
-            });
-            return $formation;
-        });
+            }
+            
+            $formation->images = $images;
+        }
 
         return response()->json($formations, 200);
     }
@@ -42,7 +47,7 @@ class FormationController extends Controller
 
         $formation = Formation::create($data);
 
-        return response()->json($formation->load(['pays', 'images', 'commentaires']), 201);
+        return response()->json($formation->load(['pays']), 201);
     }
 
     /** Affiche une formation précise par ID */
@@ -50,16 +55,22 @@ class FormationController extends Controller
     {
         if (!is_numeric($id)) {
             return response()->json([
-                'error' => 'L’identifiant doit être un nombre. Utilisez /formations/type/{categorie} pour filtrer par type.'
+                'error' => 'L\'identifiant doit être un nombre. Utilisez /formations/type/{categorie} pour filtrer par type.'
             ], 400);
         }
 
-        $formation = Formation::with(['pays', 'images', 'commentaires'])->findOrFail((int)$id);
+        $formation = Formation::with(['pays'])->findOrFail((int)$id);
 
-        $formation->images->map(function ($img) {
+        // Charger les images manuellement
+        $images = Image::where('imageable_id', $formation->id_formation)
+            ->where('imageable_type', 'Formation')
+            ->get();
+        
+        foreach ($images as $img) {
             $img->url = asset($img->url);
-            return $img;
-        });
+        }
+        
+        $formation->images = $images;
 
         return response()->json($formation, 200);
     }
@@ -82,7 +93,7 @@ class FormationController extends Controller
 
         $formation->update($data);
 
-        return response()->json($formation->load(['pays', 'images', 'commentaires']), 200);
+        return response()->json($formation->load(['pays']), 200);
     }
 
     /** Supprime une formation */
@@ -95,24 +106,27 @@ class FormationController extends Controller
     /** Filtrer par type (particulier, étudiant, entreprise) */
     public function getByType($type)
     {
-        $formations = Formation::with(['pays', 'images', 'commentaires'])
+        $formations = Formation::with(['pays'])
             ->where('categorie', $type)
             ->get();
 
-        $formations->map(function ($formation) {
-            $formation->images->map(function ($img) {
+        // Charger les images manuellement pour chaque formation
+        foreach ($formations as $formation) {
+            $images = Image::where('imageable_id', $formation->id_formation)
+                ->where('imageable_type', 'Formation')
+                ->get();
+            
+            foreach ($images as $img) {
                 $img->url = asset($img->url);
-                return $img;
-            });
-            return $formation;
-        });
+            }
+            
+            $formation->images = $images;
+        }
 
         return response()->json($formations, 200);
     }
 
     /** Inscrire un utilisateur à une formation */
-    
-    
     public function registerUser(Request $request, $id)
     {
         $formation = Formation::findOrFail($id);
@@ -139,10 +153,8 @@ class FormationController extends Controller
     
         $userId = $data['id_utilisateur'];
     
-        // ✅ Vérifier si déjà inscrit
         if ($formation->users()->wherePivot('id_utilisateur', $userId)->exists()) {
-            // Récupérer le paiement existant
-            $paiement = \App\Models\Paiement::where('id_formation', $formation->id_formation)
+            $paiement = Paiement::where('id_formation', $formation->id_formation)
                 ->where('id_utilisateur', $userId)
                 ->latest()
                 ->first();
@@ -153,7 +165,6 @@ class FormationController extends Controller
             ], 200);
         }
     
-        // ✅ Enregistrer l’inscription
         $formation->users()->attach($userId, [
             'responsable_nom'    => $data['responsable_nom'],
             'responsable_prenom' => $data['responsable_prenom'],
@@ -178,9 +189,8 @@ class FormationController extends Controller
             ]);
         }
     
-        // ✅ Créer un paiement simulé
-        $paiement = \App\Models\Paiement::create([
-            'reference_transaction' => \Illuminate\Support\Str::uuid(),
+        $paiement = Paiement::create([
+            'reference_transaction' => Str::uuid(),
             'moyen_paiement'        => 'simulation',
             'statut_paiement'       => 'en_attente',
             'montant'               => $formation->prix,
@@ -190,11 +200,11 @@ class FormationController extends Controller
         ]);
     
         return response()->json([
-            'message' => 'Inscription réussie ✅',
+            'message' => 'Inscription réussie',
             'paiement' => $paiement
         ], 201);
-
     } 
+
     /** Ajouter un commentaire à une formation */
     public function addCommentaire(Request $request, $id)
     {
@@ -227,14 +237,15 @@ class FormationController extends Controller
         $formation = Formation::create($formationData);
 
         if ($request->filled('image.url')) {
-            $image = $formation->images()->create($request->input('image'));
-            $image->url = asset($image->url);
+            Image::create([
+                'url' => $request->input('image.url'),
+                'path' => $request->input('image.url'),
+                'alt' => $request->input('image.alt'),
+                'imageable_type' => 'Formation',
+                'imageable_id' => $formation->id_formation
+            ]);
         }
 
-        if ($request->filled('commentaire.contenu')) {
-            $formation->commentaires()->create($request->input('commentaire'));
-        }
-
-        return response()->json($formation->load(['pays', 'images', 'commentaires']), 201);
+        return response()->json($formation->load(['pays']), 201);
     }
 }

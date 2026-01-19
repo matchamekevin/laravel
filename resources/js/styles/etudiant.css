@@ -2,6 +2,7 @@
   font-family: 'Segoe UI', sans-serif;
   background-color: #f5f7fa;
   color: #172243;
+  padding-top: 80px;
 }
 
 /* Hero */
@@ -23,7 +24,7 @@
   margin-bottom: 20px;
 }
 
-/* ✅ Bouton de retour centré en bas */
+/* Bouton de retour */
 .btn-retour {
   background-color: #fb9c08;
   color: #172243;
@@ -57,12 +58,14 @@
   transform: translateX(-5px);
 }
 
-/* Grid */
+/* Grid - 4 colonnes */
 .etudiant-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(4, 1fr);
   gap: 25px;
   padding: 40px 20px;
+  max-width: 1400px;
+  margin: 0 auto;
 }
 
 .etudiant-card {
@@ -81,9 +84,7 @@
 
 /* Image de la carte */
 .etudiant-card-image {
-  height: 180px;
-  background-size: cover;
-  background-position: center;
+  height: 200px;
   overflow: hidden;
   background-color: #f0f0f0;
 }
@@ -108,6 +109,7 @@
   font-size: 1.2rem;
   margin-bottom: 10px;
   color: #172243;
+  min-height: 50px;
 }
 
 .etudiant-card-body p {
@@ -165,3 +167,49 @@
   box-shadow: 0 6px 12px rgba(251, 156, 8, 0.2);
 }
 
+/* Responsive - 3 colonnes sur tablette */
+@media (max-width: 1200px) {
+  .etudiant-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Responsive - 2 colonnes sur mobile large */
+@media (max-width: 900px) {
+  .etudiant-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .etudiant-hero h1 {
+    font-size: 2.5rem;
+  }
+
+  .etudiant-hero p {
+    font-size: 1.1rem;
+  }
+}
+
+/* Responsive - 1 colonne sur mobile */
+@media (max-width: 600px) {
+  .etudiant-grid {
+    grid-template-columns: 1fr;
+    padding: 20px 15px;
+  }
+
+  .etudiant-hero {
+    padding: 60px 15px;
+  }
+
+  .etudiant-hero h1 {
+    font-size: 2rem;
+  }
+
+  .etudiant-hero p {
+    font-size: 1rem;
+  }
+
+  .etudiant-card-body h3 {
+    min-height: auto;
+  }
+}

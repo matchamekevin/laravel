@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "../styles/etudiant.css";
 
-const Etudiant = () => {
+const Particulier = () => {
   const navigate = useNavigate();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [formations, setFormations] = useState([]);
@@ -28,11 +28,11 @@ const Etudiant = () => {
     }
   }, []);
 
-  // ⚡ Charger uniquement les formations de type "etudiant"
+  // ⚡ Charger uniquement les formations de type "particulier"
   useEffect(() => {
     axios.get("http://localhost:8000/api/formations/type/etudiant")
       .then((res) => {
-        console.log("Formations reçues:", res.data);
+        console.log("Formations reçues:", res.data); // 🔍 Pour déboguer
         setFormations(res.data);
       })
       .catch((err) => console.error("Erreur chargement formations:", err));
@@ -64,10 +64,10 @@ const Etudiant = () => {
   return (
     <div className="etudiant-page">
       <section className="etudiant-hero">
-        <h1>Formations pour Étudiants</h1>
+        <h1>Formations pour Etudiant</h1>
         <p>Préparez votre avenir avec des formations certifiantes reconnues par les entreprises.</p>
         
-        {/* ✅ BOUTON DE RETOUR en bas du paragraphe */}
+        {/* ✅ BOUTON DE RETOUR */}
         <button 
           className="btn-retour" 
           onClick={() => navigate('/formations')}
@@ -118,4 +118,4 @@ const Etudiant = () => {
   );
 };
 
-export default Etudiant;
+export default Particulier;
