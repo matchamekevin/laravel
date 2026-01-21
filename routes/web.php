@@ -30,3 +30,10 @@ Route::post('/logout', function () {
 })->name('logout');
 
 
+
+Route::get('/test-notif', function () {
+    $user = \App\Models\User::first();
+    $user->notify(new \App\Notifications\BienvenueNotification());
+    return "Notification envoyée";
+});
+

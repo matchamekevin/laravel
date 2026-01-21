@@ -12,6 +12,7 @@ use App\Http\Controllers\CommentaireController;
 use App\Http\Controllers\FactureController;
 
 use App\Http\Controllers\PaiementController;
+use App\Http\Controllers\NotificationController;
 // use App\Http\Controllers\AdminController; // ❌ Désactivé car Filament gère déjà /admin
 
 // 🏠 Routes de test
@@ -155,4 +156,13 @@ Route::get('/paiement/{id}/facture', [PaiementController::class, 'facture']);
 
 Route::get('/api/paiement/{id}', function ($id) {
     return Paiement::findOrFail($id);
+});
+
+//routes de notifications
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications/unread', [NotificationController::class, 'unread']);
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
 });

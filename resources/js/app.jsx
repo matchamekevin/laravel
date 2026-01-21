@@ -71,6 +71,7 @@ function App() {
                     <Route path="/fiabilite" element={<Fiabilite />} />
                     <Route path="/services" element={<Services />} />
                     
+                    
                     {/* ✅ ROUTES SPÉCIFIQUES DE FORMATIONS (en premier) */}
                     <Route path="/formations/etudiant" element={<Etudiant />} />
                     <Route path="/formations/particulier" element={<Particulier />} />

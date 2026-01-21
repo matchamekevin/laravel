@@ -16,6 +16,8 @@ class AppServiceProvider extends ServiceProvider
             'produit' => 'App\Models\Produit',
             'commande' => 'App\Models\Commande',
             'blog' => 'App\Models\Blog',
+            'user' => 'App\Models\User',
+            
             // Ajoutez d'autres modèles si nécessaire
         ]);
     }
