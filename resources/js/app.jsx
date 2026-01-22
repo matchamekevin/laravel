@@ -37,7 +37,18 @@ import MicrosoftAvance from "./pages/MicrosoftAvance";
 import VideoSurveillance from "./pages/VideoSurveillance";
 import PaymentPage from "./pages/PaymentPage"; // la page qu’on vient de créer
 import FacturePage from "./pages/FacturePage"; // Importation de la page Facture
+import Developpement from "./pages/DeveloppementApplications";
+import Communication from "./pages/communication"; 
+import Tpe from "./pages/Tpe"; 
+import Drones from "./pages/Drones"; 
+import Btp from "./pages/Btp";
 
+// Pages légales 
+import MentionsLegales from "./pages/MentionsLegales"; 
+import Confidentialite from "./pages/Confidentialite"; 
+import Cgv from "./pages/Cgv";
+
+import ScrollToTop from "./components/ScrollToTop";
 
 import "../css/app.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
@@ -47,6 +58,8 @@ function App() {
     return (
         <BrowserRouter>
             <MainLayout>
+                  {/* Ce composant force le scroll en haut à chaque navigation */}
+                  <ScrollToTop />
                 <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/register" element={<Register />} />
@@ -70,8 +83,22 @@ function App() {
                     <Route path="/presence" element={<Presence />} />
                     <Route path="/fiabilite" element={<Fiabilite />} />
                     <Route path="/services" element={<Services />} />
+
                     
-                    
+
+                    {/* ✅ ROUTES SPÉCIFIQUES DE SERVICES (en premier) */}
+
+                    <Route path="/services/developpement" element={<Developpement />} />
+                    <Route path="/services/communication" element={<Communication />} />
+                    <Route path="/services/tpe" element={<Tpe />} />
+                    <Route path="/services/drones" element={<Drones />} />
+                    <Route path="/services/btp" element={<Btp />} />
+
+                     {/* Pages légales */}
+                    <Route path="/mentions-legales" element={<MentionsLegales />} />
+                    <Route path="/politique-confidentialite" element={<Confidentialite />} />
+                    <Route path="/cgv" element={<Cgv />} />
+
                     {/* ✅ ROUTES SPÉCIFIQUES DE FORMATIONS (en premier) */}
                     <Route path="/formations/etudiant" element={<Etudiant />} />
                     <Route path="/formations/particulier" element={<Particulier />} />

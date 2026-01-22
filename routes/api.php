@@ -10,6 +10,7 @@ use App\Http\Controllers\PaysController;
 use App\Http\Controllers\ImageController;
 use App\Http\Controllers\CommentaireController;
 use App\Http\Controllers\FactureController;
+use App\Http\Controllers\NewsletterController;
 
 use App\Http\Controllers\PaiementController;
 use App\Http\Controllers\NotificationController;
@@ -166,3 +167,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
 });
+
+
+// route pour le newlestter
+
+Route::post('/newsletter', [NewsletterController::class, 'store']);      // Ajouter un abonné
+Route::get('/newsletter', [NewsletterController::class, 'index']);       // Lister tous les abonnés
+Route::get('/newsletter/{id}', [NewsletterController::class, 'show']);   // Voir un abonné précis
+Route::put('/newsletter/{id}', [NewsletterController::class, 'update']); // Mettre à jour un abonné
+Route::delete('/newsletter/{id}', [NewsletterController::class, 'destroy']); // Supprimer un abonné
+

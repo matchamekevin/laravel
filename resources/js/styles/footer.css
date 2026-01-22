@@ -1,75 +1,413 @@
-.footer {
-  background: #172243;
-  color: #fff;
-  padding: 40px 20px;
-}
+/* ==========================================
+   FOOTER ISD AFRIK - Design Moderne & Chic
+   ========================================== */
 
-.footer-content {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 30px;
-}
-
-.footer-section h4 {
-  margin-bottom: 15px;
-  font-size: 18px;
-  color: #fb9c08;
-}
-
-.footer-section ul {
-  list-style: none;
-  padding: 0;
-}
-
-.footer-section ul li {
-  margin: 8px 0;
-}
-
-.footer-section ul li a {
-  color: #fff;
-  text-decoration: none;
-}
-
-.footer-section ul li a:hover {
-  color: #fb9c08;
-}
-
-.footer-logo {
-  height: 60px;
-  margin-bottom: 15px;
-  border-radius: 100px;
-}
-
-.footer-flags {
-  display: flex;
-  gap: 8px;
-}
-
-.footer-flag {
-  width: 28px;
-  height: 20px;
-  border-radius: 3px;
-}
-
-.social-icons {
-  display: flex;
-  gap: 12px;
-}
-
-.social-icons a {
-  color: #fff;
-  font-size: 20px;
-}
-
-.social-icons a:hover {
-  color: #fb9c08;
-}
-
-.footer-bottom {
-  text-align: center;
-  margin-top: 30px;
-  font-size: 14px;
-  border-top: 1px solid #444;
-  padding-top: 15px;
-}
+   .footer {
+    background: linear-gradient(135deg, #0f1a2e 0%, #172243 100%);
+    color: #ffffff;
+    padding: 60px 0 0;
+    margin-top: 80px;
+    position: relative;
+  
+  }
+  
+  .footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #fb9c08 0%, #ff6b35 100%);
+  }
+  
+  .footer-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr 1fr;
+    gap: 50px;
+  }
+  
+  /* ==========================================
+     SECTION 1 : LOGO + À PROPOS
+     ========================================== */
+  
+  .footer-about {
+    max-width: 350px;
+  }
+  
+  .footer-logo {
+    height: 70px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    filter: brightness(1.1);
+    transition: transform 0.3s ease;
+  }
+  
+  .footer-logo:hover {
+    transform: scale(1.05);
+  }
+  
+  .footer-description {
+    color: #b8c1d9;
+    line-height: 1.7;
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+  }
+  
+  .footer-contact p {
+    color: #b8c1d9;
+    margin: 10px 0;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .footer-contact i {
+    color: #fb9c08;
+    font-size: 1rem;
+  }
+  
+  /* ==========================================
+     SECTION 2 : NOS SERVICES
+     ========================================== */
+  
+  .footer-section h4 {
+    color: #fb9c08;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 25px;
+    position: relative;
+    padding-bottom: 10px;
+  }
+  
+  .footer-section h4::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 40px;
+    height: 3px;
+    background: #fb9c08;
+    border-radius: 2px;
+  }
+  
+  .footer-services {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  
+  .footer-services li {
+    margin: 12px 0;
+  }
+  
+  .service-link {
+    color: #b8c1d9;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    padding-left: 5px;
+    text-decoration: none;
+  }
+  
+  .service-link:hover {
+    color: #ffffff;
+    padding-left: 10px;
+  }
+  
+  .service-link i {
+    color: #fb9c08;
+    font-size: 0.9rem;
+    margin-top: 3px;
+    min-width: 16px;
+  }
+  
+  /* ==========================================
+     SECTION 3 : NOS PAYS
+     ========================================== */
+  
+  .footer-countries {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  
+  .country-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 15px 0;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+  }
+  
+  .country-item:hover {
+    background: rgba(251, 156, 8, 0.1);
+    border-left-color: #fb9c08;
+    transform: translateX(5px);
+  }
+  
+  .country-flag {
+    width: 32px;
+    height: 24px;
+    border-radius: 4px;
+    object-fit: cover;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+  
+  .country-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  
+  .country-name {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  
+  .country-phone {
+    color: #b8c1d9;
+    font-size: 0.85rem;
+  }
+  
+  /* ==========================================
+     SECTION 4 : NEWSLETTER + RÉSEAUX SOCIAUX
+     ========================================== */
+  
+  .footer-newsletter {
+    margin-bottom: 30px;
+  }
+  
+  .newsletter-text {
+    color: #b8c1d9;
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+  }
+  
+  .newsletter-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  
+  .newsletter-input {
+    flex: 1;
+    padding: 12px 15px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+  }
+  
+  .newsletter-input:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #fb9c08;
+  }
+  
+  .newsletter-input::placeholder {
+    color: #7a8aa3;
+  }
+  
+  .newsletter-btn {
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #fb9c08 0%, #ff6b35 100%);
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+  }
+  
+  .newsletter-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(251, 156, 8, 0.3);
+  }
+  
+  .newsletter-success {
+    color: #4ade80;
+    font-size: 0.85rem;
+    margin-top: 5px;
+    animation: fadeIn 0.3s ease;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  /* RÉSEAUX SOCIAUX */
+  
+  .footer-social {
+    margin-top: 20px;
+  }
+  
+  .social-text {
+    color: #b8c1d9;
+    font-size: 0.9rem;
+    margin-bottom: 15px;
+  }
+  
+  .social-icons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  
+  .social-link {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .social-link::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--social-color);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  
+  .social-link i {
+    position: relative;
+    z-index: 1;
+  }
+  
+  .social-link:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  }
+  
+  .social-link:hover::before {
+    opacity: 1;
+  }
+  
+  /* ==========================================
+     FOOTER BOTTOM : COPYRIGHT + LIENS LÉGAUX
+     ========================================== */
+  
+  .footer-bottom {
+    background: rgba(0, 0, 0, 0.2);
+    margin-top: 50px;
+    padding: 25px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  
+  .footer-bottom-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  
+  .footer-copyright {
+    color: #b8c1d9;
+    font-size: 0.9rem;
+    margin: 0;
+  }
+  
+  .footer-legal {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+  
+  .footer-legal a {
+    color: #b8c1d9;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.3s ease;
+  }
+  
+  .footer-legal a:hover {
+    color: #fb9c08;
+  }
+  
+  .separator {
+    color: #4a5568;
+    font-size: 0.8rem;
+  }
+  
+  /* ==========================================
+     RESPONSIVE DESIGN
+     ========================================== */
+  
+  @media (max-width: 1200px) {
+    .footer-container {
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .footer {
+      padding: 40px 0 0;
+      margin-top: 60px;
+    }
+  
+    .footer-container {
+      grid-template-columns: 1fr;
+      padding: 0 20px;
+      gap: 35px;
+    }
+  
+    .footer-about {
+      max-width: 100%;
+    }
+  
+    .footer-bottom-content {
+      flex-direction: column;
+      text-align: center;
+      padding: 0 20px;
+    }
+  
+    .footer-legal {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .newsletter-form {
+      flex-direction: column;
+    }
+  
+    .newsletter-btn {
+      width: 100%;
+    }
+  
+    .social-icons {
+      justify-content: center;
+    }
+  }
