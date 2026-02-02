@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Formation;
 use App\Models\Image;
-use Illuminate\Http\Request;
 use App\Models\Paiement;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use FedaPay\Transaction;
+use FedaPay\FedaPay;
 
 class FormationController extends Controller
 {
@@ -20,11 +22,11 @@ class FormationController extends Controller
             $images = Image::where('imageable_id', $formation->id_formation)
                 ->where('imageable_type', 'Formation')
                 ->get();
-            
+
             foreach ($images as $img) {
                 $img->url = asset($img->url);
             }
-            
+
             $formation->images = $images;
         }
 
@@ -65,11 +67,11 @@ class FormationController extends Controller
         $images = Image::where('imageable_id', $formation->id_formation)
             ->where('imageable_type', 'Formation')
             ->get();
-        
+
         foreach ($images as $img) {
             $img->url = asset($img->url);
         }
-        
+
         $formation->images = $images;
 
         return response()->json($formation, 200);
@@ -110,23 +112,22 @@ class FormationController extends Controller
             ->where('categorie', $type)
             ->get();
 
-        // Charger les images manuellement pour chaque formation
         foreach ($formations as $formation) {
             $images = Image::where('imageable_id', $formation->id_formation)
                 ->where('imageable_type', 'Formation')
                 ->get();
-            
+
             foreach ($images as $img) {
                 $img->url = asset($img->url);
             }
-            
+
             $formation->images = $images;
         }
 
         return response()->json($formations, 200);
     }
 
-    /** Inscrire un utilisateur à une formation */
+
     public function registerUser(Request $request, $id)
     {
         $formation = Formation::findOrFail($id);
@@ -153,18 +154,7 @@ class FormationController extends Controller
     
         $userId = $data['id_utilisateur'];
     
-        if ($formation->users()->wherePivot('id_utilisateur', $userId)->exists()) {
-            $paiement = Paiement::where('id_formation', $formation->id_formation)
-                ->where('id_utilisateur', $userId)
-                ->latest()
-                ->first();
-    
-            return response()->json([
-                'message'  => 'Déjà inscrit',
-                'paiement' => $paiement
-            ], 200);
-        }
-    
+        // Attacher l'utilisateur
         $formation->users()->attach($userId, [
             'responsable_nom'    => $data['responsable_nom'],
             'responsable_prenom' => $data['responsable_prenom'],
@@ -178,6 +168,7 @@ class FormationController extends Controller
             'facturation'        => $data['facturation'],
         ]);
     
+        // Créer les participants
         foreach ($data['participants'] as $participant) {
             $formation->participants()->create([
                 'nom'      => $participant['nom'],
@@ -189,9 +180,10 @@ class FormationController extends Controller
             ]);
         }
     
+        // Créer le paiement en base
         $paiement = Paiement::create([
             'reference_transaction' => Str::uuid(),
-            'moyen_paiement'        => 'simulation',
+            'moyen_paiement'        => 'fedapay',
             'statut_paiement'       => 'en_attente',
             'montant'               => $formation->prix,
             'date_paiement'         => now(),
@@ -199,53 +191,114 @@ class FormationController extends Controller
             'id_utilisateur'        => $userId,
         ]);
     
+        // ✅ Réponse JSON → frontend redirige vers la page paiement
         return response()->json([
-            'message' => 'Inscription réussie',
-            'paiement' => $paiement
+            'message' => 'Inscription réussie ✅',
+            'inscription' => [
+                'id_utilisateur' => $userId,
+                'id_formation'   => $formation->id_formation,
+                'responsable_nom' => $data['responsable_nom'],
+                'responsable_prenom' => $data['responsable_prenom'],
+                'email' => $data['email'],
+                'facturation' => $data['facturation']
+            ],
+            'paiement' => [
+            'id_paiement' => $paiement->id_paiement,   // ✅ correspond à ta migration
+            'statut_paiement' => $paiement->statut_paiement,
+            'montant' => $paiement->montant
+]
         ], 201);
-    } 
-
-    /** Ajouter un commentaire à une formation */
-    public function addCommentaire(Request $request, $id)
-    {
-        $formation = Formation::findOrFail($id);
-
-        $data = $request->validate([
-            'contenu' => 'required|string',
-            'user_id' => 'required|exists:users,id',
-        ]);
-
-        $commentaire = $formation->commentaires()->create($data);
-
-        return response()->json($commentaire, 201);
     }
-
-    /** Créer une formation avec image et commentaire en une seule requête */
-    public function storeWithRelations(Request $request)
+    public function initPaiement(Request $request, $idPaiement)
     {
-        $formationData = $request->validate([
-            'titre' => 'required|string|max:255',
-            'description' => 'required|string',
-            'duree' => 'required|integer',
-            'prix' => 'required|numeric',
-            'categorie' => 'required|string|in:particulier,etudiant,entreprise',
-            'date_debut' => 'required|date',
-            'places_disponibles' => 'required|integer|min:1',
-            'id_pays' => 'required|exists:pays,id_pays',
-        ]);
-
-        $formation = Formation::create($formationData);
-
-        if ($request->filled('image.url')) {
-            Image::create([
-                'url' => $request->input('image.url'),
-                'path' => $request->input('image.url'),
-                'alt' => $request->input('image.alt'),
-                'imageable_type' => 'Formation',
-                'imageable_id' => $formation->id_formation
-            ]);
+        // Récupérer le paiement
+        $paiement = Paiement::findOrFail($idPaiement);
+    
+        // Récupérer la formation liée
+        $formation = Formation::findOrFail($paiement->id_formation);
+    
+        // Récupérer l'utilisateur lié à la formation
+        $user = $formation->users()
+            ->where('id_utilisateur', $paiement->id_utilisateur)
+            ->first();
+    
+        if (!$user || !$user->pivot) {
+            return response()->json([
+                'message' => 'Utilisateur non trouvé pour ce paiement'
+            ], 404);
         }
-
-        return response()->json($formation->load(['pays']), 201);
+    
+        // Initialiser FedaPay
+        \FedaPay\FedaPay::setApiKey(env('FEDAPAY_SECRET_KEY'));
+        \FedaPay\FedaPay::setEnvironment(env('FEDAPAY_MODE', 'live'));
+    
+        // Créer la transaction FedaPay
+        $transaction = \FedaPay\Transaction::create([
+            'amount' => (float) $paiement->montant, // ✅ cast en float
+            'currency' => ['iso' => 'XOF'],
+            'description' => 'Paiement formation ' . $formation->titre,
+            'customer' => [
+                'email' => $user->pivot->email,
+                'firstname' => $user->pivot->responsable_nom,
+                'lastname' => $user->pivot->responsable_prenom,
+            ],
+            'callback_url' => route('paiement.callback'),
+        ]);
+    
+        // ✅ Retour JSON avec l’URL de checkout
+        return response()->json([
+            'message' => 'Paiement initié ✅',
+            'checkout_url' => $transaction->generateCheckoutUrl(),
+            'transaction_id' => $transaction->id,
+            'paiement' => [
+                'id_paiement' => $paiement->id_paiement,
+                'statut_paiement' => $paiement->statut_paiement,
+                'montant' => $paiement->montant
+            ]
+        ], 200);
     }
-}
+
+/** Ajouter un commentaire à une formation */
+        public function addCommentaire(Request $request, $id)
+        {
+            $formation = Formation::findOrFail($id);
+    
+            $data = $request->validate([
+                'contenu' => 'required|string',
+                'user_id' => 'required|exists:users,id',
+            ]);
+    
+            $commentaire = $formation->commentaires()->create($data);
+    
+            return response()->json($commentaire, 201);
+        }
+    
+        /** Créer une formation avec image et commentaire en une seule requête */
+        public function storeWithRelations(Request $request)
+        {
+            $formationData = $request->validate([
+                'titre' => 'required|string|max:255',
+                'description' => 'required|string',
+                'duree' => 'required|integer',
+                'prix' => 'required|numeric',
+                'categorie' => 'required|string|in:particulier,etudiant,entreprise',
+                'date_debut' => 'required|date',
+                'places_disponibles' => 'required|integer|min:1',
+                'id_pays' => 'required|exists:pays,id_pays',
+            ]);
+    
+            $formation = Formation::create($formationData);
+    
+            if ($request->filled('image.url')) {
+                Image::create([
+                    'url' => $request->input('image.url'),
+                    'path' => $request->input('image.url'),
+                    'alt' => $request->input('image.alt'),
+                    'imageable_type' => 'Formation',
+                    'imageable_id' => $formation->id_formation
+                ]);
+            }
+    
+            return response()->json($formation->load(['pays']), 201);
+        }
+    }

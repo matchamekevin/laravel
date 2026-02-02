@@ -145,21 +145,30 @@ Route::post('formations/{id}/commentaires', [FormationController::class, 'addCom
 // apiResource EN DERNIER (crée les routes CRUD standard)
 Route::apiResource('formations', FormationController::class);
 
-//les routes de paiement
-Route::post('/formations/{id}/paiement', [PaiementController::class, 'payFormation']);
-Route::post('/commandes/{id}/paiement', [PaiementController::class, 'payCommande']);
-Route::get('/paiement/{id}', [PaiementController::class, 'show']);
-Route::post('/paiement/callback', [PaiementController::class, 'callback']);
-Route::get('/paiement/{id}/facture', [PaiementController::class, 'facture']);
 
 
-// Route pour obtenir les détails d'un paiement par son ID
+// Paiement formation (protégé par auth)
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/formations/{id}/paiement', [PaiementController::class, 'payFormation'])
+        ->name('paiement.formation');
 
-Route::get('/api/paiement/{id}', function ($id) {
-    return Paiement::findOrFail($id);
+    Route::get('/paiement/{id}/facture', [PaiementController::class, 'facture'])
+        ->name('paiement.facture');
+
+    // ======================================================
+    // 💳 TEST PAIEMENT FedaPay (sandbox)
+    // ======================================================
+    Route::post('/paiement/test', [PaiementController::class, 'testPaiement'])
+        ->name('paiement.test');
 });
 
-//routes de notifications
+// ✅ Callback FedaPay (PUBLIC, pas de middleware)
+Route::post('/paiement/callback', [PaiementController::class, 'callback'])
+    ->name('paiement.callback');
+
+Route::post('/paiement/{idPaiement}/init', [FormationController::class, 'initPaiement'])->name('paiement.init');
+
+
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index']);

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Class Paiement
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Paiement extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'paiements';
     protected $primaryKey = 'id_paiement';
@@ -24,12 +25,12 @@ class Paiement extends Model
         'date_paiement',
         'id_commande',
         'id_utilisateur',
-        'id_formation', // ✅ ajouté pour lier aux formations
+        'id_formation',
     ];
 
     protected $casts = [
         'date_paiement' => 'datetime',
-        'montant'       => 'float',
+        'montant'       => 'decimal:2',
     ];
 
     /** Relations */
@@ -49,7 +50,7 @@ class Paiement extends Model
     // Un paiement appartient à un utilisateur
     public function utilisateur()
     {
-        return $this->belongsTo(User::class, 'id_utilisateur', 'id_utilisateur');
+        return $this->belongsTo(Utilisateur::class, 'id_utilisateur', 'id_utilisateur');
     }
 
     // Un paiement peut être lié à une facture

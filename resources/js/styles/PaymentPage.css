@@ -1,159 +1,137 @@
+/* 🌙 Fond général */
 .payment-page {
-  max-width: 600px;
-  margin: 40px auto;
-  padding-top: 50px;
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-  font-family: "Segoe UI", sans-serif;
-  color: #172243; /* ✅ texte par défaut */
-}
-
-.payment-title {
-  text-align: center;
-  font-size: 1.8rem;
-  color: #172243; /* ✅ bleu foncé */
-  margin-bottom: 20px;
-}
-
-.payment-details {
-  background: #f9f9f9;
-  padding: 15px;
-  border-radius: 8px;
-  margin-bottom: 20px;
-  line-height: 1.6;
-  border-left: 4px solid #fb9c08; /* ✅ accent orange */
-}
-
-.payment-subtitle {
-  font-size: 1.3rem;
-  margin: 20px 0 10px;
-  color: #172243; /* ✅ bleu foncé */
-}
-
-.payment-options {
+  min-height: 100vh;
+  background-color: #172243;
   display: flex;
-  justify-content: space-around;
-  margin-bottom: 20px;
+  justify-content: center;
+  align-items: center;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
-.option-btn {
-  flex: 1;
-  margin: 0 8px;
-  padding: 12px;
-  border: 2px solid #172243; /* ✅ bleu */
-  border-radius: 8px;
-  background: #ecf6fc;
-  color: #172243;
-  font-weight: bold;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.option-btn:hover {
-  background: #172243;
-  color: #fff;
-}
-
-.option-btn.selected {
-  background: #172243;
-  color: #fff;
-  box-shadow: 0 0 10px rgba(23,34,67,0.5);
-}
-
-.mobile-section, .card-section {
-  margin-top: 20px;
-  padding: 15px;
-  background: #fdfdfd;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-}
-
-.sub-options {
-  display: flex;
-  justify-content: space-around;
-  margin: 15px 0;
-}
-
-.sub-btn {
-  flex: 1;
-  margin: 0 5px;
-  padding: 10px;
-  border: 2px solid #fb9c08; /* ✅ orange */
-  border-radius: 8px;
-  background: #fff8f0;
-  color: #fb9c08;
-  font-weight: bold;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.sub-btn:hover {
-  background: #fb9c08;
-  color: #fff;
-}
-
-.sub-btn.selected {
-  background: #fb9c08;
-  color: #fff;
-  box-shadow: 0 0 10px rgba(251,156,8,0.5);
-}
-
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-  margin-top: 15px;
-}
-
-.form-grid input {
-  padding: 12px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  font-size: 1rem;
-}
-
-.form-grid input:focus {
-  border-color: #172243;
-  outline: none;
-  box-shadow: 0 0 5px rgba(23,34,67,0.3);
-}
-
-.btn-pay {
-  display: block;
+/* 📦 Carte principale */
+.payment-container {
   width: 100%;
-  padding: 14px;
-  margin-top: 20px;
-  background: #fb9c08; /* ✅ orange vif */
-  color: #fff;
-  font-size: 1.1rem;
+  max-width: 500px;
+  padding: 20px;
+}
+
+.payment-card {
+  background-color: #172243;
+  border: 2px solid #fb9c08;
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 0 20px #fb9c08;
+  text-align: center;
+  color: white;
+}
+
+/* 🧾 Header */
+.payment-header h1 {
+  text-align: center;
+  color: #fb9c08;
+  margin-bottom: 20px;
+}
+
+/* 📚 Infos formation */
+.formation-info {
+  margin: 20px 0;
+  text-align: left;
+}
+
+.formation-info p {
+  margin: 8px 0;
+  font-size: 15px;
+}
+
+.formation-info strong {
+  color: #fb9c08;
+}
+
+/* 💬 Messages */
+.message {
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 15px;
   font-weight: bold;
+}
+
+.message.success {
+  background-color: #fb9c08;
+  color: #172243;
+}
+
+.message.error {
+  border: 1px solid #fb9c08;
+  color: #fb9c08;
+}
+
+/* 💳 Bouton payer */
+.btn-pay {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  background-color: #fb9c08;
+  color: #172243;
   border: none;
   border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
   cursor: pointer;
-  transition: background 0.3s ease;
+  transition: 0.3s ease;
 }
 
 .btn-pay:hover {
-  background: #c97a06; /* ✅ orange foncé */
+  opacity: 0.85;
+  transform: scale(1.03);
 }
 
-.payment-message {
-  margin: 15px 0;
-  padding: 12px;
-  border-radius: 6px;
-  text-align: center;
-  font-weight: bold;
+.btn-pay:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
-.payment-message.success {
-  background: #f0fff5;
-  color: #172243; /* ✅ bleu foncé pour cohérence */
-  border: 1px solid #172243;
-}
-
-.payment-message.error {
-  background: #fff5f0;
-  color: #fb9c08; /* ✅ orange vif pour cohérence */
+/* ↩ Bouton retour */
+.btn-cancel {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  background-color: transparent;
+  color: #fb9c08;
   border: 1px solid #fb9c08;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.btn-cancel:hover {
+  background-color: #fb9c08;
+  color: #172243;
+}
+
+/* ⏳ Loading */
+.loading-container {
+  height: 100vh;
+  background-color: #172243;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #fb9c08;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #fb9c08;
+  border-top: 4px solid #172243;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 10px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

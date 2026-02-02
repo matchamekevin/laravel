@@ -79,7 +79,7 @@ function FacturePage() {
 
         <div className="facture-content">
           <p><strong>Numéro facture :</strong> FAC-{paiement.id_paiement}</p>
-          <p><strong>Nom de la Formation :</strong> {paiement.nom_formation}</p>
+          <p><strong>Nom de la Formation :</strong> {paiement.formation?.titre}</p>
           <p><strong>Référence :</strong> {paiement.reference_transaction}</p>
           <p><strong>Date :</strong> {formatDate(paiement.date_paiement)}</p>
           <p><strong>Montant :</strong> {paiement.montant} FCFA</p>

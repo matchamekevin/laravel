@@ -123,6 +123,17 @@ function App() {
                          {/* Route pour facture */}
                          <Route path="/facture/:id" element={<FacturePage />} />
 
+                          {/* Route pour inscription */}
+                         <Route path="/formations/:id/register" element={<FormationRegister />} />
+
+                                {/* Route pour paiement */}
+                        <Route path="/formations/:id/paiement" element={<PaymentPage />} />
+
+                                {/* Autres routes */}
+                       <Route path="/facture/:id" element={<FacturePage />} />
+
+
+
 
                 </Routes>
             </MainLayout>
