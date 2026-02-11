@@ -1068,6 +1068,252 @@
   flex-wrap: wrap;
 }
 
+
+/* ===========================
+   AVIS CLIENTS - FORMULAIRE
+=========================== */
+.home .add-review-section {
+  max-width: 800px;
+  margin: 50px auto 0;
+  text-align: center;
+}
+
+.home .add-review-section .btn-primary {
+  margin-bottom: 30px;
+}
+
+.home .review-form {
+  background: #f8f9fa;
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+  animation: fadeInUp 0.5s ease-out;
+  text-align: left;
+}
+
+.home .review-form h3 {
+  font-size: 1.8rem;
+  color: #172243;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.home .review-form .form-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.home .review-form input,
+.home .review-form textarea {
+  width: 100%;
+  padding: 15px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 1rem;
+  transition: all 0.3s;
+  font-family: inherit;
+}
+
+.home .review-form input:focus,
+.home .review-form textarea:focus {
+  outline: none;
+  border-color: #fb9c08;
+  box-shadow: 0 0 0 3px rgba(251, 156, 8, 0.1);
+}
+
+.home .review-form textarea {
+  resize: vertical;
+  min-height: 120px;
+  margin-bottom: 15px;
+}
+
+.home .rating-select {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+  padding: 15px;
+  background: white;
+  border-radius: 10px;
+}
+
+.home .rating-select label {
+  font-weight: 600;
+  color: #172243;
+}
+
+.home .rating-select i {
+  font-size: 1.5rem;
+  color: #ddd;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.home .rating-select i.filled {
+  color: #ffc107;
+  transform: scale(1.1);
+}
+
+.home .rating-select i:hover {
+  transform: scale(1.2);
+}
+
+.home .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+}
+
+.home .form-actions button {
+  padding: 12px 30px;
+}
+
+/* ===========================
+   PARTENAIRES - HORIZONTAL SCROLL
+=========================== */
+.home .partners-horizontal {
+  overflow: hidden;
+  padding: 40px 0;
+  position: relative;
+}
+
+.home .partners-horizontal::before,
+.home .partners-horizontal::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 100px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.home .partners-horizontal::before {
+  left: 0;
+  background: linear-gradient(to right, #fff, transparent);
+}
+
+.home .partners-horizontal::after {
+  right: 0;
+  background: linear-gradient(to left, #fff, transparent);
+}
+
+.home .partners-track {
+  display: flex;
+  gap: 60px;
+  animation: scroll-horizontal 30s linear infinite;
+}
+
+@keyframes scroll-horizontal {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.home .partner-item {
+  flex-shrink: 0;
+  width: 200px;
+  background: #f8f9fa;
+  border-radius: 15px;
+  padding: 30px 20px;
+  text-align: center;
+  transition: all 0.3s;
+  border: 2px solid transparent;
+}
+
+.home .partner-item:hover {
+  border-color: #fb9c08;
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  animation-play-state: paused;
+}
+
+.home .partner-item img {
+  width: 100%;
+  height: 80px;
+  object-fit: contain;
+  margin-bottom: 15px;
+  filter: grayscale(100%);
+  transition: filter 0.3s;
+}
+
+.home .partner-item:hover img {
+  filter: grayscale(0%);
+}
+
+.home .partner-item h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #172243;
+  margin: 0;
+}
+
+/* Pause animation au hover sur le conteneur */
+.home .partners-horizontal:hover .partners-track {
+  animation-play-state: paused;
+}
+
+/* ===========================
+   RESPONSIVE - AJOUTS
+=========================== */
+@media (max-width: 768px) {
+  .home .review-form {
+    padding: 30px 20px;
+  }
+
+  .home .review-form .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .home .rating-select {
+    flex-wrap: wrap;
+  }
+
+  .home .form-actions {
+    flex-direction: column;
+  }
+
+  .home .form-actions button {
+    width: 100%;
+  }
+
+  .home .partners-track {
+    gap: 40px;
+  }
+
+  .home .partner-item {
+    width: 160px;
+    padding: 20px 15px;
+  }
+
+  .home .partner-item img {
+    height: 60px;
+  }
+}
+
+@media (max-width: 480px) {
+  .home .review-form {
+    padding: 25px 15px;
+  }
+
+  .home .review-form h3 {
+    font-size: 1.4rem;
+  }
+
+  .home .partners-horizontal::before,
+  .home .partners-horizontal::after {
+    width: 50px;
+  }
+
+  .home .partner-item {
+    width: 140px;
+  }
+}
 /* ===========================
    RESPONSIVE
 =========================== */

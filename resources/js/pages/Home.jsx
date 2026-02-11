@@ -59,15 +59,16 @@ export default function Home() {
     { title: "Bonus partenaires", desc: "1 mois gratuit de support technique", icon: "🤝", badge: "GRATUIT" },
   ];
 
+  // ✅ CORRIGÉ : Secteurs avec liens vers pages existantes
   const sectors = [
-    { title: "Solutions de gestion d'entreprise", desc: "ERP, CRM, BI et workflows adaptés à votre activité", icon: "📊", link: "/solutions-gestion" },
-    { title: "Formation professionnelle", desc: "Programmes certifiants et accompagnement personnalisé", icon: "🎓", link: "/formations-pro" },
+    { title: "Solutions de gestion d'entreprise", desc: "ERP, CRM, BI et workflows adaptés à votre activité", icon: "📊", link: "/solutions" },
+    { title: "Formation professionnelle", desc: "Programmes certifiants et accompagnement personnalisé", icon: "🎓", link: "/formations" },
     { title: "Ingénierie informatique et industrielle", desc: "Développement, architecture système et automatisation", icon: "💻", link: "/ingenierie" },
-    { title: "Fourniture et formation en pilotage de drones", desc: "Équipements professionnels et formation complète", icon: "🚁", link: "/drones" },
-    { title: "Projets digitaux", desc: "Sites web, applications mobiles et solutions cloud", icon: "🚀", link: "/projets-digitaux" },
-    { title: "Conseil & audit", desc: "Expertise en sécurité, performance et qualité", icon: "🧠", link: "/conseil-audit" },
-    { title: "Support technique", desc: "Maintenance et assistance 24/7 pour vos systèmes", icon: "🛠️", link: "/support" },
-    { title: "Hébergement & Cloud", desc: "Infrastructure sécurisée et scalable pour vos données", icon: "☁️", link: "/cloud" },
+    { title: "Fourniture et formation en pilotage de drones", desc: "Équipements professionnels et formation complète", icon: "🚁", link: "/services/drones" },
+    { title: "Projets digitaux", desc: "Sites web, applications mobiles et solutions cloud", icon: "🚀", link: "/projets" },
+    { title: "Conseil & audit", desc: "Expertise en sécurité, performance et qualité", icon: "🧠", link: "/services" },
+    { title: "Communication & TPE", desc: "Solutions de communication et systèmes TPE", icon: "📡", link: "/services/communication" },
+    { title: "BTP & Industrie", desc: "Solutions pour le secteur du bâtiment et de l'industrie", icon: "🏗️", link: "/services/btp" },
   ];
 
   const collaborators = [
@@ -112,14 +113,15 @@ export default function Home() {
     { img: "/images/partner-3.png", name: "Google Cloud" },
     { img: "/images/partner-4.png", name: "Oracle" },
     { img: "/images/partner-5.png", name: "SAP" },
+    { img: "/images/partner-6.png", name: "IBM" },
   ];
 
-  // ✅ MODIFICATION : Mise à jour des produits phares avec les 4 piliers ISD Afrik
+  // ✅ CORRIGÉ : Produits phares redirigent tous vers /solutions (page produits)
   const featuredProducts = [
-    { title: "Solutions de gestion d’entreprise", price: "Sur mesure", img: "/images/prod-gestion.jpg", category: "Logiciels" },
-    { title: "Formation professionnelle", price: "Certifications", img: "/images/prod-formation.jpg", category: "Éducation" },
-    { title: "Ingénierie informatique et industrielle", price: "Expertise IT", img: "/images/prod-ingenierie.jpg", category: "Ingénierie" },
-    { title: "Fourniture et formation en pilotage de drones", price: "Drone Pro", img: "/images/prod-drones.jpg", category: "Innovation" },
+    { title: "Solutions de gestion d'entreprise", price: "Sur mesure", img: "/images/prod-gestion.jpg", category: "Logiciels", link: "/solutions" },
+    { title: "Formation professionnelle", price: "Certifications", img: "/images/prod-formation.jpg", category: "Éducation", link: "/formations" },
+    { title: "Ingénierie informatique et industrielle", price: "Expertise IT", img: "/images/prod-ingenierie.jpg", category: "Ingénierie", link: "/ingenierie" },
+    { title: "Fourniture et formation en pilotage de drones", price: "Drone Pro", img: "/images/prod-drones.jpg", category: "Innovation", link: "/services/drones" },
   ];
 
   const stats = [
@@ -128,6 +130,25 @@ export default function Home() {
     { number: "50+", label: "Experts qualifiés" },
     { number: "15+", label: "Ans d'expérience" },
   ];
+
+  // ✅ NOUVEAU : État pour gérer le formulaire d'avis
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [reviewData, setReviewData] = useState({
+    name: "",
+    role: "",
+    company: "",
+    text: "",
+    rating: 5
+  });
+
+  const handleReviewSubmit = (e) => {
+    e.preventDefault();
+    // TODO: Envoyer l'avis au backend
+    console.log("Nouvel avis:", reviewData);
+    alert("Merci pour votre avis ! Il sera publié après validation.");
+    setShowReviewForm(false);
+    setReviewData({ name: "", role: "", company: "", text: "", rating: 5 });
+  };
 
   return (
     <div className="home">
@@ -241,7 +262,7 @@ export default function Home() {
               <div className="icon">{p.icon}</div>
               <h3>{p.title}</h3>
               <p>{p.desc}</p>
-              <button className="btn-secondary" onClick={() => navigate('/boutique')}>
+              <button className="btn-secondary" onClick={() => navigate('/contact')}>
                 Voir détails
               </button>
             </div>
@@ -269,7 +290,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ✅ SECTION MODIFIÉE : Produits phares du Groupe ISD Afrik avec le titre étoilé */}
+      {/* ✅ CORRIGÉ : Produits phares - tous redirigent vers leurs pages respectives */}
       <section id="products" className="products">
         <div className="section-header">
           <h2>🌟 Produits phares du Groupe ISD Afrik</h2>
@@ -286,11 +307,11 @@ export default function Home() {
                 <h3>{p.title}</h3>
                 <div className="price">{p.price}</div>
                 <div className="actions">
-                  <button className="btn-primary" onClick={() => navigate('/contact')}>
+                  <button className="btn-primary" onClick={() => navigate(p.link)}>
                     <i className="fas fa-info-circle"></i> En savoir plus
                   </button>
-                  <button className="btn-secondary" onClick={() => navigate('/boutique')}>
-                    <i className="fas fa-shopping-bag"></i> Boutique
+                  <button className="btn-secondary" onClick={() => navigate(p.link)}>
+                    <i className="fas fa-arrow-right"></i> Découvrir
                   </button>
                 </div>
               </div>
@@ -314,7 +335,7 @@ export default function Home() {
             <li><i className="fas fa-check-circle"></i> Visibilité garantie</li>
             <li><i className="fas fa-check-circle"></i> Outils de gestion inclus</li>
           </ul>
-          <button className="btn-primary" onClick={() => navigate('/vendeur')}>
+          <button className="btn-primary" onClick={() => navigate('/contact')}>
             Devenir vendeur
           </button>
         </div>
@@ -378,7 +399,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Avis clients */}
+      {/* ✅ MODIFIÉ : Avis clients avec bouton pour laisser un avis */}
       <section className="testimonials">
         <div className="section-header">
           <h2>Ce que disent nos clients</h2>
@@ -404,6 +425,67 @@ export default function Home() {
             </div>
           ))}
         </div>
+
+        {/* ✅ NOUVEAU : Bouton pour laisser un avis */}
+        <div className="add-review-section">
+          <button className="btn-primary" onClick={() => setShowReviewForm(!showReviewForm)}>
+            <i className="fas fa-pen"></i> Laisser un avis
+          </button>
+
+          {/* Formulaire d'avis */}
+          {showReviewForm && (
+            <form className="review-form" onSubmit={handleReviewSubmit}>
+              <h3>Partagez votre expérience</h3>
+              <div className="form-row">
+                <input
+                  type="text"
+                  placeholder="Votre nom *"
+                  required
+                  value={reviewData.name}
+                  onChange={(e) => setReviewData({...reviewData, name: e.target.value})}
+                />
+                <input
+                  type="text"
+                  placeholder="Votre fonction *"
+                  required
+                  value={reviewData.role}
+                  onChange={(e) => setReviewData({...reviewData, role: e.target.value})}
+                />
+              </div>
+              <input
+                type="text"
+                placeholder="Votre entreprise"
+                value={reviewData.company}
+                onChange={(e) => setReviewData({...reviewData, company: e.target.value})}
+              />
+              <textarea
+                placeholder="Votre avis *"
+                required
+                rows="5"
+                value={reviewData.text}
+                onChange={(e) => setReviewData({...reviewData, text: e.target.value})}
+              />
+              <div className="rating-select">
+                <label>Note :</label>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <i
+                    key={star}
+                    className={`fas fa-star ${star <= reviewData.rating ? 'filled' : ''}`}
+                    onClick={() => setReviewData({...reviewData, rating: star})}
+                  />
+                ))}
+              </div>
+              <div className="form-actions">
+                <button type="button" className="btn-secondary" onClick={() => setShowReviewForm(false)}>
+                  Annuler
+                </button>
+                <button type="submit" className="btn-primary">
+                  <i className="fas fa-paper-plane"></i> Envoyer
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
       </section>
 
       {/* Collaborateurs */}
@@ -424,19 +506,21 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Partenaires */}
+      {/* ✅ MODIFIÉ : Partenaires en horizontal (scroll infini) */}
       <section className="partners">
         <div className="section-header">
           <h2>Nos partenaires technologiques</h2>
           <p>Nous travaillons avec les meilleures solutions du marché</p>
         </div>
-        <div className="partners-grid">
-          {partners.map((partner, i) => (
-            <div key={i} className="partner-card">
-              <img src={partner.img} alt={partner.name} />
-              <h4>{partner.name}</h4>
-            </div>
-          ))}
+        <div className="partners-horizontal">
+          <div className="partners-track">
+            {[...partners, ...partners].map((partner, i) => (
+              <div key={i} className="partner-item">
+                <img src={partner.img} alt={partner.name} />
+                <h4>{partner.name}</h4>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -449,7 +533,7 @@ export default function Home() {
             <button className="btn-primary" onClick={() => navigate('/contact')}>
               <i className="fas fa-phone"></i> Nous contacter
             </button>
-            <button className="btn-secondary" onClick={() => navigate('/devis')}>
+            <button className="btn-secondary" onClick={() => navigate('/contact')}>
               <i className="fas fa-file-alt"></i> Demander un devis
             </button>
           </div>
