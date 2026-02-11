@@ -124,6 +124,13 @@
   box-shadow: 0 10px 35px rgba(251, 156, 8, 0.5);
   animation: formations-slideInDown 0.8s ease-out;
   margin-bottom: 50px;
+
+}
+
+.hero-badge{
+
+  margin-left: 500px;
+  
 }
 
 .formations-container .hero-badge svg {

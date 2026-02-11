@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
-import "../styles/global.css";
-
+import { useNavigate } from "react-router-dom";
 import "../styles/home.css";
 
 export default function Home() {
+  const navigate = useNavigate();
+  
   const heroSlides = [
     { src: "/images/home/hero-1.jpg", alt: "Ingénierie et innovation ISD AFRIK" },
     { src: "/images/home/hero-2.jpg", alt: "Solutions sur mesure pour entreprises" },
@@ -15,248 +16,409 @@ export default function Home() {
   useEffect(() => {
     const timer = setInterval(() => {
       setSlideIndex((prev) => (prev + 1) % heroSlides.length);
-    }, 4000);
+    }, 5000);
     return () => clearInterval(timer);
   }, []);
 
   const whyUs = [
-    { title: "Expertise et savoir-faire", desc: "Équipes qualifiées et processus maîtrisés.", icon: "🎓",src: "/images/home/hero-1.jpg" },
-    { title: "Solutions sur mesure", desc: "Adaptées à vos besoins métiers.", icon: "🧩" },
-    { title: "Large gamme de services", desc: "De l’ingénierie à la formation.", icon: "🛠️" },
-    { title: "Présence régionale et réactivité", desc: "Support local, délais réduits.", icon: "⚡" },
-    { title: "Engagement envers la formation", desc: "Montée en compétence continue.", icon: "📈" },
-    { title: "Fiabilité et qualité", desc: "Livrables testés et conformes.", icon: "✅" },
+    { img: "/images/why/expertise.jpg", title: "Expertise et savoir-faire", link: "/expertise" },
+    { img: "/images/why/solution.jpg", title: "Solutions sur mesure", link: "/solutions" },
+    { img: "/images/why/services.jpg", title: "Large gamme de services", link: "/services" },
+    { img: "/images/why/presence.jpg", title: "Présence régionale et réactivité", link: "/presence" },
+    { img: "/images/why/formation.jpg", title: "Engagement envers la formation", link: "/formations" },
+    { img: "/images/why/fiabilite.jpg", title: "Fiabilité et qualité", link: "/fiabilite" },
   ];
 
   const offers = [
     { 
       title: "Pack Digital Starter", 
       desc: "Site vitrine + hébergement 1 an", 
-      price: "99 000 FCFA", 
-    
+      price: "99 000 FCFA",
+      icon: "🌐",
       img: "/images/offers/offre1.jpg" 
     },
     { 
       title: "Pack Gestion PME", 
       desc: "ERP + formation utilisateurs", 
-      price: "249 000 FCFA", 
-      
+      price: "249 000 FCFA",
+      icon: "📊",
       img: "/images/offers/offre2.jpg" 
     },
     { 
       title: "Pack Formation Express", 
       desc: "Modules certifiants en 2 semaines", 
-      price: "149 000 FCFA", 
-     
+      price: "149 000 FCFA",
+      icon: "🎓",
       img: "/images/offers/offre3.jpg" 
     },
   ];
+
   const promotions = [
-    { title: "Promo Fin d’année", desc: "Réduction -20% sur nos solutions ERP", icon: "🎉" },
-    { title: "Offre spéciale étudiants", desc: "Formations à moitié prix", icon: "📚" },
-    { title: "Bonus partenaires", desc: "1 mois gratuit de support technique", icon: "🤝" },
+    { title: "Promo Fin d'année", desc: "Réduction -20% sur nos solutions ERP", icon: "🎉", badge: "-20%" },
+    { title: "Offre spéciale étudiants", desc: "Formations à moitié prix", icon: "📚", badge: "-50%" },
+    { title: "Bonus partenaires", desc: "1 mois gratuit de support technique", icon: "🤝", badge: "GRATUIT" },
   ];
 
   const sectors = [
-    { title: "Ingénierie informatique", desc: "Architecture, dev, déploiement.", icon: "💻" },
-    { title: "Solutions de gestion", desc: "ERP, CRM, BI, workflows.", icon: "📊" },
-    { title: "Formations professionnelles", desc: "Certifiantes et pratiques.", icon: "🎓" },
-    { title: "Projets digitaux", desc: "Sites, apps, intégrations.", icon: "🚀" },
-    { title: "Conseil & audit", desc: "Sécurité, performance, qualité.", icon: "🧠" },
-    { title: "Drones & pilotage", desc: "Cartographie, inspection, data.", icon: "🚁" },
+    { title: "Solutions de gestion d'entreprise", desc: "ERP, CRM, BI et workflows adaptés à votre activité", icon: "📊", link: "/solutions-gestion" },
+    { title: "Formation professionnelle", desc: "Programmes certifiants et accompagnement personnalisé", icon: "🎓", link: "/formations-pro" },
+    { title: "Ingénierie informatique et industrielle", desc: "Développement, architecture système et automatisation", icon: "💻", link: "/ingenierie" },
+    { title: "Fourniture et formation en pilotage de drones", desc: "Équipements professionnels et formation complète", icon: "🚁", link: "/drones" },
+    { title: "Projets digitaux", desc: "Sites web, applications mobiles et solutions cloud", icon: "🚀", link: "/projets-digitaux" },
+    { title: "Conseil & audit", desc: "Expertise en sécurité, performance et qualité", icon: "🧠", link: "/conseil-audit" },
+    { title: "Support technique", desc: "Maintenance et assistance 24/7 pour vos systèmes", icon: "🛠️", link: "/support" },
+    { title: "Hébergement & Cloud", desc: "Infrastructure sécurisée et scalable pour vos données", icon: "☁️", link: "/cloud" },
   ];
 
   const collaborators = [
-    "/images/collaborateur/col1.jpg",
-    "/images/collab-2.png",
-    "/images/collab-3.png",
-    "/images/collab-4.png",
-    "/images/collab-5.png"
+    { img: "/images/collaborateur/col1.jpg", name: "Entreprise A" },
+    { img: "/images/collab-2.png", name: "Entreprise B" },
+    { img: "/images/collab-3.png", name: "Entreprise C" },
+    { img: "/images/collab-4.png", name: "Entreprise D" },
+    { img: "/images/collab-5.png", name: "Entreprise E" },
+    { img: "/images/collab-6.png", name: "Entreprise F" },
   ];
 
   const testimonials = [
-    { name: "A. K.", role: "DG", text: "Service rapide et qualité au rendez-vous.", rating: 5 },
-    { name: "M. D.", role: "Manager", text: "Équipe à l’écoute, solutions efficaces.", rating: 4 },
-    { name: "E. S.", role: "Entrepreneur", text: "Formation utile et opérationnelle.", rating: 5 },
+    { 
+      name: "Abdoulaye Kouassi", 
+      role: "Directeur Général - SOGECI", 
+      text: "Service rapide et qualité au rendez-vous. ISD AFRIK a transformé notre système de gestion en moins de 3 mois. Équipe professionnelle et réactive.", 
+      rating: 5, 
+      avatar: "/images/avatar-1.jpg",
+      company: "SOGECI"
+    },
+    { 
+      name: "Mariama Diallo", 
+      role: "Manager IT - TechCorp", 
+      text: "Équipe à l'écoute, solutions efficaces et sur mesure. Un vrai partenaire de confiance qui comprend nos besoins métier.", 
+      rating: 5, 
+      avatar: "/images/avatar-2.jpg",
+      company: "TechCorp"
+    },
+    { 
+      name: "Elias Sanogo", 
+      role: "Entrepreneur", 
+      text: "Formation utile et opérationnelle. J'ai pu lancer mon projet e-commerce grâce à leurs modules pratiques et leur accompagnement.", 
+      rating: 4, 
+      avatar: "/images/avatar-3.jpg",
+      company: "E-Shop Plus"
+    },
   ];
 
   const partners = [
-    "/images/partner-1.png","/images/partner-2.png","/images/partner-3.png",
-    "/images/partner-4.png","/images/partner-5.png"
+    { img: "/images/partner-1.png", name: "Microsoft" },
+    { img: "/images/partner-2.png", name: "AWS" },
+    { img: "/images/partner-3.png", name: "Google Cloud" },
+    { img: "/images/partner-4.png", name: "Oracle" },
+    { img: "/images/partner-5.png", name: "SAP" },
   ];
 
+  // ✅ MODIFICATION : Mise à jour des produits phares avec les 4 piliers ISD Afrik
   const featuredProducts = [
-    { title: "Suite Gestion Pro", price: "299 000 FCFA", img: "/images/prod-1.jpg" },
-    { title: "Module Formation LMS", price: "199 000 FCFA", img: "/images/prod-2.jpg" },
-    { title: "Pack Site Corporate", price: "149 000 FCFA", img: "/images/prod-3.jpg" },
+    { title: "Solutions de gestion d’entreprise", price: "Sur mesure", img: "/images/prod-gestion.jpg", category: "Logiciels" },
+    { title: "Formation professionnelle", price: "Certifications", img: "/images/prod-formation.jpg", category: "Éducation" },
+    { title: "Ingénierie informatique et industrielle", price: "Expertise IT", img: "/images/prod-ingenierie.jpg", category: "Ingénierie" },
+    { title: "Fourniture et formation en pilotage de drones", price: "Drone Pro", img: "/images/prod-drones.jpg", category: "Innovation" },
+  ];
+
+  const stats = [
+    { number: "500+", label: "Clients satisfaits" },
+    { number: "1000+", label: "Projets livrés" },
+    { number: "50+", label: "Experts qualifiés" },
+    { number: "15+", label: "Ans d'expérience" },
   ];
 
   return (
     <div className="home">
-      {/* Hero */}
+      {/* Hero avec slides */}
       <section className="hero">
         {heroSlides.map((s, i) => (
-          <img key={i} src={s.src} alt={s.alt} className={`hero-slide ${i === slideIndex ? "active" : ""}`} />
+          <img 
+            key={i} 
+            src={s.src} 
+            alt={s.alt} 
+            className={`hero-slide ${i === slideIndex ? "active" : ""}`} 
+          />
         ))}
         <div className="hero-overlay" />
         <div className="hero-content">
-          <h1>L’excellence au service de votre transformation digitale</h1>
-          <p>Ingénierie, solutions sur mesure, formation et projets innovants pour accélérer votre croissance.</p>
-          <div className="hero-buttons">
-            <a href="#offers" className="btn-primary">Nos Offres</a>
-            <a href="#products" className="btn-secondary">Voir nos produits</a>
+          <h1 className="animate-fade-in">L'excellence au service de votre transformation digitale</h1>
+          <p className="animate-fade-in-delay">Ingénierie, solutions sur mesure, formation et projets innovants pour accélérer votre croissance.</p>
+          <div className="hero-buttons animate-fade-in-delay-2">
+            <a href="#offers" className="btn-primary">
+              <span>Nos Offres</span>
+              <i className="fas fa-arrow-right"></i>
+            </a>
+            <a href="#products" className="btn-secondary">
+              <span>Voir nos produits</span>
+              <i className="fas fa-shopping-cart"></i>
+            </a>
           </div>
+        </div>
+        <div className="hero-indicators">
+          {heroSlides.map((_, i) => (
+            <button
+              key={i}
+              className={`indicator ${i === slideIndex ? "active" : ""}`}
+              onClick={() => setSlideIndex(i)}
+              aria-label={`Slide ${i + 1}`}
+            />
+          ))}
         </div>
       </section>
 
-      <section className="why-visual">
-  <h2>POURQUOI CHOISIR ISD AFRIK ?</h2>
-  <div className="grid">
-    {[
-      { img: "/images/why/expertise.jpg", title: "EXPERTISE ET SAVOIR FAIRE", link: "/expertise" },
-      { img: "/images/why/solution.jpg", title: "SOLUTIONS SUR MESURE", link: "/solutions" },
-      { img: "/images/why/services.jpg", title: "LARGE GAMME DE SERVICES", link: "/services" },
-      { img: "/images/why/presence.jpg", title: "PRESENCE REGIONALE ET REACTIVITE", link: "/presence" },
-      { img: "/images/why/formation.jpg", title: "ENGAGEMENT ENVERS LA FORMATION", link: "/formations" }, 
-      { img: "/images/why/fiabilite.jpg", title: "FIABILITE ET QUALITE", link: "/fiabilite" },
-    ].map((item, idx) => (
-      <a key={idx} href={item.link} className="card">
-        <img src={item.img} alt={item.title} />
-        <h3>{item.title}</h3>
-      </a>
-    ))}
-  </div>
-</section>
-
-<section id="offers" className="offers">
-  <h2>Nos Offres</h2>
-  <div className="cards">
-    {offers.map((o, idx) => (
-      <div key={idx} className="card">
-        {/* Image */}
-        <img src={o.img} alt={o.title} className="card-img" />
-
-        {/* Icône */}
-        <div className="icon">{o.icon}</div>
-
-        {/* Contenu */}
-        <h3>{o.title}</h3>
-        <p>{o.desc}</p>
-        <p className="price">{o.price}</p>
-
-        {/* Bouton */}
-        <a href="/contact" className="btn-primary">Je profite</a>
-      </div>
-    ))}
-  </div>
-</section>
-
-      {/* Promotions */}
-      <section id="promotions" className="promotions">
-        <h2>Promotions</h2>
-        <div className="cards">
-          {promotions.map((p, idx) => (
-            <div key={idx} className="card highlight">
-              <div className="icon">{p.icon}</div>
-              <h3>{p.title}</h3>
-              <p>{p.desc}</p>
-              <a href="/boutique" className="btn-secondary">Voir détails</a>
+      {/* Stats */}
+      <section className="stats">
+        <div className="stats-container">
+          {stats.map((stat, idx) => (
+            <div key={idx} className="stat-item">
+              <h3 className="stat-number">{stat.number}</h3>
+              <p className="stat-label">{stat.label}</p>
             </div>
           ))}
         </div>
       </section>
 
-  {/* Secteurs d'activité */}
-<section id="sectors" className="sectors">
-  <h2>Nos secteurs d'activité</h2>
-  <div className="cards">
-    {sectors.map((s, idx) => (
-      <div key={idx} className="card">
-        <div className="icon">{s.icon}</div>
-        <h3>{s.title}</h3>
-        <p>{s.desc}</p>
-        <button 
-          className="link"
-          onClick={() => navigate(s.link)}
-        >
-          En savoir plus →
-        </button>
-      </div>
-    ))}
-  </div>
-</section>
-
-      {/* Produits phares */}
-      <section id="products" className="products">
-        <h2>Produits phares</h2>
-        <div className="cards">
-          {featuredProducts.map((p, i) => (
-            <div key={i} className="card">
-              <img src={p.img} alt={p.title} className="product-img" />
-              <h3>{p.title}</h3>
-              <p>{p.price}</p>
-              <div className="actions">
-                <a href={`/produit/${i}`} className="btn-primary">Voir</a>
-                <a href="/boutique" className="btn-secondary">Boutique</a>
+      {/* Pourquoi nous choisir */}
+      <section className="why-visual">
+        <div className="section-header">
+          <h2>Pourquoi choisir ISD AFRIK ?</h2>
+          <p>Des solutions innovantes adaptées à vos besoins</p>
+        </div>
+        <div className="grid">
+          {whyUs.map((item, idx) => (
+            <div key={idx} className="card hover-lift" onClick={() => navigate(item.link)}>
+              <div className="card-image">
+                <img src={item.img} alt={item.title} />
+                <div className="card-overlay" />
+              </div>
+              <div className="card-content">
+                <h3>{item.title}</h3>
+                <span className="card-arrow">→</span>
               </div>
             </div>
           ))}
         </div>
       </section>
 
-           {/* Devenir vendeur */}
+      {/* Nos Offres */}
+      <section id="offers" className="offers">
+        <div className="section-header">
+          <h2>Nos Offres</h2>
+          <p>Des packs adaptés à tous les besoins</p>
+        </div>
+        <div className="cards">
+          {offers.map((o, idx) => (
+            <div key={idx} className="card offer-card">
+              <div className="card-image">
+                <img src={o.img} alt={o.title} />
+              </div>
+              <div className="icon-badge">{o.icon}</div>
+              <div className="card-body">
+                <h3>{o.title}</h3>
+                <p>{o.desc}</p>
+                <div className="price-tag">{o.price}</div>
+                <button className="btn-primary" onClick={() => navigate('/contact')}>
+                  Je profite
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Promotions */}
+      <section id="promotions" className="promotions">
+        <div className="section-header">
+          <h2>Promotions en cours</h2>
+          <p>Profitez de nos offres exceptionnelles</p>
+        </div>
+        <div className="cards">
+          {promotions.map((p, idx) => (
+            <div key={idx} className="card promo-card">
+              <div className="promo-badge">{p.badge}</div>
+              <div className="icon">{p.icon}</div>
+              <h3>{p.title}</h3>
+              <p>{p.desc}</p>
+              <button className="btn-secondary" onClick={() => navigate('/boutique')}>
+                Voir détails
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Secteurs d'activité */}
+      <section id="sectors" className="sectors">
+        <div className="section-header">
+          <h2>Nos secteurs d'activité</h2>
+          <p>Une expertise diversifiée pour tous vos projets</p>
+        </div>
+        <div className="sectors-grid">
+          {sectors.map((s, idx) => (
+            <div key={idx} className="card sector-card">
+              <div className="icon">{s.icon}</div>
+              <h3>{s.title}</h3>
+              <p>{s.desc}</p>
+              <button className="link" onClick={() => navigate(s.link)}>
+                En savoir plus <i className="fas fa-arrow-right"></i>
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ✅ SECTION MODIFIÉE : Produits phares du Groupe ISD Afrik avec le titre étoilé */}
+      <section id="products" className="products">
+        <div className="section-header">
+          <h2>🌟 Produits phares du Groupe ISD Afrik</h2>
+          <p>Nos solutions majeures pour votre développement</p>
+        </div>
+        <div className="cards">
+          {featuredProducts.map((p, i) => (
+            <div key={i} className="card product-card">
+              <div className="product-badge">{p.category}</div>
+              <div className="card-image">
+                <img src={p.img} alt={p.title} />
+              </div>
+              <div className="card-body">
+                <h3>{p.title}</h3>
+                <div className="price">{p.price}</div>
+                <div className="actions">
+                  <button className="btn-primary" onClick={() => navigate('/contact')}>
+                    <i className="fas fa-info-circle"></i> En savoir plus
+                  </button>
+                  <button className="btn-secondary" onClick={() => navigate('/boutique')}>
+                    <i className="fas fa-shopping-bag"></i> Boutique
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Devenir vendeur */}
       <section className="seller">
         <img src="/images/vendeur/vendeur.jpg" alt="Devenir vendeur" className="seller-bg" />
+        <div className="seller-overlay" />
         <div className="seller-content">
-          <h2>Devenir vendeur</h2>
+          <h2>Rejoignez notre marketplace</h2>
           <p>
-            Rejoignez notre marketplace et bénéficiez d’un accompagnement technique, 
-            d’une mise en avant de vos produits et d’outils de gestion.
+            Bénéficiez d'un accompagnement technique, d'une mise en avant de vos produits 
+            et d'outils de gestion performants.
           </p>
-          <a href="/vendeur" className="btn-primary">Je commence</a>
+          <ul className="seller-benefits">
+            <li><i className="fas fa-check-circle"></i> Accompagnement personnalisé</li>
+            <li><i className="fas fa-check-circle"></i> Visibilité garantie</li>
+            <li><i className="fas fa-check-circle"></i> Outils de gestion inclus</li>
+          </ul>
+          <button className="btn-primary" onClick={() => navigate('/vendeur')}>
+            Devenir vendeur
+          </button>
         </div>
       </section>
 
       {/* Formations */}
       <section id="formations" className="formations">
-        <h2>Formations</h2>
-        <div className="cards">
-          <div className="card">
-            <h3>Étudiant</h3>
-            <p>
-              Parcours pratiques, projets guidés, mise en situation pour accélérer votre employabilité.
-            </p>
-            <a href="/formations/etudiant" className="btn-primary">En savoir plus</a>
-          </div>
-          <div className="card">
-            <h3>Particulier</h3>
-            <p>
-              Modules flexibles, accompagnement personnalisé, certification et suivi.
-            </p>
-            <a href="/formations/particulier" className="btn-primary">En savoir plus</a>
-          </div>
+        <div className="section-header">
+          <h2>Formations professionnelles</h2>
+          <p>Développez vos compétences avec nos experts</p>
         </div>
-      </section>
-
-      {/* Collaborateurs */}
-      <section className="collaborators">
-        <h2>Nos collaborateurs prestigieux</h2>
-        <div className="logos">
-          {collaborators.map((logo, i) => (
-            <img key={i} src={logo} alt={`Collaborateur ${i + 1}`} />
-          ))}
+        <div className="formations-horizontal">
+          <div className="card formation-card">
+            <div className="formation-icon">🎓</div>
+            <h3>Étudiants</h3>
+            <p>
+              Parcours pratiques, projets guidés, mise en situation pour accélérer 
+              votre employabilité et décrocher le job de vos rêves.
+            </p>
+            <ul className="formation-list">
+              <li><i className="fas fa-check"></i> Projets réels</li>
+              <li><i className="fas fa-check"></i> Mentorat individuel</li>
+              <li><i className="fas fa-check"></i> Certification reconnue</li>
+            </ul>
+            <button className="btn-primary" onClick={() => navigate('/formations/etudiant')}>
+              En savoir plus
+            </button>
+          </div>
+          <div className="card formation-card">
+            <div className="formation-icon">👔</div>
+            <h3>Professionnels</h3>
+            <p>
+              Modules flexibles, accompagnement personnalisé, certification et suivi 
+              pour booster votre carrière et vos compétences.
+            </p>
+            <ul className="formation-list">
+              <li><i className="fas fa-check"></i> Horaires flexibles</li>
+              <li><i className="fas fa-check"></i> Suivi personnalisé</li>
+              <li><i className="fas fa-check"></i> Mise en pratique</li>
+            </ul>
+            <button className="btn-primary" onClick={() => navigate('/formations/particulier')}>
+              En savoir plus
+            </button>
+          </div>
+          <div className="card formation-card">
+            <div className="formation-icon">🏢</div>
+            <h3>Entreprises</h3>
+            <p>
+              Solutions sur mesure pour la montée en compétences de vos équipes. 
+              Formation intra-entreprise et programmes personnalisés.
+            </p>
+            <ul className="formation-list">
+              <li><i className="fas fa-check"></i> Formation sur site</li>
+              <li><i className="fas fa-check"></i> Programmes adaptés</li>
+              <li><i className="fas fa-check"></i> Suivi post-formation</li>
+            </ul>
+            <button className="btn-primary" onClick={() => navigate('/formations/entreprise')}>
+              En savoir plus
+            </button>
+          </div>
         </div>
       </section>
 
       {/* Avis clients */}
       <section className="testimonials">
-        <h2>Avis des clients</h2>
-        <div className="cards">
+        <div className="section-header">
+          <h2>Ce que disent nos clients</h2>
+          <p>Ils nous font confiance et témoignent</p>
+        </div>
+        <div className="testimonials-grid">
           {testimonials.map((t, i) => (
-            <div key={i} className="card">
-              <h3>{t.name} — {t.role}</h3>
-              <p>{t.text}</p>
-              <div className="stars">{"★".repeat(t.rating)}</div>
+            <div key={i} className="testimonial-card-new">
+              <div className="testimonial-header">
+                <img src={t.avatar} alt={t.name} className="testimonial-avatar" />
+                <div className="testimonial-info">
+                  <h4>{t.name}</h4>
+                  <p className="testimonial-role">{t.role}</p>
+                  <div className="stars">
+                    {Array.from({ length: 5 }).map((_, idx) => (
+                      <i key={idx} className={`fas fa-star ${idx < t.rating ? 'filled' : ''}`}></i>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <p className="testimonial-text-new">"{t.text}"</p>
+              <div className="testimonial-company">{t.company}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Collaborateurs */}
+      <section className="collaborators">
+        <div className="section-header">
+          <h2>Nos collaborateurs prestigieux</h2>
+          <p>Des partenariats de confiance avec les leaders du marché</p>
+        </div>
+        <div className="collaborators-grid">
+          {collaborators.map((collab, i) => (
+            <div key={i} className="collaborator-card">
+              <img src={collab.img} alt={collab.name} />
+              <div className="collaborator-overlay">
+                <span>{collab.name}</span>
+              </div>
             </div>
           ))}
         </div>
@@ -264,15 +426,35 @@ export default function Home() {
 
       {/* Partenaires */}
       <section className="partners">
-        <h2>Nos partenaires</h2>
-        <div className="logos">
-          {partners.map((logo, i) => (
-            <img key={i} src={logo} alt={`Partenaire ${i + 1}`} />
+        <div className="section-header">
+          <h2>Nos partenaires technologiques</h2>
+          <p>Nous travaillons avec les meilleures solutions du marché</p>
+        </div>
+        <div className="partners-grid">
+          {partners.map((partner, i) => (
+            <div key={i} className="partner-card">
+              <img src={partner.img} alt={partner.name} />
+              <h4>{partner.name}</h4>
+            </div>
           ))}
         </div>
       </section>
 
-    
+      {/* CTA Final */}
+      <section className="cta-final">
+        <div className="cta-content">
+          <h2>Prêt à transformer votre entreprise ?</h2>
+          <p>Contactez-nous dès aujourd'hui pour discuter de votre projet</p>
+          <div className="cta-buttons">
+            <button className="btn-primary" onClick={() => navigate('/contact')}>
+              <i className="fas fa-phone"></i> Nous contacter
+            </button>
+            <button className="btn-secondary" onClick={() => navigate('/devis')}>
+              <i className="fas fa-file-alt"></i> Demander un devis
+            </button>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

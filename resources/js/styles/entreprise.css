@@ -15,12 +15,16 @@
     padding-bottom: 80px;
   }
   
-  /* Hero */
   .entreprise-page .hero-section {
     background: linear-gradient(135deg, var(--blue), #1f2d57);
     color: var(--white);
-    padding-top: 500px ;
+    min-height: 400px; /* hauteur minimum */
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* centre verticalement */
+    align-items: center;     /* centre horizontalement */
     text-align: center;
+    padding: 60px 20px; /* espace interne plus équilibré */
   }
   
   .entreprise-page .hero-title {
@@ -215,7 +219,7 @@
   }
   
   .entreprise-page .btn-primary:hover {
-    background: #e88c00;
+    background: #172243;
   }
   
   .entreprise-page .btn-secondary {

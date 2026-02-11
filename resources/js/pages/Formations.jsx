@@ -113,13 +113,13 @@ const Formations = () => {
       key: "etudiant",
       label: "Étudiants",
       icon: GraduationCapIcon,
-      image: "/images/formation/etudiant.jpg",
+      image: "/images/home/hero-1.jpg",
       alt: "Formations pour étudiants",
       description: "Préparez votre avenir professionnel avec des formations certifiantes reconnues et valorisées par les entreprises du monde entier",
       highlights: [
         "Certifications internationales reconnues",
         "Stages pratiques en entreprise inclus",
-        "Mentorat personnalisé et suivi individuel",
+       
         "Accès illimité aux ressources 24/7",
         "Aide à l'insertion professionnelle"
       ],
@@ -129,14 +129,13 @@ const Formations = () => {
       key: "particulier",
       label: "Particuliers",
       icon: UsersIcon,
-      image: "/images/formation/particulier.jpg",
+      image: "/images/home/hero-1.jpg",
       alt: "Formations pour particuliers",
       description: "Développez vos compétences professionnelles et personnelles à votre rythme avec un accompagnement sur mesure et adapté",
       highlights: [
         "Horaires ultra-flexibles adaptés à votre emploi du temps",
         "Apprentissage 100% pratique et opérationnel",
-        "Suivi individualisé permanent par des experts",
-        "Plateforme d'apprentissage en ligne moderne",
+      
         "Certification professionnelle à la clé"
       ],
       stats: { courses: "40+", success: "94%" }
@@ -145,15 +144,15 @@ const Formations = () => {
       key: "entreprise",
       label: "Entreprises",
       icon: BuildingIcon,
-      image: "/images/formation/entreprise.jpg",
+      image: "/images/home/hero-1.jpg",
       alt: "Formations pour entreprises",
       description: "Boostez la performance et la productivité de vos équipes avec des solutions de formation innovantes, sur mesure et adaptées à vos enjeux",
       highlights: [
         "Formations intra-entreprise personnalisées",
         "Programmes 100% adaptés à vos besoins spécifiques",
-        "ROI mesurable et garanti sur vos investissements",
+        
         "Certification collective de vos collaborateurs",
-        "Bilan de compétences et plan d'action"
+      
       ],
       stats: { courses: "60+", success: "98%" }
     }
