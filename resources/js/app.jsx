@@ -12,6 +12,7 @@ import Projets from "./pages/Projets";
 import Actualites from "./pages/Actualites";
 import Contact from "./pages/Contact";
 import Ingenierie from "./pages/Ingenierie";
+
 import Apropos from "./pages/Apropos";
 import Profile from "./pages/Profile";
 import EditProfile from "./pages/EditProfile";
@@ -30,6 +31,13 @@ import FormationRegister from "./pages/FormationRegister";
 import FormationDetails from "./pages/FormationDetails"; // ✅ AJOUTE CE COMPOSANT
 import MesFormations from "./pages/MesFormations"; 
 import MesProduits from "./pages/MesProduits"; 
+
+
+import Produit from "./pages/Produit";
+import ProduitDetail from "./pages/ProduitDetail";
+import ProduitRecherche from "./pages/ProduitRecherche";
+
+
 import MesCommandes from "./pages/MesCommandes";
 import ComptabiliteImmobilisations from "./pages/ComptabiliteImmobilisations"; 
 import GestionCommercialeStock from "./pages/GestionCommercialeStock";
@@ -133,6 +141,10 @@ function App() {
                        <Route path="/facture/:id" element={<FacturePage />} />
 
 
+                    {/* Routes produits */}
+                    <Route path="/produits" element={<Produit />} />
+                     <Route path="/produits/:id" element={<ProduitDetail />} />
+                        <Route path="/produits/recherche" element={<ProduitRecherche />} />
 
 
                 </Routes>

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Produit;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 /**
  * Service métier pour la gestion des produits.
@@ -11,100 +12,107 @@ use App\Models\Produit;
 class ProduitService
 {
     /**
-     * Récupère tous les produits avec leurs relations + filtres optionnels.
-     * - Charge les relations pays, images et commentaires.
-     *
-     * @param array $filters
-     * @return \Illuminate\Database\Eloquent\Collection
+     * Catalogue avec filtres + pagination.
      */
-    public function getCatalogue(array $filters = [])
+    public function getCatalogue(array $filters = []): LengthAwarePaginator
     {
         $query = Produit::with(['pays', 'images', 'commentaires'])
                         ->orderByDesc('date_creation');
 
-        // Filtre par pays
         if (!empty($filters['id_pays'])) {
             $query->where('id_pays', $filters['id_pays']);
         }
 
-        // Filtre par statut
         if (!empty($filters['statut'])) {
             $query->where('statut', $filters['statut']);
         }
 
-        // Filtre par prix minimum
         if (!empty($filters['prix_min'])) {
             $query->where('prix', '>=', $filters['prix_min']);
         }
 
-        // Filtre par prix maximum
         if (!empty($filters['prix_max'])) {
             $query->where('prix', '<=', $filters['prix_max']);
         }
 
-        return $query->get();
+        if (!empty($filters['marque'])) {
+            $query->where('marque', $filters['marque']);
+        }
+
+        return $query->paginate($filters['par_page'] ?? 12);
     }
 
     /**
-     * Récupère un produit par son ID avec ses relations.
-     *
-     * @param int $id
-     * @return Produit|null
+     * Recherche textuelle (titre, description, marque).
      */
+    public function rechercher(string $terme)
+    {
+        return Produit::with(['pays', 'images', 'commentaires'])
+            ->where(function ($query) use ($terme) {
+                $query->where('titre', 'LIKE', "%{$terme}%")
+                      ->orWhere('description', 'LIKE', "%{$terme}%")
+                      ->orWhere('marque', 'LIKE', "%{$terme}%");
+            })
+            ->orderByDesc('date_creation')
+            ->get();
+    }
+
+    public function getEnVedette()
+    {
+        return Produit::with(['pays', 'images', 'commentaires'])
+            ->where('est_en_vedette', true)
+            ->where('statut', 'disponible')
+            ->orderByDesc('date_creation')
+            ->get();
+    }
+
+    public function getNouveaux()
+    {
+        return Produit::with(['pays', 'images', 'commentaires'])
+            ->where('est_nouveau', true)
+            ->where('statut', 'disponible')
+            ->orderByDesc('date_creation')
+            ->get();
+    }
+
+    public function getEnPromotion()
+    {
+        return Produit::with(['pays', 'images', 'commentaires'])
+            ->where('en_promo', true)
+            ->where('statut', 'disponible')
+            ->orderByDesc('date_creation')
+            ->get();
+    }
+
+    public function getBySlug(string $slug): ?Produit
+    {
+        return Produit::with(['pays', 'images', 'commentaires'])
+            ->where('slug', $slug)
+            ->first();
+    }
+
     public function getById(int $id): ?Produit
     {
         return Produit::with(['pays', 'images', 'commentaires'])->find($id);
     }
 
-    /**
-     * Crée un nouveau produit.
-     *
-     * @param array $data
-     * @return Produit
-     */
     public function create(array $data): Produit
     {
         $produit = Produit::create($data);
-        return $produit->fresh(['pays', 'images', 'commentaires']); // recharge les relations
+        return $produit->fresh(['pays', 'images', 'commentaires']);
     }
 
-    /**
-     * Met à jour un produit existant.
-     *
-     * @param Produit $produit
-     * @param array $data
-     * @return Produit
-     */
     public function update(Produit $produit, array $data): Produit
     {
         $produit->update($data);
-        return $produit->fresh(['pays', 'images', 'commentaires']); // recharge les relations
+        return $produit->fresh(['pays', 'images', 'commentaires']);
     }
 
-    /**
-     * Supprime un produit.
-     * - Si SoftDeletes est activé, suppression logique.
-     * - Sinon, suppression physique.
-     *
-     * @param Produit $produit
-     * @param bool $force
-     * @return bool|null
-     */
     public function delete(Produit $produit, bool $force = false): ?bool
     {
-        if ($force) {
-            return $produit->forceDelete(); // suppression définitive
-        }
-
-        return $produit->delete(); // suppression logique (soft delete)
+        return $force ? $produit->forceDelete() : $produit->delete();
     }
 
-    /**
-     * Restaure un produit supprimé logiquement.
-     *
-     * @param int $id
-     * @return Produit|null
-     */
     public function restore(int $id): ?Produit
     {
         $produit = Produit::withTrashed()->find($id);
@@ -117,20 +125,28 @@ class ProduitService
         return null;
     }
 
-    /**
-     * Supprime définitivement un produit (force delete).
-     *
-     * @param int $id
-     * @return bool
-     */
     public function forceDelete(int $id): bool
     {
         $produit = Produit::withTrashed()->find($id);
+        return $produit ? (bool) $produit->forceDelete() : false;
+    }
 
-        if ($produit) {
-            return (bool) $produit->forceDelete();
+    public function uploadImages(Produit $produit, array $images): array
+    {
+        $urls = [];
+        foreach ($images as $image) {
+            $path = $image->store('produits', 'public');
+            $produit->images()->create(['url' => $path]);
+            $urls[] = asset('storage/' . $path);
         }
+        return $urls;
+    }
 
-        return false;
+    public function deleteImage(Produit $produit, int $imageId): bool
+    {
+        $image = $produit->images()->find($imageId);
+        if (!$image) return false;
+        $image->delete();
+        return true;
     }
 }

@@ -60,7 +60,7 @@ const PaymentPage = () => {
     <div className="payment-page">
       <div className="payment-container">
         <header className="payment-header">
-          <h1>💳 Paiement de la formation</h1>
+          <h1> Paiement de la formation</h1>
         </header>
 
         {message && (
@@ -94,7 +94,7 @@ const PaymentPage = () => {
             onClick={handlePaiement}
             disabled={loading}
           >
-            {loading ? "Traitement..." : "💳 Payer maintenant"}
+            {loading ? "Traitement..." : " Payer maintenant"}
           </button>
 
           <button className="btn-cancel" onClick={() => navigate(-1)}>

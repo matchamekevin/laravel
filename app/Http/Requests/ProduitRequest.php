@@ -40,16 +40,34 @@ class ProduitRequest extends FormRequest
      * - id_pays: requis, entier, doit exister dans la table 'pays' (colonne 'id_pays')
      */
     public function rules(): array
-    {
-        return [
-            'titre'         => 'required|string|max:200',
-            'description'   => 'nullable|string',
-            'prix'          => 'required|numeric|min:0',
-            'statut'        => 'nullable|string|in:disponible,indisponible',
-            'date_creation' => 'nullable|date',
-            'id_pays'       => 'required|integer|exists:pays,id_pays',
-        ];
-    }
+{
+    return [
+        'titre'              => 'required|string|max:200',
+        'description'        => 'nullable|string',
+        'description_courte' => 'nullable|string',
+        'prix'               => 'required|numeric|min:0',
+        'prix_promo'         => 'nullable|numeric|min:0',
+        'promo_debut'        => 'nullable|date',
+        'promo_fin'          => 'nullable|date',
+        'stock'              => 'nullable|integer|min:0',
+        'stock_alerte'       => 'nullable|integer|min:0',
+        'statut'             => 'nullable|string|in:disponible,indisponible',
+        'date_creation'      => 'nullable|date',
+        'id_pays'            => 'required|integer|exists:pays,id_pays',
+        'id_utilisateur'     => 'nullable|integer|exists:utilisateurs,id_utilisateur',
+
+        // Champs qui posaient problème
+        'marque'             => 'nullable|string|max:255',
+        'modele'             => 'nullable|string|max:255',
+        'poids'              => 'nullable|numeric|min:0',
+        'specifications'     => 'nullable|array',
+        'garantie'           => 'nullable|string|max:255',
+        'est_en_vedette'     => 'boolean',
+        'est_nouveau'        => 'boolean',
+        'en_promo'           => 'boolean',
+        'slug'               => 'nullable|string|max:255',
+    ];
+}
 
     /**
      * Messages personnalisés

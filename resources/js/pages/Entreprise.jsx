@@ -30,9 +30,27 @@ const Entreprise = () => {
     return grouped;
   }, [formations]);
 
-  // Liste des mois disponibles + mois actif par défaut
-  const moisList = useMemo(() => Object.keys(formationsParMois), [formationsParMois]);
+  // Liste des mois en ordre chronologique
+  const moisReference = [
+    "Janvier",
+    "Février",
+    "Mars",
+    "Avril",
+    "Mai",
+    "Juin",
+    "Juillet",
+    "Août",
+    "Septembre",
+    "Octobre",
+    "Novembre",
+    "Décembre"
+  ];
 
+  const moisList = useMemo(() => {
+    return moisReference.filter((mois) => formationsParMois[mois]);
+  }, [formationsParMois]);
+
+  // Définir le mois actif par défaut
   useEffect(() => {
     if (!activeMonth && moisList.length > 0) setActiveMonth(moisList[0]);
   }, [moisList, activeMonth]);
