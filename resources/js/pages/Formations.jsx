@@ -113,7 +113,7 @@ const Formations = () => {
       key: "etudiant",
       label: "Étudiants",
       icon: GraduationCapIcon,
-      image: "/images/home/hero-1.jpg",
+      image: "/images/home/hero-13.jpg",
       alt: "Formations pour étudiants",
       description: "Préparez votre avenir professionnel avec des formations certifiantes reconnues et valorisées par les entreprises du monde entier",
       highlights: [
@@ -129,7 +129,7 @@ const Formations = () => {
       key: "particulier",
       label: "Particuliers",
       icon: UsersIcon,
-      image: "/images/home/hero-1.jpg",
+      image: "/images/home/hero-13.jpg",
       alt: "Formations pour particuliers",
       description: "Développez vos compétences professionnelles et personnelles à votre rythme avec un accompagnement sur mesure et adapté",
       highlights: [
@@ -144,7 +144,7 @@ const Formations = () => {
       key: "entreprise",
       label: "Entreprises",
       icon: BuildingIcon,
-      image: "/images/home/hero-1.jpg",
+      image: "/images/home/hero-13.jpg",
       alt: "Formations pour entreprises",
       description: "Boostez la performance et la productivité de vos équipes avec des solutions de formation innovantes, sur mesure et adaptées à vos enjeux",
       highlights: [

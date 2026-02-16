@@ -129,31 +129,44 @@ class FormationController extends Controller
 
 
     public function registerUser(Request $request, $id)
-    {
-        $formation = Formation::findOrFail($id);
-    
-        $data = $request->validate([
-            'id_utilisateur'       => 'required|exists:utilisateurs,id_utilisateur',
-            'responsable_nom'      => 'required|string|max:255',
-            'responsable_prenom'   => 'required|string|max:255',
-            'civilite'             => 'nullable|string|in:Monsieur,Madame,Mademoiselle',
-            'fonction'             => 'nullable|string|max:255',
-            'email'                => 'required|email',
-            'telephone'            => 'nullable|string|max:50',
-            'mobile'               => 'nullable|string|max:50',
-            'societe'              => 'nullable|string|max:255',
-            'adresse_societe'      => 'nullable|string|max:255',
-            'participants'         => 'required|array|min:1',
-            'participants.*.nom'   => 'required|string|max:255',
-            'participants.*.prenom'=> 'required|string|max:255',
-            'participants.*.fonction' => 'nullable|string|max:255',
-            'participants.*.contact'  => 'nullable|string|max:100',
-            'participants.*.prix'     => 'nullable|numeric',
-            'facturation'          => 'required|string|in:participant,societe',
-        ]);
-    
-        $userId = $data['id_utilisateur'];
-    
+{
+    $formation = Formation::findOrFail($id);
+
+    $data = $request->validate([
+        'id_utilisateur'          => 'required|exists:utilisateurs,id_utilisateur',
+        'responsable_nom'         => 'required|string|max:255',
+        'responsable_prenom'      => 'required|string|max:255',
+        'civilite'                => 'nullable|string|in:Monsieur,Madame,Mademoiselle',
+        'fonction'                => 'nullable|string|max:255',
+        'email'                   => 'required|email',
+        'telephone'               => 'nullable|string|max:50',
+        'mobile'                  => 'nullable|string|max:50',
+        'societe'                 => 'nullable|string|max:255',
+        'adresse_societe'         => 'nullable|string|max:255',
+        'participants'            => 'required|array|min:1',
+        'participants.*.nom'      => 'required|string|max:255',
+        'participants.*.prenom'   => 'required|string|max:255',
+        'participants.*.fonction' => 'nullable|string|max:255',
+        'participants.*.contact'  => 'nullable|string|max:100',
+        'participants.*.prix'     => 'nullable|numeric',
+        'facturation'             => 'required|string|in:participant,societe',
+    ]);
+
+    $userId = $data['id_utilisateur'];
+
+    // ✅ BLOCAGE DOUBLON — vérifier avant tout INSERT
+    $dejaInscrit = $formation->users()
+        ->wherePivot('id_utilisateur', $userId)
+        ->exists();
+
+    if ($dejaInscrit) {
+        return response()->json([
+            'message' => 'Vous êtes déjà inscrit à cette formation.'
+        ], 409);
+    }
+
+    // ✅ Wrapper dans un try/catch pour attraper tout doublon inattendu
+    try {
         // Attacher l'utilisateur
         $formation->users()->attach($userId, [
             'responsable_nom'    => $data['responsable_nom'],
@@ -167,20 +180,20 @@ class FormationController extends Controller
             'adresse_societe'    => $data['adresse_societe'] ?? null,
             'facturation'        => $data['facturation'],
         ]);
-    
+
         // Créer les participants
         foreach ($data['participants'] as $participant) {
             $formation->participants()->create([
-                'nom'      => $participant['nom'],
-                'prenom'   => $participant['prenom'],
-                'fonction' => $participant['fonction'] ?? null,
-                'contact'  => $participant['contact'] ?? null,
-                'prix'     => $participant['prix'] ?? null,
+                'nom'            => $participant['nom'],
+                'prenom'         => $participant['prenom'],
+                'fonction'       => $participant['fonction'] ?? null,
+                'contact'        => $participant['contact'] ?? null,
+                'prix'           => $participant['prix'] ?? null,
                 'id_utilisateur' => $userId,
             ]);
         }
-    
-        // Créer le paiement en base
+
+        // Créer le paiement
         $paiement = Paiement::create([
             'reference_transaction' => Str::uuid(),
             'moyen_paiement'        => 'fedapay',
@@ -190,25 +203,31 @@ class FormationController extends Controller
             'id_formation'          => $formation->id_formation,
             'id_utilisateur'        => $userId,
         ]);
-    
-        // ✅ Réponse JSON → frontend redirige vers la page paiement
+
         return response()->json([
-            'message' => 'Inscription réussie ✅',
+            'message'     => 'Inscription réussie ✅',
             'inscription' => [
-                'id_utilisateur' => $userId,
-                'id_formation'   => $formation->id_formation,
-                'responsable_nom' => $data['responsable_nom'],
+                'id_utilisateur'     => $userId,
+                'id_formation'       => $formation->id_formation,
+                'responsable_nom'    => $data['responsable_nom'],
                 'responsable_prenom' => $data['responsable_prenom'],
-                'email' => $data['email'],
-                'facturation' => $data['facturation']
+                'email'              => $data['email'],
+                'facturation'        => $data['facturation'],
             ],
             'paiement' => [
-            'id_paiement' => $paiement->id_paiement,   // ✅ correspond à ta migration
-            'statut_paiement' => $paiement->statut_paiement,
-            'montant' => $paiement->montant
-]
+                'id_paiement'      => $paiement->id_paiement,
+                'statut_paiement'  => $paiement->statut_paiement,
+                'montant'          => $paiement->montant,
+            ]
         ], 201);
+
+    } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
+        // ✅ Filet de sécurité si doublon passe quand même
+        return response()->json([
+            'message' => 'Vous êtes déjà inscrit à cette formation.'
+        ], 409);
     }
+}
     public function initPaiement(Request $request, $idPaiement)
     {
         // Récupérer le paiement

@@ -21,7 +21,6 @@ class PaiementController extends Controller
         $formation = Formation::findOrFail($idFormation);
         $user = $request->user();
 
-        // ✅ Vérifications utilisateur
         if (!$user) {
             return response()->json(['message' => 'Vous devez être connecté ❌'], 401);
         }
@@ -38,18 +37,18 @@ class PaiementController extends Controller
             return response()->json(['message' => 'Nom ou prénom manquant ❌'], 422);
         }
 
-        // ✅ Configuration FedaPay
         FedaPay::setApiKey(config('services.fedapay.secret'));
         FedaPay::setEnvironment(config('services.fedapay.env'));
 
         try {
-            // ✅ Création de la transaction
+            $callbackUrl = env('FEDAPAY_CALLBACK_URL');
+
             $transaction = Transaction::create([
-                "description" => "Paiement formation: " . $formation->titre,
-                "amount"      => (float) $formation->prix,
-                "currency"    => ["iso" => "XOF"],
-                "callback_url"=> "https://abcd1234.ngrok.io/api/paiement/callback",
-                "customer"    => [
+                "description"  => "Paiement formation: " . $formation->titre,
+                "amount"       => (float) $formation->prix,
+                "currency"     => ["iso" => "XOF"],
+                "callback_url" => $callbackUrl,
+                "customer"     => [
                     "firstname"    => $user->nom,
                     "lastname"     => $user->prenom,
                     "email"        => $user->email,
@@ -60,11 +59,9 @@ class PaiementController extends Controller
                 ]
             ]);
 
-            // ✅ CORRECTION : Générer le token pour obtenir l'URL de paiement
-            $token = $transaction->generateToken();
+            $token       = $transaction->generateToken();
             $checkoutUrl = $token->url;
 
-            // ✅ Sauvegarde en base
             $paiement = Paiement::create([
                 'reference_transaction' => $transaction->id,
                 'moyen_paiement'        => 'FedaPay',
@@ -76,31 +73,27 @@ class PaiementController extends Controller
             ]);
 
             return response()->json([
-                'message'      => 'Paiement formation initié ✅',
-                'paiement'     => $paiement,
-                'checkout_url' => $checkoutUrl,
+                'message'        => 'Paiement formation initié ✅',
+                'paiement'       => $paiement,
+                'checkout_url'   => $checkoutUrl,
                 'transaction_id' => $transaction->id
             ]);
-            
+
         } catch (FedaPayError $e) {
             Log::error('FedaPay error', [
-                'exception' => $e,
                 'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace'   => $e->getTraceAsString()
             ]);
-
             return response()->json([
                 'message' => 'Erreur FedaPay ❌',
                 'error'   => $e->getMessage()
             ], 500);
-            
+
         } catch (\Exception $e) {
             Log::error('Erreur générale paiement', [
-                'exception' => $e,
                 'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace'   => $e->getTraceAsString()
             ]);
-
             return response()->json([
                 'message' => 'Erreur lors de la création de la transaction ❌',
                 'error'   => $e->getMessage()
@@ -108,50 +101,98 @@ class PaiementController extends Controller
         }
     }
 
+    /**
+     * Récupérer un paiement avec sa formation — utilisé par FacturePage React
+     */
+    public function show($id)
+    {
+        $paiement = Paiement::with('formation')->findOrFail($id);
+
+        return response()->json([
+            'paiement' => $paiement
+        ]);
+    }
+
+    /**
+     * Callback POST — webhook FedaPay (serveur à serveur)
+     */
     public function callback(Request $request)
     {
         $payload = $request->all();
-        Log::info('FedaPay callback reçu', $payload);
-    
+        Log::info('FedaPay callback POST reçu', $payload);
+
         $transactionId = $payload['transaction']['id'] ?? $payload['id'] ?? null;
         $status        = $payload['transaction']['status'] ?? $payload['status'] ?? null;
-    
+
         if (!$transactionId) {
             return response()->json(['message' => 'Transaction ID manquant ❌'], 400);
         }
-    
+
         $paiement = Paiement::where('reference_transaction', $transactionId)->first();
-    
+
         if (!$paiement) {
             return response()->json(['message' => 'Transaction introuvable ❌'], 404);
         }
-    
-        switch ($status) {
-            case 'approved':
-                $paiement->update([
-                    'statut_paiement' => 'réussi',
-                    'date_paiement'   => now(),
-                ]);
-    
-                // ✅ Redirection vers ton frontend React
-                return redirect()->to(env('APP_FRONTEND_URL') . "/facture/" . $paiement->id_paiement);
-    
-            case 'canceled':
-            case 'declined':
-                $paiement->update([
-                    'statut_paiement' => 'échoué',
-                    'date_paiement'   => now(),
-                ]);
-                return response()->json(['message' => 'Paiement refusé ❌']);
-    
-            default:
-                $paiement->update([
-                    'statut_paiement' => 'en_attente',
-                ]);
-                return response()->json(['message' => 'Paiement en attente ⏳']);
+
+        if ($status === 'approved') {
+            $paiement->update([
+                'statut_paiement' => 'réussi',
+                'date_paiement'   => now(),
+            ]);
+        } elseif (in_array($status, ['canceled', 'declined'])) {
+            $paiement->update([
+                'statut_paiement' => 'échoué',
+                'date_paiement'   => now(),
+            ]);
         }
+
+        return response()->json(['message' => 'Callback traité ✅']);
     }
-    
+
+    /**
+     * Callback GET — redirection navigateur après paiement
+     * FedaPay redirige ici avec ?status=approved&id=xxx
+     */
+    public function callbackReturn(Request $request)
+    {
+        $transactionId = $request->query('id');
+        $status        = $request->query('status');
+
+        Log::info('FedaPay callback GET reçu', [
+            'id'     => $transactionId,
+            'status' => $status
+        ]);
+
+        if (!$transactionId) {
+            return redirect()->to(env('APP_FRONTEND_URL') . "/paiement-echec");
+        }
+
+        $paiement = Paiement::with(['formation', 'utilisateur'])
+            ->where('reference_transaction', $transactionId)
+            ->first();
+
+        if (!$paiement) {
+            return redirect()->to(env('APP_FRONTEND_URL') . "/paiement-echec");
+        }
+
+        if ($status === 'approved') {
+            $paiement->update([
+                'statut_paiement' => 'réussi',
+                'date_paiement'   => now(),
+            ]);
+
+            // ✅ Redirection vers la FacturePage React
+            return redirect()->to(env('APP_FRONTEND_URL') . "/facture/" . $paiement->id_paiement);
+        }
+
+        $paiement->update([
+            'statut_paiement' => 'échoué',
+            'date_paiement'   => now(),
+        ]);
+
+        return redirect()->to(env('APP_FRONTEND_URL') . "/paiement-echec");
+    }
+
     /**
      * Générer un reçu PDF
      */
@@ -166,9 +207,7 @@ class PaiementController extends Controller
         }
 
         $pdf = Pdf::loadView('recu-paiement', compact('paiement'));
-        
+
         return $pdf->download('recu-paiement-' . $paiement->id_paiement . '.pdf');
     }
-
-    
 }

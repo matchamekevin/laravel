@@ -9,7 +9,13 @@ export default function Home() {
     { src: "/images/home/hero-1.jpg", alt: "Ingénierie et innovation ISD AFRIK" },
     { src: "/images/home/hero-2.jpg", alt: "Solutions sur mesure pour entreprises" },
     { src: "/images/home/hero-3.jpg", alt: "Formation et accompagnement" },
-    { src: "/images/home/hero-4.jpg", alt: "Nos produits" },
+    { src: "/images/home/hero-5.jpg", alt: "Nos produits" },
+    { src: "/images/home/hero-6.jpg", alt: "Nos produits" },
+    { src: "/images/home/hero-7.jpg", alt: "Nos produits" },
+    { src: "/images/home/hero-8.jpg", alt: "Nos produits" },
+    { src: "/images/home/hero-9.jpg", alt: "Nos produits" },
+    { src: "/images/home/hero-10.jpg", alt: "Nos produits" },
+
   ];
   const [slideIndex, setSlideIndex] = useState(0);
 
@@ -61,19 +67,20 @@ export default function Home() {
 
   // ✅ CORRIGÉ : Secteurs avec liens vers pages existantes
   const sectors = [
+    { title: "Ingénierie informatique et industrielle", desc: "Développement, architecture système et automatisation", icon: "💻", link: "/ingenierie" },
     { title: "Solutions de gestion d'entreprise", desc: "ERP, CRM, BI et workflows adaptés à votre activité", icon: "📊", link: "/solutions" },
     { title: "Formation professionnelle", desc: "Programmes certifiants et accompagnement personnalisé", icon: "🎓", link: "/formations" },
-    { title: "Ingénierie informatique et industrielle", desc: "Développement, architecture système et automatisation", icon: "💻", link: "/ingenierie" },
-    { title: "Fourniture et formation en pilotage de drones", desc: "Équipements professionnels et formation complète", icon: "🚁", link: "/services/drones" },
-    { title: "Projets digitaux", desc: "Sites web, applications mobiles et solutions cloud", icon: "🚀", link: "/projets" },
-    { title: "Conseil & audit", desc: "Expertise en sécurité, performance et qualité", icon: "🧠", link: "/services" },
-    { title: "Communication & TPE", desc: "Solutions de communication et systèmes TPE", icon: "📡", link: "/services/communication" },
+    { title: "Communication et publicité", desc: "Solutions de communication et systèmes TPE", icon: "📡", link: "/services/communication" },
+    { title: "Fourniture de drone et formation en pilotage de drones", desc: "Équipements professionnels et formation complète", icon: "🚁", link: "/services/drones" },
+    { title: "Developpement d application", desc: "Sites web, applications mobiles et solutions cloud", icon: "🚀", link: "/projets" },
+    { title: "Fourniture de TPE", desc: "sécuriser les transactions et faciliter la gestion des encaissements", icon: "🧠", link: "/services" },
+    
     { title: "BTP & Industrie", desc: "Solutions pour le secteur du bâtiment et de l'industrie", icon: "🏗️", link: "/services/btp" },
   ];
 
   const collaborators = [
-    { img: "/images/collaborateur/col1.jpg", name: "Entreprise A" },
-    { img: "/images/collab-2.png", name: "Entreprise B" },
+    { img: "/images/collaborateur/col1.jpg", name: "DEV 1 " },
+    { img: "/images/collaborateur/col2.jpg", name: "DEV 2" },
     { img: "/images/collab-3.png", name: "Entreprise C" },
     { img: "/images/collab-4.png", name: "Entreprise D" },
     { img: "/images/collab-5.png", name: "Entreprise E" },
@@ -81,47 +88,76 @@ export default function Home() {
   ];
 
   const testimonials = [
-    { 
-      name: "Abdoulaye Kouassi", 
-      role: "Directeur Général - SOGECI", 
-      text: "Service rapide et qualité au rendez-vous. ISD AFRIK a transformé notre système de gestion en moins de 3 mois. Équipe professionnelle et réactive.", 
-      rating: 5, 
-      avatar: "/images/avatar-1.jpg",
-      company: "SOGECI"
-    },
-    { 
-      name: "Mariama Diallo", 
-      role: "Manager IT - TechCorp", 
-      text: "Équipe à l'écoute, solutions efficaces et sur mesure. Un vrai partenaire de confiance qui comprend nos besoins métier.", 
-      rating: 5, 
-      avatar: "/images/avatar-2.jpg",
-      company: "TechCorp"
-    },
-    { 
-      name: "Elias Sanogo", 
-      role: "Entrepreneur", 
-      text: "Formation utile et opérationnelle. J'ai pu lancer mon projet e-commerce grâce à leurs modules pratiques et leur accompagnement.", 
-      rating: 4, 
-      avatar: "/images/avatar-3.jpg",
-      company: "E-Shop Plus"
-    },
-  ];
+  { 
+    name: "Plateforme Industrielle d’Adétikopé (PIA)", 
+    role: "Direction Générale", 
+    text: "Nous avons choisi ISD AFRIK pour accompagner notre développement industriel. Leur expertise digitale nous a permis de fluidifier nos processus et de renforcer notre compétitivité.", 
+    rating: 5, 
+    avatar: "/images/avis/pia.jpg",
+    company: "PIA"
+  },
+  { 
+    name: "CANAL+", 
+    role: "Direction Technique", 
+    text: "ISD AFRIK est un partenaire fiable qui comprend nos enjeux. Grâce à leurs solutions, nous avons amélioré l’expérience de nos abonnés et optimisé nos opérations internes.", 
+    rating: 5, 
+    avatar: "/images/avis/canal.jpg",
+    company: "CANAL+"
+  },
+  { 
+    name: "Hôtel Sarakawa", 
+    role: "Direction Hôtelière", 
+    text: "Avec ISD AFRIK, nous avons modernisé notre gestion et renforcé la satisfaction de nos clients. Leur accompagnement est un vrai atout pour l’hôtellerie.", 
+    rating: 4, 
+    avatar: "/images/avis/sarakawa.jpg",
+    company: "Hôtel Sarakawa"
+  },
+  { 
+    name: "ASKY Airlines", 
+    role: "Direction des Opérations", 
+    text: "ISD AFRIK nous aide à digitaliser nos processus et à offrir un meilleur service à nos passagers. Leur expertise est un levier stratégique pour notre croissance panafricaine.", 
+    rating: 5, 
+    avatar: "/images/avis/asky.jpg",
+    company: "ASKY"
+  },
+  { 
+    name: "ORYX Energies", 
+    role: "Direction Commerciale", 
+    text: "Nous faisons confiance à ISD AFRIK pour la gestion de nos données et la digitalisation de nos services. Leur professionnalisme nous accompagne dans notre expansion.", 
+    rating: 5, 
+    avatar: "/images/avis/oryx.jpg",
+    company: "ORYX Energies"
+  },
+  { 
+    name: "SUNU Bank", 
+    role: "Direction Générale", 
+    text: "ISD AFRIK est un partenaire stratégique qui nous apporte des solutions fiables et sécurisées. Leur expertise renforce notre efficacité et la confiance de nos clients.", 
+    rating: 5, 
+    avatar: "/images/avis/sunu.jpg",
+    company: "SUNU Bank"
+  }
+];
 
   const partners = [
-    { img: "/images/partner-1.png", name: "Microsoft" },
-    { img: "/images/partner-2.png", name: "AWS" },
-    { img: "/images/partner-3.png", name: "Google Cloud" },
-    { img: "/images/partner-4.png", name: "Oracle" },
-    { img: "/images/partner-5.png", name: "SAP" },
-    { img: "/images/partner-6.png", name: "IBM" },
+    { img: "/images/partenaire/pat1.jpg", name: "vvavesoft" },
+    { img: "/images/partenaire/pat2.jpg", name: "asterbox" },
+    { img: "/images/partenaire/pat3.jpg", name: "gynod" },
+    { img: "/images/partenaire/pat4.jpg", name: "dip afrique" },
+    { img: "/images/partenaire/pat5.jpg", name: "dylog" },
+    { img: "/images/partenaire/pat6.jpg", name: "lacsoft" },
+    { img: "/images/partenaire/pat7.jpg", name: "orchestra" },
+    { img: "/images/partenaire/pat8.jpg", name: "sage" },
+    { img: "/images/partenaire/pat9.jpg", name: "sensoft" },
+    { img: "/images/partenaire/pat10.jpg", name: "show box" },
+    
   ];
 
   // ✅ CORRIGÉ : Produits phares redirigent tous vers /solutions (page produits)
   const featuredProducts = [
     { title: "Solutions de gestion d'entreprise", price: "Sur mesure", img: "/images/prod-gestion.jpg", category: "Logiciels", link: "/solutions" },
-    { title: "Formation professionnelle", price: "Certifications", img: "/images/prod-formation.jpg", category: "Éducation", link: "/formations" },
+    { title: "Formation professionnelle", price: "Certifications", img: "/images/prod-formation.jpg", category: "Formation", link: "/formations" },
     { title: "Ingénierie informatique et industrielle", price: "Expertise IT", img: "/images/prod-ingenierie.jpg", category: "Ingénierie", link: "/ingenierie" },
-    { title: "Fourniture et formation en pilotage de drones", price: "Drone Pro", img: "/images/prod-drones.jpg", category: "Innovation", link: "/services/drones" },
+    { title: "Fourniture et formation en pilotage de drones", price: "Drone Pro", img: "/images/prod-drones.jpg", category: "Drone", link: "/services/drones" },
   ];
 
   const stats = [
@@ -273,7 +309,7 @@ export default function Home() {
       {/* Secteurs d'activité */}
       <section id="sectors" className="sectors">
         <div className="section-header">
-          <h2>Nos secteurs d'activité</h2>
+          <h2>Nos secteurs d'activités</h2>
           <p>Une expertise diversifiée pour tous vos projets</p>
         </div>
         <div className="sectors-grid">
@@ -325,16 +361,7 @@ export default function Home() {
         <img src="/images/vendeur/vendeur.jpg" alt="Devenir vendeur" className="seller-bg" />
         <div className="seller-overlay" />
         <div className="seller-content">
-          <h2>Rejoignez notre marketplace</h2>
-          <p>
-            Bénéficiez d'un accompagnement technique, d'une mise en avant de vos produits 
-            et d'outils de gestion performants.
-          </p>
-          <ul className="seller-benefits">
-            <li><i className="fas fa-check-circle"></i> Accompagnement personnalisé</li>
-            <li><i className="fas fa-check-circle"></i> Visibilité garantie</li>
-            <li><i className="fas fa-check-circle"></i> Outils de gestion inclus</li>
-          </ul>
+         
           <button className="btn-primary" onClick={() => navigate('/contact')}>
             Devenir vendeur
           </button>
@@ -342,62 +369,58 @@ export default function Home() {
       </section>
 
       {/* Formations */}
-      <section id="formations" className="formations">
-        <div className="section-header">
-          <h2>Formations professionnelles</h2>
-          <p>Développez vos compétences avec nos experts</p>
-        </div>
-        <div className="formations-horizontal">
-          <div className="card formation-card">
-            <div className="formation-icon">🎓</div>
-            <h3>Étudiants</h3>
-            <p>
-              Parcours pratiques, projets guidés, mise en situation pour accélérer 
-              votre employabilité et décrocher le job de vos rêves.
-            </p>
-            <ul className="formation-list">
-              <li><i className="fas fa-check"></i> Projets réels</li>
-              <li><i className="fas fa-check"></i> Mentorat individuel</li>
-              <li><i className="fas fa-check"></i> Certification reconnue</li>
-            </ul>
-            <button className="btn-primary" onClick={() => navigate('/formations/etudiant')}>
-              En savoir plus
-            </button>
-          </div>
-          <div className="card formation-card">
-            <div className="formation-icon">👔</div>
-            <h3>Professionnels</h3>
-            <p>
-              Modules flexibles, accompagnement personnalisé, certification et suivi 
-              pour booster votre carrière et vos compétences.
-            </p>
-            <ul className="formation-list">
-              <li><i className="fas fa-check"></i> Horaires flexibles</li>
-              <li><i className="fas fa-check"></i> Suivi personnalisé</li>
-              <li><i className="fas fa-check"></i> Mise en pratique</li>
-            </ul>
-            <button className="btn-primary" onClick={() => navigate('/formations/particulier')}>
-              En savoir plus
-            </button>
-          </div>
-          <div className="card formation-card">
-            <div className="formation-icon">🏢</div>
-            <h3>Entreprises</h3>
-            <p>
-              Solutions sur mesure pour la montée en compétences de vos équipes. 
-              Formation intra-entreprise et programmes personnalisés.
-            </p>
-            <ul className="formation-list">
-              <li><i className="fas fa-check"></i> Formation sur site</li>
-              <li><i className="fas fa-check"></i> Programmes adaptés</li>
-              <li><i className="fas fa-check"></i> Suivi post-formation</li>
-            </ul>
-            <button className="btn-primary" onClick={() => navigate('/formations/entreprise')}>
-              En savoir plus
-            </button>
-          </div>
-        </div>
-      </section>
+<section id="formations" className="formations">
+  <div className="section-header">
+    <h2>Formations professionnelles</h2>
+    <p>Développez vos compétences avec nos experts</p>
+  </div>
+  <div className="formations-horizontal">
+    <div className="card formation-card">
+      <img src="/images/formations/etudiants.jpg" alt="Étudiants" className="formation-img" />
+      <div className="formation-icon"></div>
+      <h3>Étudiants</h3>
+      <p>Parcours pratiques, projets guidés, mise en situation pour accélérer votre employabilité...</p>
+      <ul className="formation-list">
+        <li><i className="fas fa-check"></i> Projets réels</li>
+        <li><i className="fas fa-check"></i> Mentorat individuel</li>
+        <li><i className="fas fa-check"></i> Certification reconnue</li>
+      </ul>
+      <button className="btn-primary" onClick={() => navigate('/formations/etudiant')}>
+        En savoir plus
+      </button>
+    </div>
+
+    <div className="card formation-card">
+      <img src="/images/formations/particuliers.jpg" alt="Particuliers" className="formation-img" />
+      <div className="formation-icon"></div>
+      <h3>Professionnels</h3>
+      <p>Modules flexibles, accompagnement personnalisé, certification et suivi pour booster votre carrière...</p>
+      <ul className="formation-list">
+        <li><i className="fas fa-check"></i> Horaires flexibles</li>
+        <li><i className="fas fa-check"></i> Suivi personnalisé</li>
+        <li><i className="fas fa-check"></i> Mise en pratique</li>
+      </ul>
+      <button className="btn-primary" onClick={() => navigate('/formations/particulier')}>
+        En savoir plus
+      </button>
+    </div>
+
+    <div className="card formation-card">
+      <img src="/images/formations/entreprises.jpg" alt="Entreprises" className="formation-img" />
+      <div className="formation-icon"></div>
+      <h3>Entreprises</h3>
+      <p>Solutions sur mesure pour la montée en compétences de vos équipes...</p>
+      <ul className="formation-list">
+        <li><i className="fas fa-check"></i> Formation sur site</li>
+        <li><i className="fas fa-check"></i> Programmes adaptés</li>
+        <li><i className="fas fa-check"></i> Suivi post-formation</li>
+      </ul>
+      <button className="btn-primary" onClick={() => navigate('/formations/entreprise')}>
+        En savoir plus
+      </button>
+    </div>
+  </div>
+</section>
 
       {/* ✅ MODIFIÉ : Avis clients avec bouton pour laisser un avis */}
       <section className="testimonials">

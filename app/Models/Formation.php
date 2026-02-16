@@ -61,23 +61,29 @@ class Formation extends Model
         return $this->hasMany(Facture::class, 'id_formation', 'id_formation');
     }
 
-    // Relation avec les utilisateurs inscrits (pivot formation_user)
+    // ✅ Relation avec les utilisateurs inscrits (pivot formation_user)
+    // Correction : Utilisateur::class au lieu de User::class
     public function users()
     {
-        return $this->belongsToMany(User::class, 'formation_user', 'id_formation', 'id_utilisateur')
-                    ->withPivot([
-                        'responsable_nom',
-                        'responsable_prenom',
-                        'civilite',
-                        'fonction',
-                        'email',
-                        'telephone',
-                        'mobile',
-                        'societe',
-                        'adresse_societe',
-                        'facturation'
-                    ])
-                    ->withTimestamps();
+        return $this->belongsToMany(
+            Utilisateur::class,   // ✅ le bon modèle (table: utilisateurs, clé: id_utilisateur)
+            'formation_user',
+            'id_formation',       // ✅ clé étrangère de Formation dans la table pivot
+            'id_utilisateur'      // ✅ clé étrangère de Utilisateur dans la table pivot
+        )
+        ->withPivot([
+            'responsable_nom',
+            'responsable_prenom',
+            'civilite',
+            'fonction',
+            'email',
+            'telephone',
+            'mobile',
+            'societe',
+            'adresse_societe',
+            'facturation'
+        ])
+        ->withTimestamps();
     }
 
     // Relation avec les participants (table formation_participants)
@@ -86,7 +92,7 @@ class Formation extends Model
         return $this->hasMany(FormationParticipant::class, 'id_formation', 'id_formation');
     }
 
-    // ✅ Relation avec les paiements
+    // Relation avec les paiements
     public function paiements()
     {
         return $this->hasMany(Paiement::class, 'id_formation', 'id_formation');

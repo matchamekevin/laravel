@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\UtilisateurController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\ProduitController;
-use App\Http\Controllers\CategorieProduitController;  // ✅ AJOUTÉ
+use App\Http\Controllers\CategorieProduitController;
 use App\Http\Controllers\CommandeController;
 use App\Http\Controllers\FormationController;
 use App\Http\Controllers\PaysController;
@@ -58,16 +58,12 @@ Route::middleware(['auth:sanctum', 'isClient'])->prefix('client')->group(functio
 // 🛒 PRODUITS — ROUTES PUBLIQUES
 // ======================================================
 Route::prefix('produits')->group(function () {
-
-    // Collections spéciales — AVANT /{id} pour éviter les conflits
     Route::get('/vedette',           [ProduitController::class, 'vedette']);
     Route::get('/nouveaux',          [ProduitController::class, 'nouveaux']);
     Route::get('/promotions',        [ProduitController::class, 'promotions']);
     Route::get('/recherche',         [ProduitController::class, 'recherche']);
     Route::get('/marques',           [ProduitController::class, 'marques']);
     Route::get('/slug/{slug}',       [ProduitController::class, 'showBySlug']);
-
-    // CRUD de base
     Route::get('/',                  [ProduitController::class, 'index']);
     Route::get('/{id}',              [ProduitController::class, 'show'])->where('id', '[0-9]+');
 });
@@ -84,8 +80,6 @@ Route::prefix('categories-produits')->group(function () {
 // 🛒 PRODUITS + CATÉGORIES — ROUTES ADMIN
 // ======================================================
 Route::middleware(['auth:sanctum', 'isAdmin'])->group(function () {
-
-    // ── Produits ──────────────────────────────────────────
     Route::post('/produits',                          [ProduitController::class, 'store']);
     Route::put('/produits/{id}',                      [ProduitController::class, 'update']);
     Route::delete('/produits/{id}',                   [ProduitController::class, 'destroy']);
@@ -95,7 +89,6 @@ Route::middleware(['auth:sanctum', 'isAdmin'])->group(function () {
     Route::post('/produits/{id}/images',              [ProduitController::class, 'uploadImages']);
     Route::delete('/produits/{id}/images/{imageId}',  [ProduitController::class, 'deleteImage']);
 
-    // ── Catégories ────────────────────────────────────────
     Route::post('/categories-produits',               [CategorieProduitController::class, 'store']);
     Route::put('/categories-produits/{id}',           [CategorieProduitController::class, 'update']);
     Route::delete('/categories-produits/{id}',        [CategorieProduitController::class, 'destroy']);
@@ -104,29 +97,34 @@ Route::middleware(['auth:sanctum', 'isAdmin'])->group(function () {
 // ======================================================
 // 📚 FORMATIONS
 // ======================================================
-
-// Routes spécifiques AVANT apiResource
 Route::get('formations/type/{type}',              [FormationController::class, 'getByType']);
 Route::post('formations/full',                    [FormationController::class, 'storeWithRelations']);
 Route::post('formations/{id}/register',           [FormationController::class, 'registerUser']);
 Route::post('formations/{id}/images',             [FormationController::class, 'addImage']);
 Route::post('formations/{id}/commentaires',       [FormationController::class, 'addCommentaire']);
 
-// apiResource EN DERNIER
 Route::apiResource('formations', FormationController::class);
 
 // ======================================================
 // 💳 PAIEMENTS
 // ======================================================
-Route::middleware('auth:sanctum')->group(function () {
-    Route::post('/formations/{id}/paiement',      [PaiementController::class, 'payFormation'])->name('paiement.formation');
-    Route::get('/paiement/{id}/facture',          [PaiementController::class, 'facture'])->name('paiement.facture');
-    Route::post('/paiement/test',                 [PaiementController::class, 'testPaiement'])->name('paiement.test');
-});
 
-// Callback FedaPay PUBLIC
-Route::post('/paiement/callback',                 [PaiementController::class, 'callback'])->name('paiement.callback');
-Route::post('/paiement/{idPaiement}/init',        [FormationController::class, 'initPaiement'])->name('paiement.init');
+// ✅ Callbacks FedaPay PUBLICS — avant le groupe auth:sanctum
+// POST  = webhook FedaPay (serveur à serveur)
+Route::post('/paiement/callback',  [PaiementController::class, 'callback'])->name('paiement.callback');
+// GET   = redirection navigateur après paiement (?status=approved&id=xxx)
+Route::get('/paiement/callback',   [PaiementController::class, 'callbackReturn'])->name('paiement.callback.return');
+
+Route::post('/paiement/{idPaiement}/init', [FormationController::class, 'initPaiement'])->name('paiement.init');
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/formations/{id}/paiement', [PaiementController::class, 'payFormation'])->name('paiement.formation');
+    Route::post('/paiement/test',            [PaiementController::class, 'testPaiement'])->name('paiement.test');
+    Route::get('/paiement/{id}/facture',     [PaiementController::class, 'facture'])->name('paiement.facture');
+
+    // ✅ Route utilisée par FacturePage React pour afficher le reçu
+    Route::get('/paiement/{id}',             [PaiementController::class, 'show'])->name('paiement.show');
+});
 
 // ======================================================
 // 🖼️ IMAGES

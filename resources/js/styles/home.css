@@ -460,8 +460,10 @@
   background: linear-gradient(135deg, #172243 0%, #0d1529 100%);
   position: relative;
   overflow: hidden;
+  padding: 60px 20px;
 }
 
+/* Effet décoratif */
 .home .promotions::before {
   content: '';
   position: absolute;
@@ -474,23 +476,51 @@
   animation: float 6s ease-in-out infinite;
 }
 
+/* Header */
+.home .promotions .section-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
 .home .promotions .section-header h2 {
   color: #fff;
+  font-size: 2.2rem;
+  margin-bottom: 15px;
 }
 
 .home .promotions .section-header p {
   color: rgba(255, 255, 255, 0.9);
+  font-size: 1.1rem;
 }
 
+/* Cartes horizontales centrées */
+.home .promotions .cards {
+  display: flex;
+  justify-content: center;   /* centre les cartes */
+  gap: 30px;
+  flex-wrap: wrap;           /* permet retour à la ligne si trop de cartes */
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Carte promo */
 .home .promo-card {
   background: #fff;
   border-radius: 20px;
   padding: 40px 30px;
   text-align: center;
   position: relative;
-  overflow: hidden;
+  min-width: 300px;
+  transition: all 0.4s;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
 }
 
+.home .promo-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+}
+
+/* Badge */
 .home .promo-badge {
   position: absolute;
   top: 20px;
@@ -504,10 +534,12 @@
   box-shadow: 0 4px 15px rgba(251, 156, 8, 0.4);
 }
 
+/* Icône */
 .home .promo-card .icon {
   font-size: 4rem;
   margin-bottom: 20px;
   animation: float 3s ease-in-out infinite;
+  color: #172243;
 }
 
 .home .promo-card h3 {
@@ -523,13 +555,30 @@
   margin-bottom: 25px;
 }
 
+
 /* ===========================
    SECTORS SECTION - GRILLE 4x2
 =========================== */
 .home .sectors {
-  background: linear-gradient(to bottom, #f8f9fa, #fff);
+  background: #172243; /* fond bleu foncé */
+  padding: 60px 20px;
 }
 
+/* Header uniquement dans la section SECTORS */
+.home .sectors .section-header h2 {
+  color: #fff; /* titre en blanc */
+  font-size: 2.2rem;
+  margin-bottom: 15px;
+}
+
+.home .sectors .section-header p {
+  color: #fff; /* sous-titre en blanc */
+  font-size: 1.1rem;
+  opacity: 0.9;
+  margin-bottom: 40px;
+}
+
+/* Grille */
 .home .sectors-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -538,6 +587,7 @@
   margin: 0 auto;
 }
 
+/* Cartes */
 .home .sector-card {
   background: #fff;
   border-radius: 16px;
@@ -553,16 +603,20 @@
   box-shadow: 0 15px 40px rgba(251, 156, 8, 0.2);
 }
 
+/* Icônes */
 .home .sector-card .icon {
   font-size: 3.5rem;
   margin-bottom: 20px;
   transition: transform 0.3s;
+  color: #172243;
 }
 
 .home .sector-card:hover .icon {
   transform: scale(1.15) rotate(5deg);
+  color: #fb9c08;
 }
 
+/* Titres */
 .home .sector-card h3 {
   font-size: 1.2rem;
   font-weight: 700;
@@ -570,6 +624,7 @@
   margin-bottom: 12px;
 }
 
+/* Texte */
 .home .sector-card p {
   color: #666;
   margin-bottom: 20px;
@@ -577,6 +632,7 @@
   font-size: 0.95rem;
 }
 
+/* Bouton lien */
 .home .sector-card .link {
   background: none;
   border: none;
@@ -594,7 +650,6 @@
   gap: 12px;
   color: #d87f06;
 }
-
 /* ===========================
    PRODUCTS SECTION
 =========================== */
@@ -692,7 +747,7 @@
 =========================== */
 .home .seller {
   position: relative;
-  height: 500px;
+  min-height: 100vh; /* occupe toute la hauteur de l'écran */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -704,12 +759,17 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  filter: brightness(1.1); /* rend l'image plus claire */
 }
 
 .home .seller-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(23, 34, 67, 0.85), rgba(251, 156, 8, 0.75));
+  background: linear-gradient(
+    135deg,
+    rgba(23, 34, 67, 0.55), /* overlay plus léger */
+    rgba(251, 156, 8, 0.45)
+  );
 }
 
 .home .seller-content {
@@ -722,13 +782,13 @@
 }
 
 .home .seller-content h2 {
-  font-size: 2.5rem;
+  font-size: 2.8rem;
   color: #fff;
   margin-bottom: 20px;
 }
 
 .home .seller-content p {
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   margin-bottom: 25px;
   opacity: 0.95;
 }
@@ -739,7 +799,7 @@
 }
 
 .home .seller-benefits li {
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   margin: 10px 0;
   display: flex;
   align-items: center;
@@ -749,20 +809,21 @@
 
 .home .seller-benefits i {
   color: #fb9c08;
-  font-size: 1.2rem;
+  font-size: 1.3rem;
 }
-
 /* ===========================
    FORMATIONS SECTION - 3 CARTES HORIZONTALES
 =========================== */
 .home .formations {
   background: #f8f9fa;
+  padding: 60px 20px;
 }
 
 .home .formations-horizontal {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  justify-content: center;   /* centre les cartes */
   gap: 30px;
+  flex-wrap: wrap;           /* permet retour à la ligne sur petit écran */
   max-width: 1400px;
   margin: 0 auto;
 }
@@ -770,11 +831,14 @@
 .home .formation-card {
   background: #fff;
   border-radius: 20px;
-  padding: 40px 30px;
+  padding: 25px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
   transition: all 0.4s;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  max-width: 350px;
+  text-align: center;
 }
 
 .home .formation-card:hover {
@@ -782,9 +846,18 @@
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
 }
 
-.home .formation-icon {
-  font-size: 4rem;
+/* Image en haut de la carte */
+.home .formation-img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 15px;
   margin-bottom: 20px;
+}
+
+.home .formation-icon {
+  font-size: 3rem;
+  margin-bottom: 15px;
 }
 
 .home .formation-card h3 {
@@ -806,10 +879,11 @@
   list-style: none;
   text-align: left;
   margin-bottom: 25px;
+  padding: 0;
 }
 
 .home .formation-list li {
-  padding: 10px 0;
+  padding: 8px 0;
   color: #555;
   font-size: 0.95rem;
   display: flex;
@@ -1070,43 +1144,153 @@
 
 
 /* ===========================
+   SECTION TEMOIGNAGES
+=========================== */
+.testimonials {
+  background: #f8f9fa;
+  padding: 60px 20px;
+}
+
+.testimonials .section-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 30px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Carte témoignage */
+.testimonial-card-new {
+  background: #fff;
+  border-radius: 20px;
+  padding: 30px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+  transition: all 0.4s;
+}
+
+.testimonial-card-new:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+}
+
+/* Header avec logo/avatar + infos */
+.testimonial-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+/* ✅ Logos carrés avec fond blanc */
+.testimonial-avatar {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;       /* garde le logo entier */
+  border-radius: 12px;       /* coins arrondis */
+  background: #fff;          /* fond blanc pour contraste */
+  padding: 8px;              /* espace autour du logo */
+  border: 2px solid #e0e0e0; /* encadré léger */
+}
+
+.testimonial-info h4 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #172243;
+  margin: 0;
+}
+
+.testimonial-role {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+/* Étoiles */
+.stars {
+  margin-top: 5px;
+}
+
+.stars .fa-star {
+  font-size: 0.9rem;
+  margin-right: 3px;
+  color: #ddd;
+}
+
+.stars .filled {
+  color: #fb9c08;
+}
+
+/* Texte du témoignage */
+.testimonial-text-new {
+  font-size: 1rem;
+  color: #333;
+  line-height: 1.6;
+  margin-bottom: 15px;
+  font-style: italic;
+}
+
+/* Société */
+.testimonial-company {
+  font-weight: 600;
+  color: #172243;
+  text-align: right;
+}
+
+/* ===========================
    AVIS CLIENTS - FORMULAIRE
 =========================== */
-.home .add-review-section {
+.add-review-section {
   max-width: 800px;
   margin: 50px auto 0;
-  text-align: center;
+  text-align: center; /* ✅ bouton centré */
 }
 
-.home .add-review-section .btn-primary {
+.add-review-section .btn-primary {
   margin-bottom: 30px;
+  padding: 12px 30px;
+  font-size: 1rem;
+  font-weight: 600;
+  background: #fb9c08;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s;
 }
 
-.home .review-form {
-  background: #f8f9fa;
+.add-review-section .btn-primary:hover {
+  background: #d87f06;
+}
+
+.review-form {
+  background: #fff;
   border-radius: 20px;
   padding: 40px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.1);
   animation: fadeInUp 0.5s ease-out;
   text-align: left;
 }
 
-.home .review-form h3 {
+.review-form h3 {
   font-size: 1.8rem;
   color: #172243;
   margin-bottom: 30px;
   text-align: center;
 }
 
-.home .review-form .form-row {
+.review-form .form-row {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 15px;
   margin-bottom: 15px;
 }
 
-.home .review-form input,
-.home .review-form textarea {
+.review-form input,
+.review-form textarea {
   width: 100%;
   padding: 15px;
   border: 2px solid #e0e0e0;
@@ -1116,58 +1300,63 @@
   font-family: inherit;
 }
 
-.home .review-form input:focus,
-.home .review-form textarea:focus {
+.review-form input:focus,
+.review-form textarea:focus {
   outline: none;
   border-color: #fb9c08;
   box-shadow: 0 0 0 3px rgba(251, 156, 8, 0.1);
 }
 
-.home .review-form textarea {
+.review-form textarea {
   resize: vertical;
   min-height: 120px;
   margin-bottom: 15px;
 }
 
-.home .rating-select {
+/* Sélecteur de note */
+.rating-select {
   display: flex;
   align-items: center;
   gap: 15px;
   margin-bottom: 25px;
   padding: 15px;
-  background: white;
+  background: #f8f9fa;
   border-radius: 10px;
 }
 
-.home .rating-select label {
+.rating-select label {
   font-weight: 600;
   color: #172243;
 }
 
-.home .rating-select i {
+.rating-select i {
   font-size: 1.5rem;
   color: #ddd;
   cursor: pointer;
   transition: all 0.3s;
 }
 
-.home .rating-select i.filled {
+.rating-select i.filled {
   color: #ffc107;
   transform: scale(1.1);
 }
 
-.home .rating-select i:hover {
+.rating-select i:hover {
   transform: scale(1.2);
 }
 
-.home .form-actions {
+/* Actions */
+.form-actions {
   display: flex;
   justify-content: flex-end;
   gap: 15px;
 }
 
-.home .form-actions button {
+.form-actions button {
   padding: 12px 30px;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
 }
 
 /* ===========================
