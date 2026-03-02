@@ -6,18 +6,7 @@ import CountrySelector from "./CountrySelector";
 import LanguageSelector from "./LanguageSelector";
 import "../styles/header.css";
 
-// Chargement CDN FontAwesome pour éviter les webfonts locales corrompues
-
-function loadFontAwesomeCDN() {
-  // CSS
-  if (!document.querySelector('link[data-fa-cdn]')) {
-    const l = document.createElement('link');
-    l.rel = 'stylesheet';
-    l.href = 'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.1.0/css/all.min.css';
-    l.setAttribute('data-fa-cdn', '1');
-    document.head.appendChild(l);
-  }
-}
+// FontAwesome est importé via `@fortawesome/fontawesome-free` dans `resources/js/app.jsx`
 
 function Header() {
   const { t } = useTranslation();
@@ -56,9 +45,7 @@ function Header() {
     localStorage.setItem("lang", lang);
   }, [lang]);
 
-  useEffect(() => {
-    loadFontAwesomeCDN();
-  }, []);
+  // FontAwesome chargé globalement; plus besoin d'injecter le CDN.
 
   useEffect(() => {
     const updateUser = () => {

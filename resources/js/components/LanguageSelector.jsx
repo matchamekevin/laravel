@@ -4,8 +4,6 @@ import "../styles/LanguageSelector.css"; // 👉 ton CSS
 const languages = [
   { code: "fr", name: "Français" },
   { code: "en", name: "English" },
-  { code: "es", name: "Español" },
-  { code: "de", name: "Deutsch" },
 ];
 
 export default function LanguageSelector({ value, onChange }) {

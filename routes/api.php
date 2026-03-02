@@ -103,7 +103,12 @@ Route::post('formations/{id}/register',           [FormationController::class, '
 Route::post('formations/{id}/images',             [FormationController::class, 'addImage']);
 Route::post('formations/{id}/commentaires',       [FormationController::class, 'addCommentaire']);
 
-Route::apiResource('formations', FormationController::class);
+Route::get('formations',                [FormationController::class, 'index']);
+Route::post('formations',               [FormationController::class, 'store']);
+Route::get('formations/{formation}',    [FormationController::class, 'show']);
+Route::put('formations/{formation}',    [FormationController::class, 'update']);
+Route::patch('formations/{formation}',  [FormationController::class, 'update']);
+Route::delete('formations/{formation}', [FormationController::class, 'destroy']);
 
 // ======================================================
 // 💳 PAIEMENTS

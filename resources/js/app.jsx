@@ -1,60 +1,58 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import MainLayout from "./layouts/MainLayout";
-import Home from "./pages/Home";
-import Register from "./pages/Register";
-import Login from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
-import Solutions from "./pages/Solutions";
-import Formations from "./pages/Formations";
-import Projets from "./pages/Projets";
-import Actualites from "./pages/Actualites";
-import Contact from "./pages/Contact";
-import Ingenierie from "./pages/Ingenierie";
 
-import Apropos from "./pages/Apropos";
-import Profile from "./pages/Profile";
-import EditProfile from "./pages/EditProfile";
-import ChangePassword from "./pages/ChangePassword";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import OtpVerification from "./pages/OtpVerification";
-import Expertise from "./pages/Expertise";
-import Presence from "./pages/Presence";
-import Fiabilite from "./pages/Fiablite";
-import Services from "./pages/Services";
-import Etudiant from './pages/Etudiant';
-import Particulier from './pages/Particulier';
-import Entreprise from './pages/Entreprise';
-import FormationRegister from "./pages/FormationRegister";
-import FormationDetails from "./pages/FormationDetails"; // ✅ AJOUTE CE COMPOSANT
-import MesFormations from "./pages/MesFormations"; 
-import MesProduits from "./pages/MesProduits"; 
+const Home = lazy(() => import("./pages/Home"));
+const Register = lazy(() => import("./pages/Register"));
+const Login = lazy(() => import("./pages/Login"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Solutions = lazy(() => import("./pages/Solutions"));
+const Formations = lazy(() => import("./pages/Formations"));
+const Projets = lazy(() => import("./pages/Projets"));
+const Actualites = lazy(() => import("./pages/Actualites"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Ingenierie = lazy(() => import("./pages/Ingenierie"));
 
+const Apropos = lazy(() => import("./pages/Apropos"));
+const Profile = lazy(() => import("./pages/Profile"));
+const EditProfile = lazy(() => import("./pages/EditProfile"));
+const ChangePassword = lazy(() => import("./pages/ChangePassword"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const OtpVerification = lazy(() => import("./pages/OtpVerification"));
+const Expertise = lazy(() => import("./pages/Expertise"));
+const Presence = lazy(() => import("./pages/Presence"));
+const Fiabilite = lazy(() => import("./pages/Fiablite"));
+const Services = lazy(() => import("./pages/Services"));
+const Etudiant = lazy(() => import('./pages/Etudiant'));
+const Particulier = lazy(() => import('./pages/Particulier'));
+const Entreprise = lazy(() => import('./pages/Entreprise'));
+const FormationRegister = lazy(() => import("./pages/FormationRegister"));
+const FormationDetails = lazy(() => import("./pages/FormationDetails"));
+const MesFormations = lazy(() => import("./pages/MesFormations"));
+const MesProduits = lazy(() => import("./pages/MesProduits"));
 
-import Produit from "./pages/Produit";
-import ProduitDetail from "./pages/ProduitDetail";
-import ProduitRecherche from "./pages/ProduitRecherche";
+const Produit = lazy(() => import("./pages/Produit"));
+const ProduitDetail = lazy(() => import("./pages/ProduitDetail"));
+const ProduitRecherche = lazy(() => import("./pages/ProduitRecherche"));
 
+const MesCommandes = lazy(() => import("./pages/MesCommandes"));
+const ComptabiliteImmobilisations = lazy(() => import("./pages/ComptabiliteImmobilisations"));
+const GestionCommercialeStock = lazy(() => import("./pages/GestionCommercialeStock"));
+const MicrosoftAvance = lazy(() => import("./pages/MicrosoftAvance"));
+const VideoSurveillance = lazy(() => import("./pages/VideoSurveillance"));
+const PaymentPage = lazy(() => import("./pages/PaymentPage"));
+const FacturePage = lazy(() => import("./pages/FacturePage"));
+const Developpement = lazy(() => import("./pages/DeveloppementApplications"));
+const Communication = lazy(() => import("./pages/communication"));
+const Tpe = lazy(() => import("./pages/Tpe"));
+const Drones = lazy(() => import("./pages/Drones"));
+const Btp = lazy(() => import("./pages/Btp"));
 
-import MesCommandes from "./pages/MesCommandes";
-import ComptabiliteImmobilisations from "./pages/ComptabiliteImmobilisations"; 
-import GestionCommercialeStock from "./pages/GestionCommercialeStock";
-import MicrosoftAvance from "./pages/MicrosoftAvance"; 
-import VideoSurveillance from "./pages/VideoSurveillance";
-import PaymentPage from "./pages/PaymentPage"; // la page qu’on vient de créer
-import FacturePage from "./pages/FacturePage"; // Importation de la page Facture
-import Developpement from "./pages/DeveloppementApplications";
-import Communication from "./pages/communication"; 
-import Tpe from "./pages/Tpe"; 
-import Drones from "./pages/Drones"; 
-import Btp from "./pages/Btp";
-
-// Pages légales 
-import MentionsLegales from "./pages/MentionsLegales"; 
-import Confidentialite from "./pages/Confidentialite"; 
-import Cgv from "./pages/Cgv";
+const MentionsLegales = lazy(() => import("./pages/MentionsLegales"));
+const Confidentialite = lazy(() => import("./pages/Confidentialite"));
+const Cgv = lazy(() => import("./pages/Cgv"));
 
 import ScrollToTop from "./components/ScrollToTop";
 
@@ -68,6 +66,7 @@ function App() {
             <MainLayout>
                   {/* Ce composant force le scroll en haut à chaque navigation */}
                   <ScrollToTop />
+                <Suspense fallback={<div style={{ padding: "20px", textAlign: "center" }}>Chargement...</div>}>
                 <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/register" element={<Register />} />
@@ -148,6 +147,7 @@ function App() {
 
 
                 </Routes>
+                </Suspense>
             </MainLayout>
         </BrowserRouter>
     );

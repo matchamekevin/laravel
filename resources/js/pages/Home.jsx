@@ -57,11 +57,80 @@ export default function Home() {
     },
   ];
 
-  const promotions = [
-    { title: "Promo Fin d'année", desc: "Réduction -20% sur nos solutions ERP", icon: "fas fa-gift", badge: "-20%" },
-    { title: "Offre spéciale étudiants", desc: "Formations à moitié prix", icon: "fas fa-book-open", badge: "-50%" },
-    { title: "Bonus partenaires", desc: "1 mois gratuit de support technique", icon: "fas fa-handshake", badge: "GRATUIT" },
+  // Noms des mois en français
+  const moisNoms = [
+    "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
+    "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
   ];
+  const moisActuel = new Date().getMonth(); // 0-11
+  const nomMois = moisNoms[moisActuel];
+  const dernierJour = new Date(new Date().getFullYear(), moisActuel + 1, 0).getDate();
+
+  // Promotions dynamiques par mois
+  const promotionsParMois = {
+    0: [ // Janvier
+      { title: "Promo Nouvel An ERP", desc: "Commencez l'année avec -30% sur nos solutions ERP", icon: "fas fa-gift", badge: "-30%" },
+      { title: "Formation Rentrée", desc: "Formations professionnelles à -35% pour bien démarrer", icon: "fas fa-book-open", badge: "-35%" },
+      { title: "Pack Support Janvier", desc: "3 mois de support technique offerts pour tout nouveau contrat", icon: "fas fa-handshake", badge: "3 MOIS OFFERTS" },
+    ],
+    1: [ // Février
+      { title: "Promo Février ERP", desc: "Réduction de 20% sur nos solutions ERP ce mois-ci", icon: "fas fa-gift", badge: "-20%" },
+      { title: "Formation Duo", desc: "Inscrivez-vous à deux et bénéficiez de -50%", icon: "fas fa-book-open", badge: "-50% DUO" },
+      { title: "Pack Support Février", desc: "1 mois de support technique offert pour tout contrat", icon: "fas fa-handshake", badge: "1 MOIS OFFERT" },
+    ],
+    2: [ // Mars
+      { title: "Promo Mars ERP", desc: "Réduction de 25% sur nos solutions ERP pour toute souscription en mars", icon: "fas fa-gift", badge: "-25%" },
+      { title: "Mars Formation Étudiants", desc: "Formations professionnelles à -40% pour les étudiants", icon: "fas fa-book-open", badge: "-40%" },
+      { title: "Pack Support Mars", desc: "2 mois de support technique offerts pour tout nouveau contrat", icon: "fas fa-handshake", badge: "2 MOIS OFFERTS" },
+    ],
+    3: [ // Avril
+      { title: "Promo Printemps ERP", desc: "Offre de printemps : -20% sur toutes nos solutions ERP", icon: "fas fa-gift", badge: "-20%" },
+      { title: "Formation Express Avril", desc: "Formations accélérées à -30% ce mois-ci", icon: "fas fa-book-open", badge: "-30%" },
+      { title: "Pack Support Avril", desc: "2 mois de maintenance offerts sur tout projet", icon: "fas fa-handshake", badge: "2 MOIS OFFERTS" },
+    ],
+    4: [ // Mai
+      { title: "Promo Mai ERP", desc: "Solutions ERP à -35% pour booster votre productivité", icon: "fas fa-gift", badge: "-35%" },
+      { title: "Mai Formation Pro", desc: "Certifications professionnelles à -25%", icon: "fas fa-book-open", badge: "-25%" },
+      { title: "Pack Support Mai", desc: "Support premium offert pendant 3 mois", icon: "fas fa-handshake", badge: "3 MOIS OFFERTS" },
+    ],
+    5: [ // Juin
+      { title: "Promo Été ERP", desc: "Préparez l'été avec -30% sur nos solutions ERP", icon: "fas fa-gift", badge: "-30%" },
+      { title: "Formation Été Étudiants", desc: "Formations d'été à -45% pour les étudiants", icon: "fas fa-book-open", badge: "-45%" },
+      { title: "Pack Support Juin", desc: "1 mois de support offert + audit gratuit", icon: "fas fa-handshake", badge: "AUDIT OFFERT" },
+    ],
+    6: [ // Juillet
+      { title: "Promo Juillet ERP", desc: "Soldes d'été : -40% sur nos solutions ERP", icon: "fas fa-gift", badge: "-40%" },
+      { title: "Formation Vacances", desc: "Formez-vous pendant les vacances à -35%", icon: "fas fa-book-open", badge: "-35%" },
+      { title: "Pack Support Juillet", desc: "Support technique illimité pendant 2 mois", icon: "fas fa-handshake", badge: "2 MOIS OFFERTS" },
+    ],
+    7: [ // Août
+      { title: "Promo Août Rentrée", desc: "Anticipez la rentrée avec -25% sur nos ERP", icon: "fas fa-gift", badge: "-25%" },
+      { title: "Formation Pré-Rentrée", desc: "Préparez votre rentrée avec -30% sur les formations", icon: "fas fa-book-open", badge: "-30%" },
+      { title: "Pack Support Août", desc: "3 mois de support offerts pour les nouveaux clients", icon: "fas fa-handshake", badge: "3 MOIS OFFERTS" },
+    ],
+    8: [ // Septembre
+      { title: "Promo Rentrée ERP", desc: "Offre de rentrée : -30% sur toutes nos solutions", icon: "fas fa-gift", badge: "-30%" },
+      { title: "Formation Rentrée Pro", desc: "Formations certifiantes à -40% pour la rentrée", icon: "fas fa-book-open", badge: "-40%" },
+      { title: "Pack Support Septembre", desc: "2 mois de support premium offerts", icon: "fas fa-handshake", badge: "2 MOIS OFFERTS" },
+    ],
+    9: [ // Octobre
+      { title: "Promo Octobre ERP", desc: "Solutions ERP à -20% pour optimiser votre fin d'année", icon: "fas fa-gift", badge: "-20%" },
+      { title: "Formation Automne", desc: "Formations professionnelles à -35% en octobre", icon: "fas fa-book-open", badge: "-35%" },
+      { title: "Pack Support Octobre", desc: "1 mois de support offert + consultation gratuite", icon: "fas fa-handshake", badge: "CONSULT OFFERTE" },
+    ],
+    10: [ // Novembre
+      { title: "Promo Black Friday ERP", desc: "Offre exceptionnelle : -50% sur nos solutions ERP", icon: "fas fa-gift", badge: "-50%" },
+      { title: "Formation Black Friday", desc: "Toutes les formations à -45% ce mois-ci", icon: "fas fa-book-open", badge: "-45%" },
+      { title: "Pack Support Novembre", desc: "4 mois de support technique offerts", icon: "fas fa-handshake", badge: "4 MOIS OFFERTS" },
+    ],
+    11: [ // Décembre
+      { title: "Promo Fin d'Année ERP", desc: "Terminez l'année en beauté avec -35% sur nos ERP", icon: "fas fa-gift", badge: "-35%" },
+      { title: "Formation Noël", desc: "Offrez-vous une formation à -40% pour les fêtes", icon: "fas fa-book-open", badge: "-40%" },
+      { title: "Pack Support Décembre", desc: "3 mois de support offerts + bilan annuel gratuit", icon: "fas fa-handshake", badge: "BILAN OFFERT" },
+    ],
+  };
+
+  const promotions = promotionsParMois[moisActuel];
 
   // ✅ CORRIGÉ : Secteurs avec liens vers pages existantes
   const sectors = [
@@ -204,6 +273,15 @@ export default function Home() {
               <i className="fas fa-shopping-cart"></i>
             </a>
           </div>
+          {/* Stats intégrés dans le hero */}
+          <div className="hero-stats">
+            {stats.map((stat, idx) => (
+              <div key={idx} className="hero-stat-item">
+                <h3 className="stat-number">{stat.number}</h3>
+                <p className="stat-label">{stat.label}</p>
+              </div>
+            ))}
+          </div>
         </div>
         <div className="hero-indicators">
           {heroSlides.map((_, i) => (
@@ -213,18 +291,6 @@ export default function Home() {
               onClick={() => setSlideIndex(i)}
               aria-label={`Slide ${i + 1}`}
             />
-          ))}
-        </div>
-      </section>
-
-      {/* Stats */}
-      <section className="stats">
-        <div className="stats-container">
-          {stats.map((stat, idx) => (
-            <div key={idx} className="stat-item">
-              <h3 className="stat-number">{stat.number}</h3>
-              <p className="stat-label">{stat.label}</p>
-            </div>
           ))}
         </div>
       </section>
@@ -280,8 +346,8 @@ export default function Home() {
       {/* Promotions */}
       <section id="promotions" className="promotions">
         <div className="section-header">
-          <h2>Promotions en cours</h2>
-          <p>Profitez de nos offres exceptionnelles</p>
+          <h2>Promotion de {nomMois}</h2>
+          <p>Offres exclusives valables jusqu'au {dernierJour} {nomMois.toLowerCase()}</p>
         </div>
         <div className="cards">
           {promotions.map((p, idx) => (
