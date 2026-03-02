@@ -14,7 +14,7 @@ return new class extends Migration
             $table->text('contenu');
             $table->timestamp('date_pub')->useCurrent(); // PostgreSQL préfère timestamp
 
-            $table->bigInteger('id_utilisateur'); // FK explicite pour PostgreSQL
+            $table->unsignedBigInteger('id_utilisateur'); // FK explicite pour PostgreSQL
 
             $table->foreign('id_utilisateur')
                   ->references('id_utilisateur')

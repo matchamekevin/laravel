@@ -17,7 +17,7 @@ return new class extends Migration
             $table->text('message');
             $table->string('niveau', 20)->default('info');
             $table->timestamp('date_log')->useCurrent();
-            $table->bigInteger('id_utilisateur')->nullable();
+            $table->unsignedBigInteger('id_utilisateur')->nullable();
         
             $table->foreign('id_utilisateur')->references('id_utilisateur')->on('utilisateurs')->onDelete('set null');
         });

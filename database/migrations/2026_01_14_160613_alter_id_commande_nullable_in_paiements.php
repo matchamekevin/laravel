@@ -8,17 +8,21 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('paiements', function (Blueprint $table) {
-            // ⚡ Rendre id_commande nullable
-            $table->unsignedBigInteger('id_commande')->nullable()->change();
-        });
+        if (Schema::hasColumn('paiements', 'id_commande')) {
+            Schema::table('paiements', function (Blueprint $table) {
+                // ⚡ Rendre id_commande nullable
+                $table->unsignedBigInteger('id_commande')->nullable()->change();
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('paiements', function (Blueprint $table) {
-            // ⚡ Revenir à NOT NULL si besoin
-            $table->unsignedBigInteger('id_commande')->change();
-        });
+        if (Schema::hasColumn('paiements', 'id_commande')) {
+            Schema::table('paiements', function (Blueprint $table) {
+                // ⚡ Revenir à NOT NULL si besoin
+                $table->unsignedBigInteger('id_commande')->change();
+            });
+        }
     }
 };

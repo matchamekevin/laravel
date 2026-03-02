@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('statut', 20)->default('en_attente');
             $table->date('date_livraison_prev')->nullable();
 
-            $table->bigInteger('id_commande')->unique(); // FK explicite pour PostgreSQL
+            $table->unsignedBigInteger('id_commande')->unique(); // FK explicite pour PostgreSQL
 
             $table->timestamps();
 

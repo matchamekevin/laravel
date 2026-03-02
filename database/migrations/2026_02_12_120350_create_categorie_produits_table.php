@@ -7,12 +7,14 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::create('categorie_produits', function (Blueprint $table) {
-            $table->bigIncrements('id_categorie');
-            $table->string('nom', 200);
-            $table->text('description')->nullable();
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('categorie_produits')) {
+            Schema::create('categorie_produits', function (Blueprint $table) {
+                $table->bigIncrements('id_categorie');
+                $table->string('nom', 200);
+                $table->text('description')->nullable();
+                $table->timestamps();
+            });
+        }
     }
 
     public function down(): void

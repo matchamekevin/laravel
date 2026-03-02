@@ -8,16 +8,26 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('produits', function (Blueprint $table) {
-            // Champ marque
-            $table->string('marque')->nullable()->after('nom');
+            if (!Schema::hasColumn('produits', 'marque')) {
+                // Champ marque
+                $table->string('marque')->nullable()->after('nom');
+            }
 
             // Champs pour vedette, promo, nouveau
-            $table->boolean('est_en_vedette')->default(false)->after('statut');
-            $table->boolean('est_nouveau')->default(false)->after('statut');
-            $table->boolean('en_promo')->default(false)->after('statut');
+            if (!Schema::hasColumn('produits', 'est_en_vedette')) {
+                $table->boolean('est_en_vedette')->default(false)->after('statut');
+            }
+            if (!Schema::hasColumn('produits', 'est_nouveau')) {
+                $table->boolean('est_nouveau')->default(false)->after('statut');
+            }
+            if (!Schema::hasColumn('produits', 'en_promo')) {
+                $table->boolean('en_promo')->default(false)->after('statut');
+            }
 
             // Champ slug pour SEO
-            $table->string('slug')->unique()->nullable()->after('nom');
+            if (!Schema::hasColumn('produits', 'slug')) {
+                $table->string('slug')->unique()->nullable()->after('nom');
+            }
         });
     }
 

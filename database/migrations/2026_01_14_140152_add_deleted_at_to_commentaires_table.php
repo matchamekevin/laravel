@@ -6,14 +6,18 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
     public function up(): void {
-        Schema::table('commentaires', function (Blueprint $table) {
-            $table->softDeletes(); // ajoute deleted_at
-        });
+        if (!Schema::hasColumn('commentaires', 'deleted_at')) {
+            Schema::table('commentaires', function (Blueprint $table) {
+                $table->softDeletes(); // ajoute deleted_at
+            });
+        }
     }
 
     public function down(): void {
-        Schema::table('commentaires', function (Blueprint $table) {
-            $table->dropColumn('deleted_at');
-        });
+        if (Schema::hasColumn('commentaires', 'deleted_at')) {
+            Schema::table('commentaires', function (Blueprint $table) {
+                $table->dropColumn('deleted_at');
+            });
+        }
     }
 };

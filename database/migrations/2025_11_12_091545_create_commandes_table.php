@@ -19,7 +19,7 @@ return new class extends Migration
             $table->timestamp('date_livraison')->nullable();
 
             // FK utilisateur
-            $table->bigInteger('id_utilisateur');
+            $table->unsignedBigInteger('id_utilisateur');
 
             $table->timestamps();
 

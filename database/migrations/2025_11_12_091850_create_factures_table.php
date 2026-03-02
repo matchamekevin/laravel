@@ -15,14 +15,14 @@ return new class extends Migration
             $table->decimal('montant', 10, 2);
 
             // FK vers paiement (obligatoire)
-            $table->bigInteger('id_paiement');
+            $table->unsignedBigInteger('id_paiement');
             $table->foreign('id_paiement')
                   ->references('id_paiement')
                   ->on('paiements')
                   ->onDelete('cascade');
 
             // Optionnel : rattacher à un pays (TVA, fiscalité)
-            $table->bigInteger('id_pays')->nullable();
+            $table->unsignedBigInteger('id_pays')->nullable();
             $table->foreign('id_pays')
                   ->references('id_pays')
                   ->on('pays')

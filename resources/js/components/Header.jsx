@@ -5,7 +5,19 @@ import i18n from "../i18n";
 import CountrySelector from "./CountrySelector";
 import LanguageSelector from "./LanguageSelector";
 import "../styles/header.css";
-import "@fortawesome/fontawesome-free/css/all.min.css";
+
+// Chargement CDN FontAwesome pour éviter les webfonts locales corrompues
+
+function loadFontAwesomeCDN() {
+  // CSS
+  if (!document.querySelector('link[data-fa-cdn]')) {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = 'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.1.0/css/all.min.css';
+    l.setAttribute('data-fa-cdn', '1');
+    document.head.appendChild(l);
+  }
+}
 
 function Header() {
   const { t } = useTranslation();
@@ -16,6 +28,8 @@ function Header() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [userName, setUserName] = useState(null);
 
+  const [authOpen, setAuthOpen] = useState(false);
+  const authRef = useRef();
   const accountRef = useRef();
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
@@ -43,6 +57,10 @@ function Header() {
   }, [lang]);
 
   useEffect(() => {
+    loadFontAwesomeCDN();
+  }, []);
+
+  useEffect(() => {
     const updateUser = () => {
       const storedUser = localStorage.getItem("user");
       if (storedUser) {
@@ -60,6 +78,9 @@ function Header() {
       if (accountRef.current && !accountRef.current.contains(e.target)) {
         setAccountOpen(false);
       }
+      if (authRef.current && !authRef.current.contains(e.target)) {
+        setAuthOpen(false);
+      }
     };
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
@@ -68,7 +89,9 @@ function Header() {
   return (
     <header className="header">
       <div className="logo">
-        <img src="/images/logo.png" alt="ISD AFRIK Logo" className="logo-img" />
+        <Link to="/">
+          <img src="/images/logo.png" alt="ISD AFRIK Logo" className="logo-img" />
+        </Link>
       </div>
 
       <button className="hamburger" onClick={() => setIsOpen(!isOpen)}>
@@ -102,14 +125,29 @@ function Header() {
         </Link>
 
         {!token ? (
-          <>
-            <Link to="/register" className="nav-link">
-              <i className="fas fa-user-plus nav-icon"></i> {t("auth.register")}
-            </Link>
-            <Link to="/login" className="nav-link">
-              <i className="fas fa-sign-in-alt nav-icon"></i> {t("auth.login")}
-            </Link>
-          </>
+          <div className="account" ref={authRef}>
+            <div
+              className="account-btn auth-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                setAuthOpen(!authOpen);
+              }}
+            >
+              <i className="fas fa-user-circle"></i>
+              <span>{t("auth.login")} / {t("auth.register")}</span>
+              <i className={`fas fa-chevron-${authOpen ? "up" : "down"}`}></i>
+            </div>
+            {authOpen && (
+              <ul className="account-menu">
+                <li onClick={() => { navigate("/login"); setAuthOpen(false); }}>
+                  <i className="fas fa-sign-in-alt"></i> {t("auth.login")}
+                </li>
+                <li onClick={() => { navigate("/register"); setAuthOpen(false); }}>
+                  <i className="fas fa-user-plus"></i> {t("auth.register")}
+                </li>
+              </ul>
+            )}
+          </div>
         ) : (
           <div className="account" ref={accountRef}>
             <div

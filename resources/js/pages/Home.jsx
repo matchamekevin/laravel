@@ -6,16 +6,14 @@ export default function Home() {
   const navigate = useNavigate();
   
   const heroSlides = [
-    { src: "/images/home/hero-1.jpg", alt: "Ingénierie et innovation ISD AFRIK" },
-    { src: "/images/home/hero-2.jpg", alt: "Solutions sur mesure pour entreprises" },
-    { src: "/images/home/hero-3.jpg", alt: "Formation et accompagnement" },
-    { src: "/images/home/hero-5.jpg", alt: "Nos produits" },
-    { src: "/images/home/hero-6.jpg", alt: "Nos produits" },
-    { src: "/images/home/hero-7.jpg", alt: "Nos produits" },
-    { src: "/images/home/hero-8.jpg", alt: "Nos produits" },
-    { src: "/images/home/hero-9.jpg", alt: "Nos produits" },
-    { src: "/images/home/hero-10.jpg", alt: "Nos produits" },
-
+    { src: "/images/home/hero-1.png", alt: "Ingénierie et innovation ISD AFRIK" },
+    { src: "/images/home/hero-2.png", alt: "Solutions sur mesure pour entreprises" },
+    { src: "/images/home/hero-3.png", alt: "Formation et accompagnement" },
+    { src: "/images/home/hero-4.png", alt: "Technologies avancées" },
+    { src: "/images/home/hero-5.png", alt: "Nos produits" },
+    { src: "/images/home/hero-6.png", alt: "Solutions digitales" },
+    { src: "/images/home/hero-7.png", alt: "Innovation continue" },
+    { src: "/images/home/hero-8.png", alt: "Expertise professionnelle" },
   ];
   const [slideIndex, setSlideIndex] = useState(0);
 
@@ -40,51 +38,45 @@ export default function Home() {
       title: "Pack Digital Starter", 
       desc: "Site vitrine + hébergement 1 an", 
       price: "99 000 FCFA",
-      icon: "🌐",
+      icon: "fas fa-globe",
       img: "/images/offers/offre1.jpg" 
     },
     { 
       title: "Pack Gestion PME", 
       desc: "ERP + formation utilisateurs", 
       price: "249 000 FCFA",
-      icon: "📊",
+      icon: "fas fa-chart-bar",
       img: "/images/offers/offre2.jpg" 
     },
     { 
       title: "Pack Formation Express", 
       desc: "Modules certifiants en 2 semaines", 
       price: "149 000 FCFA",
-      icon: "🎓",
+      icon: "fas fa-graduation-cap",
       img: "/images/offers/offre3.jpg" 
     },
   ];
 
   const promotions = [
-    { title: "Promo Fin d'année", desc: "Réduction -20% sur nos solutions ERP", icon: "🎉", badge: "-20%" },
-    { title: "Offre spéciale étudiants", desc: "Formations à moitié prix", icon: "📚", badge: "-50%" },
-    { title: "Bonus partenaires", desc: "1 mois gratuit de support technique", icon: "🤝", badge: "GRATUIT" },
+    { title: "Promo Fin d'année", desc: "Réduction -20% sur nos solutions ERP", icon: "fas fa-gift", badge: "-20%" },
+    { title: "Offre spéciale étudiants", desc: "Formations à moitié prix", icon: "fas fa-book-open", badge: "-50%" },
+    { title: "Bonus partenaires", desc: "1 mois gratuit de support technique", icon: "fas fa-handshake", badge: "GRATUIT" },
   ];
 
   // ✅ CORRIGÉ : Secteurs avec liens vers pages existantes
   const sectors = [
-    { title: "Ingénierie informatique et industrielle", desc: "Développement, architecture système et automatisation", icon: "💻", link: "/ingenierie" },
-    { title: "Solutions de gestion d'entreprise", desc: "ERP, CRM, BI et workflows adaptés à votre activité", icon: "📊", link: "/solutions" },
-    { title: "Formation professionnelle", desc: "Programmes certifiants et accompagnement personnalisé", icon: "🎓", link: "/formations" },
-    { title: "Communication et publicité", desc: "Solutions de communication et systèmes TPE", icon: "📡", link: "/services/communication" },
-    { title: "Fourniture de drone et formation en pilotage de drones", desc: "Équipements professionnels et formation complète", icon: "🚁", link: "/services/drones" },
-    { title: "Developpement d application", desc: "Sites web, applications mobiles et solutions cloud", icon: "🚀", link: "/projets" },
-    { title: "Fourniture de TPE", desc: "sécuriser les transactions et faciliter la gestion des encaissements", icon: "🧠", link: "/services" },
-    
-    { title: "BTP & Industrie", desc: "Solutions pour le secteur du bâtiment et de l'industrie", icon: "🏗️", link: "/services/btp" },
+    { title: "Ingénierie informatique et industrielle", desc: "Développement, architecture système et automatisation", icon: "fas fa-laptop-code", link: "/ingenierie" },
+    { title: "Solutions de gestion d'entreprise", desc: "ERP, CRM, BI et workflows adaptés à votre activité", icon: "fas fa-chart-line", link: "/solutions" },
+    { title: "Formation professionnelle", desc: "Programmes certifiants et accompagnement personnalisé", icon: "fas fa-user-graduate", link: "/formations" },
+    { title: "Communication et publicité", desc: "Solutions de communication et systèmes TPE", icon: "fas fa-satellite-dish", link: "/services/communication" },
+    { title: "Fourniture de drone et formation en pilotage de drones", desc: "Équipements professionnels et formation complète", icon: "fas fa-helicopter", link: "/services/drones" },
+    { title: "Développement d'application", desc: "Sites web, applications mobiles et solutions cloud", icon: "fas fa-rocket", link: "/projets" },
+    { title: "Fourniture de TPE", desc: "Sécuriser les transactions et faciliter la gestion des encaissements", icon: "fas fa-cash-register", link: "/services" },
+    { title: "BTP & Industrie", desc: "Solutions pour le secteur du bâtiment et de l'industrie", icon: "fas fa-hard-hat", link: "/services/btp" },
   ];
 
   const collaborators = [
-    { img: "/images/collaborateur/col1.jpg", name: "DEV 1 " },
-    { img: "/images/collaborateur/col2.jpg", name: "DEV 2" },
-    { img: "/images/collab-3.png", name: "Entreprise C" },
-    { img: "/images/collab-4.png", name: "Entreprise D" },
-    { img: "/images/collab-5.png", name: "Entreprise E" },
-    { img: "/images/collab-6.png", name: "Entreprise F" },
+    { img: "/images/collaborateur/col1.jpg", name: "DEV 1" },
   ];
 
   const testimonials = [
@@ -154,10 +146,10 @@ export default function Home() {
 
   // ✅ CORRIGÉ : Produits phares redirigent tous vers /solutions (page produits)
   const featuredProducts = [
-    { title: "Solutions de gestion d'entreprise", price: "Sur mesure", img: "/images/prod-gestion.jpg", category: "Logiciels", link: "/solutions" },
-    { title: "Formation professionnelle", price: "Certifications", img: "/images/prod-formation.jpg", category: "Formation", link: "/formations" },
-    { title: "Ingénierie informatique et industrielle", price: "Expertise IT", img: "/images/prod-ingenierie.jpg", category: "Ingénierie", link: "/ingenierie" },
-    { title: "Fourniture et formation en pilotage de drones", price: "Drone Pro", img: "/images/prod-drones.jpg", category: "Drone", link: "/services/drones" },
+    { title: "Solutions de gestion d'entreprise", price: "Sur mesure", img: "/images/why/solution.jpg", category: "Logiciels", link: "/solutions" },
+    { title: "Formation professionnelle", price: "Certifications", img: "/images/why/formation.jpg", category: "Formation", link: "/formations" },
+    { title: "Ingénierie informatique et industrielle", price: "Expertise IT", img: "/images/why/expertise.jpg", category: "Ingénierie", link: "/ingenierie" },
+    { title: "Fourniture et formation en pilotage de drones", price: "Drone Pro", img: "/images/why/services.jpg", category: "Drone", link: "/services/drones" },
   ];
 
   const stats = [
@@ -245,7 +237,7 @@ export default function Home() {
         </div>
         <div className="grid">
           {whyUs.map((item, idx) => (
-            <div key={idx} className="card hover-lift" onClick={() => navigate(item.link)}>
+            <div key={idx} className="card" onClick={() => navigate(item.link)}>
               <div className="card-image">
                 <img src={item.img} alt={item.title} />
                 <div className="card-overlay" />
@@ -271,7 +263,7 @@ export default function Home() {
               <div className="card-image">
                 <img src={o.img} alt={o.title} />
               </div>
-              <div className="icon-badge">{o.icon}</div>
+              <div className="icon-badge"><i className={o.icon}></i></div>
               <div className="card-body">
                 <h3>{o.title}</h3>
                 <p>{o.desc}</p>
@@ -295,7 +287,7 @@ export default function Home() {
           {promotions.map((p, idx) => (
             <div key={idx} className="card promo-card">
               <div className="promo-badge">{p.badge}</div>
-              <div className="icon">{p.icon}</div>
+              <div className="icon"><i className={p.icon}></i></div>
               <h3>{p.title}</h3>
               <p>{p.desc}</p>
               <button className="btn-secondary" onClick={() => navigate('/contact')}>
@@ -315,7 +307,7 @@ export default function Home() {
         <div className="sectors-grid">
           {sectors.map((s, idx) => (
             <div key={idx} className="card sector-card">
-              <div className="icon">{s.icon}</div>
+              <div className="icon"><i className={s.icon}></i></div>
               <h3>{s.title}</h3>
               <p>{s.desc}</p>
               <button className="link" onClick={() => navigate(s.link)}>
@@ -329,7 +321,7 @@ export default function Home() {
       {/* ✅ CORRIGÉ : Produits phares - tous redirigent vers leurs pages respectives */}
       <section id="products" className="products">
         <div className="section-header">
-          <h2>🌟 Produits phares du Groupe ISD Afrik</h2>
+          <h2><i className="fas fa-star" style={{color:'#f59e0b',marginRight:'8px'}}></i>Produits phares du Groupe ISD Afrik</h2>
           <p>Nos solutions majeures pour votre développement</p>
         </div>
         <div className="cards">
@@ -457,56 +449,63 @@ export default function Home() {
 
           {/* Formulaire d'avis */}
           {showReviewForm && (
-            <form className="review-form" onSubmit={handleReviewSubmit}>
-              <h3>Partagez votre expérience</h3>
-              <div className="form-row">
-                <input
-                  type="text"
-                  placeholder="Votre nom *"
-                  required
-                  value={reviewData.name}
-                  onChange={(e) => setReviewData({...reviewData, name: e.target.value})}
-                />
-                <input
-                  type="text"
-                  placeholder="Votre fonction *"
-                  required
-                  value={reviewData.role}
-                  onChange={(e) => setReviewData({...reviewData, role: e.target.value})}
-                />
-              </div>
-              <input
-                type="text"
-                placeholder="Votre entreprise"
-                value={reviewData.company}
-                onChange={(e) => setReviewData({...reviewData, company: e.target.value})}
-              />
-              <textarea
-                placeholder="Votre avis *"
-                required
-                rows="5"
-                value={reviewData.text}
-                onChange={(e) => setReviewData({...reviewData, text: e.target.value})}
-              />
-              <div className="rating-select">
-                <label>Note :</label>
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <i
-                    key={star}
-                    className={`fas fa-star ${star <= reviewData.rating ? 'filled' : ''}`}
-                    onClick={() => setReviewData({...reviewData, rating: star})}
+            <div className="modal-overlay" onClick={(e) => { if(e.target === e.currentTarget) setShowReviewForm(false); }}>
+              <div className="modal-content">
+                <button className="modal-close" onClick={() => setShowReviewForm(false)}>
+                  <i className="fas fa-times"></i>
+                </button>
+                <form className="review-form" onSubmit={handleReviewSubmit}>
+                  <h3>Partagez votre expérience</h3>
+                  <div className="form-row">
+                    <input
+                      type="text"
+                      placeholder="Votre nom *"
+                      required
+                      value={reviewData.name}
+                      onChange={(e) => setReviewData({...reviewData, name: e.target.value})}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Votre fonction *"
+                      required
+                      value={reviewData.role}
+                      onChange={(e) => setReviewData({...reviewData, role: e.target.value})}
+                    />
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="Votre entreprise"
+                    value={reviewData.company}
+                    onChange={(e) => setReviewData({...reviewData, company: e.target.value})}
                   />
-                ))}
+                  <textarea
+                    placeholder="Votre avis *"
+                    required
+                    rows="5"
+                    value={reviewData.text}
+                    onChange={(e) => setReviewData({...reviewData, text: e.target.value})}
+                  />
+                  <div className="rating-select">
+                    <label>Note :</label>
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <i
+                        key={star}
+                        className={`fas fa-star ${star <= reviewData.rating ? 'filled' : ''}`}
+                        onClick={() => setReviewData({...reviewData, rating: star})}
+                      />
+                    ))}
+                  </div>
+                  <div className="form-actions">
+                    <button type="button" className="btn-secondary" onClick={() => setShowReviewForm(false)}>
+                      Annuler
+                    </button>
+                    <button type="submit" className="btn-primary">
+                      <i className="fas fa-paper-plane"></i> Envoyer
+                    </button>
+                  </div>
+                </form>
               </div>
-              <div className="form-actions">
-                <button type="button" className="btn-secondary" onClick={() => setShowReviewForm(false)}>
-                  Annuler
-                </button>
-                <button type="submit" className="btn-primary">
-                  <i className="fas fa-paper-plane"></i> Envoyer
-                </button>
-              </div>
-            </form>
+            </div>
           )}
         </div>
       </section>

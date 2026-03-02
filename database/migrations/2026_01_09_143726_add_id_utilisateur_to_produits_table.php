@@ -6,23 +6,27 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::table('produits', function (Blueprint $table) {
-            // Ajout de la colonne id_utilisateur
-            $table->unsignedBigInteger('id_utilisateur')->nullable()->after('id_produit');
+        if (!Schema::hasColumn('produits', 'id_utilisateur')) {
+            Schema::table('produits', function (Blueprint $table) {
+                // Ajout de la colonne id_utilisateur
+                $table->unsignedBigInteger('id_utilisateur')->nullable()->after('id_produit');
 
-            // Clé étrangère vers la table utilisateurs
-            $table->foreign('id_utilisateur')
-                  ->references('id_utilisateur')
-                  ->on('utilisateurs')
-                  ->onDelete('cascade');
-        });
+                // Clé étrangère vers la table utilisateurs
+                $table->foreign('id_utilisateur')
+                      ->references('id_utilisateur')
+                      ->on('utilisateurs')
+                      ->onDelete('cascade');
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('produits', function (Blueprint $table) {
-            $table->dropForeign(['id_utilisateur']);
-            $table->dropColumn('id_utilisateur');
-        });
+        if (Schema::hasColumn('produits', 'id_utilisateur')) {
+            Schema::table('produits', function (Blueprint $table) {
+                $table->dropForeign(['id_utilisateur']);
+                $table->dropColumn('id_utilisateur');
+            });
+        }
     }
 };

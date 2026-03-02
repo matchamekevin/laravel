@@ -19,7 +19,7 @@ return new class extends Migration
             $table->jsonb('donnees_avant')->nullable();
             $table->jsonb('donnees_apres')->nullable();
             $table->timestamp('date_action')->useCurrent();
-            $table->bigInteger('id_utilisateur')->nullable();
+            $table->unsignedBigInteger('id_utilisateur')->nullable();
         
             $table->foreign('id_utilisateur')->references('id_utilisateur')->on('utilisateurs')->onDelete('set null');
         });

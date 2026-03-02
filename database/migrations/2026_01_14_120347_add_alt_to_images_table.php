@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
 {
-    Schema::table('images', function (Blueprint $table) {
-        $table->string('alt', 150)->nullable()->after('path');
-    });
+    if (!Schema::hasColumn('images', 'alt')) {
+        Schema::table('images', function (Blueprint $table) {
+            $table->string('alt', 150)->nullable()->after('path');
+        });
+    }
 }
 
 public function down(): void

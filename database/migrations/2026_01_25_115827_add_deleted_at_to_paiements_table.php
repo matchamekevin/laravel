@@ -10,16 +10,20 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up()
-{
-    Schema::table('paiements', function (Blueprint $table) {
-        $table->softDeletes(); // ajoute la colonne deleted_at
-    });
-}
+    {
+        if (!Schema::hasColumn('paiements', 'deleted_at')) {
+            Schema::table('paiements', function (Blueprint $table) {
+                $table->softDeletes(); // ajoute la colonne deleted_at
+            });
+        }
+    }
 
-public function down()
-{
-    Schema::table('paiements', function (Blueprint $table) {
-        $table->dropSoftDeletes(); // supprime la colonne deleted_at si rollback
-    });
-}
+    public function down()
+    {
+        if (Schema::hasColumn('paiements', 'deleted_at')) {
+            Schema::table('paiements', function (Blueprint $table) {
+                $table->dropSoftDeletes(); // supprime la colonne deleted_at si rollback
+            });
+        }
+    }
 };

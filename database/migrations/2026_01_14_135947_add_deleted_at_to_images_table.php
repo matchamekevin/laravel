@@ -10,15 +10,19 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up() {
-        Schema::table('images', function (Blueprint $table) {
-            $table->softDeletes(); // crée la colonne deleted_at
-        });
+        if (!Schema::hasColumn('images', 'deleted_at')) {
+            Schema::table('images', function (Blueprint $table) {
+                $table->softDeletes(); // crée la colonne deleted_at
+            });
+        }
     }
     
     public function down() {
-        Schema::table('images', function (Blueprint $table) {
-            $table->dropColumn('deleted_at');
-        });
+        if (Schema::hasColumn('images', 'deleted_at')) {
+            Schema::table('images', function (Blueprint $table) {
+                $table->dropColumn('deleted_at');
+            });
+        }
     }
     
 };

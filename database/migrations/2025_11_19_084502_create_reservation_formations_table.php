@@ -10,9 +10,9 @@ return new class extends Migration
     {
         Schema::create('reservation_formation', function (Blueprint $table) {
             $table->bigIncrements('id_reservation'); // PostgreSQL ne supporte pas unsigned
-            $table->bigInteger('id_formation');       // remplacer unsignedBigInteger
-            $table->bigInteger('id_utilisateur')->nullable();
-            $table->bigInteger('id_entreprise')->nullable();
+            $table->unsignedBigInteger('id_formation');
+            $table->unsignedBigInteger('id_utilisateur')->nullable();
+            $table->unsignedBigInteger('id_entreprise')->nullable();
             $table->string('type_reservation');       // remplacer enum par string
             $table->integer('nombre_places');
             $table->string('statut')->default('en_attente');

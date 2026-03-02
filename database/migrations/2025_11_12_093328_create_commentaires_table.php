@@ -21,7 +21,7 @@ return new class extends Migration
             $table->bigInteger('commentable_id');
 
             // Relation avec utilisateur
-            $table->bigInteger('id_utilisateur');
+            $table->unsignedBigInteger('id_utilisateur');
 
             $table->timestamps();
 
