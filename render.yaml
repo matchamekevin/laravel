@@ -5,7 +5,7 @@ services:
     plan: free
     repo: https://github.com/your-username/your-repo
     branch: main
-    dockerfilePath: Dockerfile
+    dockerfilePath: Dockerfile.prod
     buildCommand: ''
     startCommand: ''
     envVars:
