@@ -9,13 +9,21 @@ class CategorieProduit extends Model
 {
     use HasFactory;
 
-    protected $table = 'categorie_produits';
+    protected $table = 'categories_produits';
     protected $primaryKey = 'id_categorie';
     public $timestamps = true;
 
     protected $fillable = [
         'nom',
         'description',
+        'segment',
+        'image_url',
+        'image',
+        'slug',
+        'icone',
+        'parent_id',
+        'ordre',
+        'actif',
     ];
 
     // Relation inverse : une catégorie a plusieurs produits

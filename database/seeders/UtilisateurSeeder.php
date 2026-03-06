@@ -20,6 +20,7 @@ class UtilisateurSeeder extends Seeder
             'is_admin' => true,
             'statut' => 'actif',
             'date_creation' => now(),
+                'id_pays' => 1,
         ]);
 
         Utilisateur::create([
@@ -32,6 +33,7 @@ class UtilisateurSeeder extends Seeder
             'is_admin' => false,
             'statut' => 'actif',
             'date_creation' => now(),
+                'id_pays' => 1,
         ]);
     }
 }

@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
-import { getProduit } from "../services/produitService";
+import { useParams, Link, useLocation } from "react-router-dom";
+import { getProduit } from "../services/ProduitService";
 import "../styles/produitdetail.css";
 
 export default function ProduitDetail() {
   const { id } = useParams();
+  const location = useLocation();
   const [produit,       setProduit]       = useState(null);
   const [loading,       setLoading]       = useState(true);
   const [imageActive,   setImageActive]   = useState(0);
@@ -54,7 +55,7 @@ export default function ProduitDetail() {
         <div className="pd-not-found">
           <div>📦</div>
           <h2>Produit introuvable</h2>
-          <Link to="/produits" className="pd-back-btn">← Retour boutique</Link>
+          <Link to={location.state?.from || "/produits"} className="pd-back-btn">← Retour boutique</Link>
         </div>
       </div>
     );
@@ -295,7 +296,7 @@ export default function ProduitDetail() {
         </div>
 
         {/* Retour boutique */}
-        <Link to="/produits" className="pd-back-link">
+        <Link to={location.state?.from || "/produits"} className="pd-back-link">
           ← Retour à la boutique
         </Link>
       </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../styles/formation.css';
 
@@ -100,13 +100,6 @@ const SparklesIcon = () => (
 const Formations = () => {
   const navigate = useNavigate();
   const [hoveredCard, setHoveredCard] = useState(null);
-  const [scrollY, setScrollY] = useState(0);
-
-  useEffect(() => {
-    const handleScroll = () => setScrollY(window.scrollY);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   const categories = [
     {
@@ -179,7 +172,7 @@ const Formations = () => {
   return (
     <div className="formations-container">
       {/* Hero Section */}
-      <section className="hero-section" style={{ transform: `translateY(${scrollY * 0.3}px)` }}>
+      <section className="hero-section">
         <div className="hero-background">
           <div className="hero-pattern"></div>
           <div className="hero-dots"></div>

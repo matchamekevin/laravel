@@ -12,7 +12,10 @@ const Formations = lazy(() => import("./pages/Formations"));
 const Projets = lazy(() => import("./pages/Projets"));
 const Actualites = lazy(() => import("./pages/Actualites"));
 const Contact = lazy(() => import("./pages/Contact"));
-const Ingenierie = lazy(() => import("./pages/Ingenierie"));
+const Ingenierie = lazy(() => import("./pages/ingenierie"));
+const DetailDomaine = lazy(() => import("./pages/DetailDomaine"));
+const InscriptionFormulaire = lazy(() => import("./pages/InscriptionFormulaire"));
+const DevenirVendeur = lazy(() => import("./pages/DevenirVendeur"));
 
 const Apropos = lazy(() => import("./pages/Apropos"));
 const Profile = lazy(() => import("./pages/Profile"));
@@ -24,6 +27,8 @@ const OtpVerification = lazy(() => import("./pages/OtpVerification"));
 const Expertise = lazy(() => import("./pages/Expertise"));
 const Presence = lazy(() => import("./pages/Presence"));
 const Fiabilite = lazy(() => import("./pages/Fiablite"));
+const Accompagnement = lazy(() => import("./pages/Accompagnement"));
+const Innovation = lazy(() => import("./pages/Innovation"));
 const Services = lazy(() => import("./pages/Services"));
 const Etudiant = lazy(() => import('./pages/Etudiant'));
 const Particulier = lazy(() => import('./pages/Particulier'));
@@ -53,6 +58,9 @@ const Btp = lazy(() => import("./pages/Btp"));
 const MentionsLegales = lazy(() => import("./pages/MentionsLegales"));
 const Confidentialite = lazy(() => import("./pages/Confidentialite"));
 const Cgv = lazy(() => import("./pages/Cgv"));
+const Promotions = lazy(() => import("./pages/Promotions"));
+const Geovision = lazy(() => import("./pages/Geovision"));
+const GeovisionCategorie = lazy(() => import("./pages/GeovisionCategorie"));
 
 import ScrollToTop from "./components/ScrollToTop";
 
@@ -77,6 +85,9 @@ function App() {
                     <Route path="/projets" element={<Projets />} />
                     <Route path="/actualites" element={<Actualites />} />
                     <Route path="/contact" element={<Contact />} />
+                    <Route path="/details/:type/:slug" element={<DetailDomaine />} />
+                    <Route path="/inscription" element={<InscriptionFormulaire />} />
+                    <Route path="/devenir-vendeur" element={<DevenirVendeur />} />
                     <Route path="/verify-otp" element={<OtpVerification />} />
                     <Route path="/expertise" element={<Expertise />} /> 
                     <Route path="/ingenierie" element={<Ingenierie />} />
@@ -89,6 +100,8 @@ function App() {
                     <Route path="/reset-password/:token" element={<ResetPassword />} />
                     <Route path="/presence" element={<Presence />} />
                     <Route path="/fiabilite" element={<Fiabilite />} />
+                    <Route path="/accompagnement" element={<Accompagnement />} />
+                    <Route path="/innovation" element={<Innovation />} />
                     <Route path="/services" element={<Services />} />
 
                     
@@ -100,6 +113,13 @@ function App() {
                     <Route path="/services/tpe" element={<Tpe />} />
                     <Route path="/services/drones" element={<Drones />} />
                     <Route path="/services/btp" element={<Btp />} />
+
+                    {/* Promotions */}
+                    <Route path="/promotions" element={<Promotions />} />
+
+                    {/* Geovision */}
+                    <Route path="/geovision" element={<Geovision />} />
+                    <Route path="/geovision/categorie/:id" element={<GeovisionCategorie />} />
 
                      {/* Pages légales */}
                     <Route path="/mentions-legales" element={<MentionsLegales />} />
@@ -153,4 +173,27 @@ function App() {
     );
 }
 
-ReactDOM.createRoot(document.getElementById("react-root")).render(<App />);
+// Montage défensif : vérifie que l'élément cible existe, sinon attend le DOMContentLoaded
+function mountApp() {
+    const container = document.getElementById("react-root");
+    if (!container) {
+        console.error("React root element '#react-root' not found. Waiting for DOMContentLoaded...");
+        document.addEventListener(
+            "DOMContentLoaded",
+            () => {
+                const el = document.getElementById("react-root");
+                if (!el) {
+                    console.error("React root element '#react-root' still not found after DOMContentLoaded.");
+                    return;
+                }
+                ReactDOM.createRoot(el).render(<App />);
+            },
+            { once: true }
+        );
+        return;
+    }
+
+    ReactDOM.createRoot(container).render(<App />);
+}
+
+mountApp();

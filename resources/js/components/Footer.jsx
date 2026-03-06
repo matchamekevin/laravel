@@ -175,6 +175,10 @@ export default function Footer() {
             <Link to="/politique-confidentialite">Politique de confidentialité</Link>
             <span className="separator">•</span>
             <Link to="/cgv">CGV</Link>
+            <span className="separator">•</span>
+            <Link to="/actualites">Actualités</Link>
+            <span className="separator">•</span>
+            <Link to="/promotions">Promotions</Link>
           </div>
         </div>
       </div>

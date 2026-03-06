@@ -16,9 +16,6 @@ function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [userName, setUserName] = useState(null);
-
-  const [authOpen, setAuthOpen] = useState(false);
-  const authRef = useRef();
   const accountRef = useRef();
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
@@ -65,9 +62,6 @@ function Header() {
       if (accountRef.current && !accountRef.current.contains(e.target)) {
         setAccountOpen(false);
       }
-      if (authRef.current && !authRef.current.contains(e.target)) {
-        setAuthOpen(false);
-      }
     };
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
@@ -104,37 +98,15 @@ function Header() {
         <Link to="/projets" className="nav-link">
           <i className="fas fa-project-diagram nav-icon"></i> {t("nav.projects")}
         </Link>
-        <Link to="/actualites" className="nav-link">
-          <i className="fas fa-newspaper nav-icon"></i> {t("nav.news")}
-        </Link>
         <Link to="/contact" className="nav-link">
           <i className="fas fa-envelope nav-icon"></i> {t("nav.contact")}
         </Link>
 
         {!token ? (
-          <div className="account" ref={authRef}>
-            <div
-              className="account-btn auth-btn"
-              onClick={(e) => {
-                e.stopPropagation();
-                setAuthOpen(!authOpen);
-              }}
-            >
-              <i className="fas fa-user-circle"></i>
-              <span>{t("auth.login")} / {t("auth.register")}</span>
-              <i className={`fas fa-chevron-${authOpen ? "up" : "down"}`}></i>
-            </div>
-            {authOpen && (
-              <ul className="account-menu">
-                <li onClick={() => { navigate("/login"); setAuthOpen(false); }}>
-                  <i className="fas fa-sign-in-alt"></i> {t("auth.login")}
-                </li>
-                <li onClick={() => { navigate("/register"); setAuthOpen(false); }}>
-                  <i className="fas fa-user-plus"></i> {t("auth.register")}
-                </li>
-              </ul>
-            )}
-          </div>
+          <Link to="/login" className="account-btn login-btn">
+            <i className="fas fa-sign-in-alt"></i>
+            <span>{t("auth.login")}</span>
+          </Link>
         ) : (
           <div className="account" ref={accountRef}>
             <div

@@ -1,28 +1,23 @@
 /* 🌐 Conteneur principal de la page d'inscription */
 .register-container {
-  min-height: calc(150vh - 80px); /* hauteur totale moins nav + footer (ajuste selon leur taille) */
-  background-color: #f3f4f6;       /* gris clair en arrière-plan */
-  display: flex;                   /* active flexbox */
-  justify-content: center;         /* centre horizontalement */
-  align-items: center;             /* centre verticalement */
-  padding: 2rem 1rem;              /* espace intérieur */
-    /* 🎨 Image de fond */
-    background-image: url("/images/inscription/background-image.jpg"); /* chemin vers ton image */
-    background-size: cover; /* l’image couvre toute la zone */
-    background-position: center; /* centrée */
-    background-repeat: no-repeat; /* pas de répétition */
-  }
+  min-height: calc(100vh - 80px);
+  background-color: #f8fafb;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4rem 1rem;
+}
   
 
 
 /* 📦 Boîte contenant le formulaire */
 .register-box {
-  max-width: 400px;                /* largeur maximale du formulaire */
+  max-width: 440px;                /* largeur maximale du formulaire */
   width: 100%;                     /* occupe toute la largeur dispo */
   background-color: white;         /* fond blanc */
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* ombre douce */
   border-radius: 0.5rem;           /* coins arrondis */
-  padding: 2rem;                   /* espace intérieur */
+  padding: 2.1rem;                 /* espace intérieur */
 }
 
 
@@ -39,7 +34,18 @@
 .register-form {
   display: flex;                /* disposition en flexbox */
   flex-direction: column;       /* éléments en colonne */
-  gap: 1rem;                    /* espace entre les champs */
+  gap: 1.05rem;                 /* espace entre les champs */
+}
+
+@media (max-width: 768px) {
+  .register-container {
+    padding: 6.8rem 0.85rem 2rem;
+  }
+
+  .register-box {
+    max-width: 100%;
+    padding: 1.4rem;
+  }
 }
 
 /* ✏️ Champs de saisie */

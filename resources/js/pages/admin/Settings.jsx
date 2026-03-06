@@ -1,62 +1,63 @@
-// import React, { useState } from "react";
+import React, { useState } from "react";
+import api from "../../axios";
 
-// export default function Settings() {
-//   const [name, setName] = useState("");
-//   const [email, setEmail] = useState("");
-//   const [password, setPassword] = useState("");
-//   const [message, setMessage] = useState("");
+export default function Settings() {
+	const [name, setName] = useState("");
+	const [email, setEmail] = useState("");
+	const [telephone, setTelephone] = useState("");
+	const [message, setMessage] = useState("");
 
-//   const handleSave = (e) => {
-//     e.preventDefault();
-//     // Ici tu feras un appel API vers /api/admin/settings
-//     setMessage("Paramètres sauvegardés avec succès !");
-//   };
+	const handleSave = async (e) => {
+		e.preventDefault();
+		try {
+			const res = await api.put("/auth/update-profile", {
+				nom: name,
+				email,
+				telephone,
+			});
+			setMessage(res.data?.message || "Parametres enregistres.");
+		} catch (err) {
+			setMessage(err.response?.data?.message || "Erreur lors de la sauvegarde");
+		}
+	};
 
-//   return (
-//     <div className="max-w-lg mx-auto bg-white shadow-lg rounded-lg p-8">
-//       <h1 className="text-2xl font-bold mb-6 text-blue-900">Paramètres</h1>
-//       <form onSubmit={handleSave} className="space-y-4">
-//         <div>
-//           <label className="block text-gray-700 mb-2">Nom</label>
-//           <input
-//             type="text"
-//             className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-//             value={name}
-//             onChange={(e) => setName(e.target.value)}
-//             placeholder="Nom complet"
-//           />
-//         </div>
-//         <div>
-//           <label className="block text-gray-700 mb-2">Email</label>
-//           <input
-//             type="email"
-//             className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-//             value={email}
-//             onChange={(e) => setEmail(e.target.value)}
-//             placeholder="Adresse email"
-//           />
-//         </div>
-//         <div>
-//           <label className="block text-gray-700 mb-2">Mot de passe</label>
-//           <input
-//             type="password"
-//             className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-//             value={password}
-//             onChange={(e) => setPassword(e.target.value)}
-//             placeholder="Nouveau mot de passe"
-//           />
-//         </div>
-//         <button
-//           type="submit"
-//           className="w-full bg-blue-900 text-white py-3 rounded-lg font-semibold hover:bg-yellow-400 hover:text-blue-900 transition"
-//         >
-//           Sauvegarder
-//         </button>
-//       </form>
-
-//       {message && (
-//         <p className="mt-4 text-center text-green-600 font-medium">{message}</p>
-//       )}
-//     </div>
-//   );
-// }
+	return (
+		<div className="admin-card">
+			<h3>Parametres de la plateforme</h3>
+			<form className="admin-form" onSubmit={handleSave}>
+				<div>
+					<label>Nom de l'organisation</label>
+					<input
+						className="admin-input"
+						value={name}
+						onChange={(e) => setName(e.target.value)}
+						placeholder="ISD AFRIK"
+						type="text"
+					/>
+				</div>
+				<div>
+					<label>Email d'alerte</label>
+					<input
+						className="admin-input"
+						value={email}
+						onChange={(e) => setEmail(e.target.value)}
+						placeholder="admin@isdafrik.com"
+						type="email"
+					/>
+				</div>
+				<div>
+					<label>Telephone</label>
+					<input
+						className="admin-input"
+						value={telephone}
+						onChange={(e) => setTelephone(e.target.value)}
+						placeholder="+228 90 00 00 00"
+						type="text"
+					/>
+				</div>
+				<button className="admin-btn" type="submit">Sauvegarder</button>
+			</form>
+			{message && <div className="admin-muted">{message}</div>}
+		</div>
+	);
+}

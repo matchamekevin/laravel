@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/home.css";
+import { getCategories, getProduits } from "../services/ProduitService";
+import ProduitCard from "../components/ProduitCard";
 
 export default function Home() {
   const navigate = useNavigate();
@@ -15,6 +17,16 @@ export default function Home() {
     { src: "/images/home/hero-7.png", alt: "Innovation continue" },
     { src: "/images/home/hero-8.png", alt: "Expertise professionnelle" },
   ];
+  const heroTexts = [
+    { title: "Ingénierie informatique et industrielle", subtitle: "Développement, architecture système et automatisation" },
+    { title: "Solutions de gestion d'entreprise", subtitle: "ERP, CRM, BI et workflows adaptés à votre activité" },
+    { title: "Formation professionnelle", subtitle: "Programmes certifiants et accompagnement personnalisé" },
+    { title: "Communication et publicité", subtitle: "Solutions de communication et systèmes TPE" },
+    { title: "Fourniture de drone et formation en pilotage de drones", subtitle: "Équipements professionnels et formation complète" },
+    { title: "Développement d'application", subtitle: "Sites web, applications mobiles et solutions cloud" },
+    { title: "Fourniture de TPE", subtitle: "Sécuriser les transactions et faciliter la gestion des encaissements" },
+    { title: "BTP & Industrie", subtitle: "Solutions pour le secteur du bâtiment et de l'industrie" },
+  ];
   const [slideIndex, setSlideIndex] = useState(0);
 
   useEffect(() => {
@@ -25,37 +37,41 @@ export default function Home() {
   }, []);
 
   const whyUs = [
-    { img: "/images/why/expertise.jpg", title: "Expertise et savoir-faire", link: "/expertise" },
-    { img: "/images/why/solution.jpg", title: "Solutions sur mesure", link: "/solutions" },
-    { img: "/images/why/services.jpg", title: "Large gamme de services", link: "/services" },
-    { img: "/images/why/presence.jpg", title: "Présence régionale et réactivité", link: "/presence" },
-    { img: "/images/why/formation.jpg", title: "Engagement envers la formation", link: "/formations" },
-    { img: "/images/why/fiabilite.jpg", title: "Fiabilité et qualité", link: "/fiabilite" },
+    { img: "/images/why/im1.png", title: "Expertise et savoir-faire", link: "/details/why/expertise-savoir-faire" },
+    { img: "/images/why/im2.png", title: "Solutions sur mesure", link: "/details/why/solutions-sur-mesure" },
+    { img: "/images/why/im3.png", title: "Large gamme de services", link: "/details/why/large-gamme-services" },
+    { img: "/images/why/im4.png", title: "Présence régionale et réactivité", link: "/details/why/presence-reactivite" },
+    { img: "/images/why/im5.png", title: "Engagement envers la formation", link: "/details/why/engagement-formation" },
+    { img: "/images/why/im6.png", title: "Fiabilité et qualité", link: "/details/why/fiabilite-qualite" },
+    { img: "/images/why/im7.png", title: "Accompagnement personnalisé", link: "/details/why/accompagnement-personnalise" },
+    { img: "/images/why/im8.png", title: "Innovation continue", link: "/details/why/innovation-continue" },
   ];
 
   const offers = [
-    { 
-      title: "Pack Digital Starter", 
-      desc: "Site vitrine + hébergement 1 an", 
-      price: "99 000 FCFA",
-      icon: "fas fa-globe",
-      img: "/images/offers/offre1.jpg" 
+    {
+      title: "Gestion commerciale",
+      desc: "Motivation de l'equipe commerciale et performance terrain",
+      price: "Inscription ouverte",
+      icon: "fas fa-chart-line",
+      img: "/images/offers/recu/offre1.jpg"
     },
-    { 
-      title: "Pack Gestion PME", 
-      desc: "ERP + formation utilisateurs", 
-      price: "249 000 FCFA",
-      icon: "fas fa-chart-bar",
-      img: "/images/offers/offre2.jpg" 
+    {
+      title: "Organisation administrative et financiere",
+      desc: "Conformite SYSCOHADA revise et meilleure gouvernance",
+      price: "Inscription ouverte",
+      icon: "fas fa-calculator",
+      img: "/images/offers/recu/offre2.jpg"
     },
-    { 
-      title: "Pack Formation Express", 
-      desc: "Modules certifiants en 2 semaines", 
-      price: "149 000 FCFA",
-      icon: "fas fa-graduation-cap",
-      img: "/images/offers/offre3.jpg" 
+    {
+      title: "Paie et ressources humaines",
+      desc: "Maitrise des outils RH et optimisation des processus sociaux",
+      price: "Inscription ouverte",
+      icon: "fas fa-users-cog",
+      img: "/images/offers/recu/offre3.jpg"
     },
   ];
+
+  const inscriptionLink = "/inscription";
 
   // Noms des mois en français
   const moisNoms = [
@@ -131,21 +147,103 @@ export default function Home() {
   };
 
   const promotions = promotionsParMois[moisActuel];
+  // Images for promotions (place your files in public/images/promotions/)
+  const promoImages = [
+    "/images/promotions/promo1.jpeg",
+    "/images/promotions/promo2.jpeg",
+    "/images/promotions/promo3.jpeg",
+    "/images/promotions/promo4.jpeg",
+    "/images/promotions/promo5.jpeg",
+    "/images/promotions/promo6.jpeg",
+    "/images/promotions/promo7.jpeg",
+    "/images/promotions/promo8.jpeg",
+  ];
 
-  // ✅ CORRIGÉ : Secteurs avec liens vers pages existantes
+  const [promoModalIndex, setPromoModalIndex] = useState(null);
+  const [promoZoom, setPromoZoom] = useState(1);
+
+  // État pour gérer le formulaire d'avis (déclaré avant useEffect pour éviter TDZ)
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [reviewData, setReviewData] = useState({
+    name: "",
+    role: "",
+    company: "",
+    text: "",
+    rating: 5
+  });
+
+  // Bloque le scroll de la page quand une modal est ouverte (promo ou review)
+  useEffect(() => {
+    const open = promoModalIndex !== null || showReviewForm;
+    if (open) {
+      document.body.classList.add('modal-open');
+    } else {
+      document.body.classList.remove('modal-open');
+    }
+    return () => { document.body.classList.remove('modal-open'); };
+  }, [promoModalIndex, showReviewForm]);
+
+  // double-tap support (touch) helper
+  const lastTapRef = useRef(0);
+  const promoImgRef = useRef(null);
+  const [promoOrigin, setPromoOrigin] = useState('50% 50%');
+
+  const [geovisionProducts, setGeovisionProducts] = useState([]);
+  const [geovisionLoading, setGeovisionLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    getCategories()
+      .then(async (res) => {
+        const cats = res.data?.data || res.data || [];
+        const filtered = cats.filter((c) => {
+          const segment = (c.segment || "").toLowerCase();
+          const image = (c.image || c.image_url || "").toLowerCase();
+          const slug = (c.slug || "").toLowerCase();
+          const name = (c.nom || "").toLowerCase();
+          return (
+            segment === "geovision" ||
+            image.includes("geovision") ||
+            slug.includes("geovision") ||
+            name.includes("geovision")
+          );
+        });
+        const ids = filtered.map((c) => c.id_categorie || c.id).filter(Boolean);
+        if (ids.length > 0) {
+          const resProd = await getProduits({ tri: "recent", par_page: 24 });
+          const items = resProd.data?.data || [];
+          const filteredProducts = items.filter((p) => ids.includes(p.id_categorie));
+          if (active) setGeovisionProducts(filteredProducts.slice(0, 6));
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setGeovisionProducts([]);
+        }
+      })
+      .finally(() => {
+        if (active) setGeovisionLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
+
+  // CORRIGÉ : Secteurs avec liens vers pages existantes
   const sectors = [
-    { title: "Ingénierie informatique et industrielle", desc: "Développement, architecture système et automatisation", icon: "fas fa-laptop-code", link: "/ingenierie" },
-    { title: "Solutions de gestion d'entreprise", desc: "ERP, CRM, BI et workflows adaptés à votre activité", icon: "fas fa-chart-line", link: "/solutions" },
-    { title: "Formation professionnelle", desc: "Programmes certifiants et accompagnement personnalisé", icon: "fas fa-user-graduate", link: "/formations" },
-    { title: "Communication et publicité", desc: "Solutions de communication et systèmes TPE", icon: "fas fa-satellite-dish", link: "/services/communication" },
-    { title: "Fourniture de drone et formation en pilotage de drones", desc: "Équipements professionnels et formation complète", icon: "fas fa-helicopter", link: "/services/drones" },
-    { title: "Développement d'application", desc: "Sites web, applications mobiles et solutions cloud", icon: "fas fa-rocket", link: "/projets" },
-    { title: "Fourniture de TPE", desc: "Sécuriser les transactions et faciliter la gestion des encaissements", icon: "fas fa-cash-register", link: "/services" },
-    { title: "BTP & Industrie", desc: "Solutions pour le secteur du bâtiment et de l'industrie", icon: "fas fa-hard-hat", link: "/services/btp" },
+    { title: "Ingénierie informatique et industrielle", desc: "Développement, architecture système et automatisation", icon: "fas fa-laptop-code", link: "/details/sectors/ingenierie-informatique-industrielle" },
+    { title: "Solutions de gestion d'entreprise", desc: "ERP, CRM, BI et workflows adaptés à votre activité", icon: "fas fa-chart-line", link: "/details/sectors/solutions-gestion-entreprise" },
+    { title: "Formation professionnelle", desc: "Programmes certifiants et accompagnement personnalisé", icon: "fas fa-user-graduate", link: "/details/sectors/formation-professionnelle" },
+    { title: "Communication et publicité", desc: "Solutions de communication et systèmes TPE", icon: "fas fa-satellite-dish", link: "/details/sectors/communication-publicite" },
+    { title: "Fourniture de drone et formation en pilotage de drones", desc: "Équipements professionnels et formation complète", icon: "fas fa-helicopter", link: "/details/sectors/drones-pilotage" },
+    { title: "Développement d'application", desc: "Sites web, applications mobiles et solutions cloud", icon: "fas fa-rocket", link: "/details/sectors/developpement-application" },
+    { title: "Fourniture de TPE", desc: "Sécuriser les transactions et faciliter la gestion des encaissements", icon: "fas fa-cash-register", link: "/details/sectors/fourniture-tpe" },
+    { title: "BTP & Industrie", desc: "Solutions pour le secteur du bâtiment et de l'industrie", icon: "fas fa-hard-hat", link: "/details/sectors/btp-industrie" },
   ];
 
   const collaborators = [
     { img: "/images/collaborateur/col1.jpg", name: "DEV 1" },
+    { img: "/images/collaborateur/col2.jpg", name: "DEV 2" },
+    { img: "/images/collaborateur/col3.jpg", name: "DEV 3" },
+    { img: "/images/collaborateur/col4.jpg", name: "DEV 4" },
   ];
 
   const testimonials = [
@@ -215,28 +313,18 @@ export default function Home() {
 
   // ✅ CORRIGÉ : Produits phares redirigent tous vers /solutions (page produits)
   const featuredProducts = [
-    { title: "Solutions de gestion d'entreprise", price: "Sur mesure", img: "/images/why/solution.jpg", category: "Logiciels", link: "/solutions" },
-    { title: "Formation professionnelle", price: "Certifications", img: "/images/why/formation.jpg", category: "Formation", link: "/formations" },
-    { title: "Ingénierie informatique et industrielle", price: "Expertise IT", img: "/images/why/expertise.jpg", category: "Ingénierie", link: "/ingenierie" },
-    { title: "Fourniture et formation en pilotage de drones", price: "Drone Pro", img: "/images/why/services.jpg", category: "Drone", link: "/services/drones" },
+    { title: "Solutions de gestion d'entreprise", price: "Sur mesure", img: "/images/solutions/im1.jpg", category: "Logiciels", link: "/details/featured/produit-gestion-entreprise" },
+    { title: "Formation professionnelle", price: "Certifications", img: "/images/solutions/im2.jpg", category: "Formation", link: "/details/featured/produit-formation-professionnelle" },
+    { title: "Ingénierie informatique et industrielle", price: "Expertise IT", img: "/images/solutions/im3.jpg", category: "Ingénierie", link: "/details/featured/produit-ingenierie-informatique" },
+    { title: "Fourniture et formation en pilotage de drones", price: "Drone Pro", img: "/images/solutions/im4.png", category: "Drone", link: "/details/featured/produit-drone-pro" },
   ];
 
   const stats = [
-    { number: "500+", label: "Clients satisfaits" },
-    { number: "1000+", label: "Projets livrés" },
+    { number: "300+", label: "Clients satisfaits" },
+    { number: "250+", label: "Projets livrés" },
     { number: "50+", label: "Experts qualifiés" },
     { number: "15+", label: "Ans d'expérience" },
   ];
-
-  // ✅ NOUVEAU : État pour gérer le formulaire d'avis
-  const [showReviewForm, setShowReviewForm] = useState(false);
-  const [reviewData, setReviewData] = useState({
-    name: "",
-    role: "",
-    company: "",
-    text: "",
-    rating: 5
-  });
 
   const handleReviewSubmit = (e) => {
     e.preventDefault();
@@ -261,8 +349,20 @@ export default function Home() {
         ))}
         <div className="hero-overlay" />
         <div className="hero-content">
-          <h1 className="animate-fade-in">L'excellence au service de votre transformation digitale</h1>
-          <p className="animate-fade-in-delay">Ingénierie, solutions sur mesure, formation et projets innovants pour accélérer votre croissance.</p>
+          <style>{`
+            .hero-text-anim{animation:heroTextIn 900ms ease both}
+            @keyframes heroTextIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+            .hero-title{font-size:2.2rem;margin:0 0 8px}
+            .hero-subtitle{font-size:1.05rem;opacity:0.95;margin:0}
+            @media(min-width:768px){.hero-title{font-size:3rem}.hero-subtitle{font-size:1.25rem}}
+          `}</style>
+
+          {/* Texte synchronisé avec le background */}
+          <div key={slideIndex} className="hero-text-anim">
+            <h1 className="hero-title">{heroTexts[slideIndex]?.title}</h1>
+            <p className="hero-subtitle">{heroTexts[slideIndex]?.subtitle}</p>
+          </div>
+
           <div className="hero-buttons animate-fade-in-delay-2">
             <a href="#offers" className="btn-primary">
               <span>Nos Offres</span>
@@ -334,7 +434,7 @@ export default function Home() {
                 <h3>{o.title}</h3>
                 <p>{o.desc}</p>
                 <div className="price-tag">{o.price}</div>
-                <button className="btn-primary" onClick={() => navigate('/contact')}>
+                <button className="btn-primary" onClick={() => navigate(inscriptionLink)}>
                   Je profite
                 </button>
               </div>
@@ -349,19 +449,104 @@ export default function Home() {
           <h2>Promotion de {nomMois}</h2>
           <p>Offres exclusives valables jusqu'au {dernierJour} {nomMois.toLowerCase()}</p>
         </div>
-        <div className="cards">
-          {promotions.map((p, idx) => (
-            <div key={idx} className="card promo-card">
-              <div className="promo-badge">{p.badge}</div>
-              <div className="icon"><i className={p.icon}></i></div>
-              <h3>{p.title}</h3>
-              <p>{p.desc}</p>
-              <button className="btn-secondary" onClick={() => navigate('/contact')}>
-                Voir détails
-              </button>
-            </div>
+        <div className="promo-gallery">
+          {promoImages.map((src, idx) => (
+            <button
+              key={idx}
+              type="button"
+              className="promo-image-item"
+              onClick={() => { setPromoModalIndex(idx); setPromoZoom(1); }}
+              aria-label={`Voir la promotion ${idx + 1}`}
+            >
+                <img
+                src={src}
+                alt={`Promo ${idx + 1}`}
+                className="promo-image"
+                onError={(e)=>{e.target.style.background='#eee'; e.target.src=''}}
+              />
+            </button>
           ))}
         </div>
+
+        <div className="promo-gallery-actions">
+          <button className="btn-secondary" onClick={() => navigate('/promotions')}>
+            Voir tous les promos
+          </button>
+        </div>
+
+        {/* Modal for promo image */}
+        {promoModalIndex !== null && (
+          <div
+            className="modal-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Promotion ${promoModalIndex + 1}`}
+            onKeyDown={(e) => { if (e.key === 'Escape') setPromoModalIndex(null); }}
+            onClick={() => setPromoModalIndex(null)}
+          >
+              <div className="modal-content promo-modal" onClick={(e)=>e.stopPropagation()}>
+              <button className="modal-close" onClick={() => setPromoModalIndex(null)}>
+                <i className="fas fa-times"></i>
+              </button>
+
+              <div
+                className="modal-promo-figure"
+                onWheel={(e) => {
+                  // Allow wheel zoom only for physical mouse wheel (deltaMode === 1)
+                  // This prevents many trackpad two-finger pinch/gesture events from zooming.
+                  if (e.deltaMode !== 1) return;
+                  e.preventDefault();
+                  const step = 0.05;
+                  if (e.deltaY > 0) {
+                    setPromoZoom((z) => Math.max(0.5, +(z - step).toFixed(2)));
+                  } else {
+                    setPromoZoom((z) => Math.min(3, +(z + step).toFixed(2)));
+                  }
+                }}
+                onDoubleClick={(e) => {
+                  const img = promoImgRef.current;
+                  if (img) {
+                    const rect = img.getBoundingClientRect();
+                    const x = ((e.clientX - rect.left) / rect.width) * 100;
+                    const y = ((e.clientY - rect.top) / rect.height) * 100;
+                    const origin = `${x}% ${y}%`;
+                    setPromoOrigin(origin);
+                  }
+                  setPromoZoom((z) => (z === 1 ? 2 : 1));
+                }}
+                onTouchEnd={(e) => {
+                  const now = Date.now();
+                  const touch = e.changedTouches && e.changedTouches[0];
+                  if (now - lastTapRef.current < 300) {
+                    if (touch && promoImgRef.current) {
+                      const rect = promoImgRef.current.getBoundingClientRect();
+                      const x = ((touch.clientX - rect.left) / rect.width) * 100;
+                      const y = ((touch.clientY - rect.top) / rect.height) * 100;
+                      setPromoOrigin(`${x}% ${y}%`);
+                    }
+                    setPromoZoom((z) => (z === 1 ? 2 : 1));
+                    lastTapRef.current = 0;
+                  } else {
+                    lastTapRef.current = now;
+                  }
+                }}
+              >
+                <img
+                  ref={promoImgRef}
+                  src={promoImages[promoModalIndex]}
+                  alt={`Promo ${promoModalIndex+1}`}
+                  className="modal-promo-img"
+                  style={{ transform: `scale(${promoZoom})`, transformOrigin: promoOrigin }}
+                  onError={(e)=>{e.target.style.background='#eee'; e.target.src=''}}
+                />
+              </div>
+
+              <div className="modal-promo-actions">
+                <button className="btn-primary" onClick={() => navigate(inscriptionLink)}>Souscrire</button>
+              </div>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Secteurs d'activité */}
@@ -404,9 +589,6 @@ export default function Home() {
                   <button className="btn-primary" onClick={() => navigate(p.link)}>
                     <i className="fas fa-info-circle"></i> En savoir plus
                   </button>
-                  <button className="btn-secondary" onClick={() => navigate(p.link)}>
-                    <i className="fas fa-arrow-right"></i> Découvrir
-                  </button>
                 </div>
               </div>
             </div>
@@ -416,71 +598,44 @@ export default function Home() {
 
       {/* Devenir vendeur */}
       <section className="seller">
-        <img src="/images/vendeur/vendeur.jpg" alt="Devenir vendeur" className="seller-bg" />
+        <img src="/images/vendeur/vendeur.png" alt="Devenir vendeur" className="seller-bg" />
         <div className="seller-overlay" />
         <div className="seller-content">
          
-          <button className="btn-primary" onClick={() => navigate('/contact')}>
+          <button className="btn-primary" onClick={() => navigate('/devenir-vendeur')}>
             Devenir vendeur
           </button>
         </div>
       </section>
 
-      {/* Formations */}
-<section id="formations" className="formations">
-  <div className="section-header">
-    <h2>Formations professionnelles</h2>
-    <p>Développez vos compétences avec nos experts</p>
-  </div>
-  <div className="formations-horizontal">
-    <div className="card formation-card">
-      <img src="/images/formations/etudiants.jpg" alt="Étudiants" className="formation-img" />
-      <div className="formation-icon"></div>
-      <h3>Étudiants</h3>
-      <p>Parcours pratiques, projets guidés, mise en situation pour accélérer votre employabilité...</p>
-      <ul className="formation-list">
-        <li><i className="fas fa-check"></i> Projets réels</li>
-        <li><i className="fas fa-check"></i> Mentorat individuel</li>
-        <li><i className="fas fa-check"></i> Certification reconnue</li>
-      </ul>
-      <button className="btn-primary" onClick={() => navigate('/formations/etudiant')}>
-        En savoir plus
-      </button>
-    </div>
+      {/* Geovision */}
+      <section id="geovision" className="geovision">
+        <div className="section-header">
+          <h2>GROUPE ISD AFRIK (TOGO - BENIN - NIGER - Côte D'Ivoire - Burkina Faso) Partenaire Officiel de GeoVision</h2>
+          <p>Solutions de Vidéo Surveillance (Camera, écran, controle d'acces, VMS, PoE, accessoires et plus.)</p>
+        </div>
+        <div className="geovision-grid">
+          {geovisionLoading && (
+            <div className="geovision-empty">
+              <p>Chargement des produits...</p>
+            </div>
+          )}
+          {!geovisionLoading && geovisionProducts.length === 0 && (
+            <div className="geovision-empty">
+              <p>Aucun produit Geovision pour le moment.</p>
+            </div>
+          )}
+          {!geovisionLoading && geovisionProducts.map((p) => {
+            const imageUrl = p.image_url || p.images?.[0]?.url || (p.images?.[0]?.path ? `/storage/${p.images[0].path}` : "/images/geovision/cam1.png");
+            return <ProduitCard key={p.id_produit || p.id} produit={{ ...p, image_url: imageUrl }} />;
+          })}
+        </div>
+        <div className="geovision-actions">
+          <button className="btn-secondary" onClick={() => navigate("/geovision")}>Voir tout Geovision</button>
+        </div>
+      </section>
 
-    <div className="card formation-card">
-      <img src="/images/formations/particuliers.jpg" alt="Particuliers" className="formation-img" />
-      <div className="formation-icon"></div>
-      <h3>Professionnels</h3>
-      <p>Modules flexibles, accompagnement personnalisé, certification et suivi pour booster votre carrière...</p>
-      <ul className="formation-list">
-        <li><i className="fas fa-check"></i> Horaires flexibles</li>
-        <li><i className="fas fa-check"></i> Suivi personnalisé</li>
-        <li><i className="fas fa-check"></i> Mise en pratique</li>
-      </ul>
-      <button className="btn-primary" onClick={() => navigate('/formations/particulier')}>
-        En savoir plus
-      </button>
-    </div>
-
-    <div className="card formation-card">
-      <img src="/images/formations/entreprises.jpg" alt="Entreprises" className="formation-img" />
-      <div className="formation-icon"></div>
-      <h3>Entreprises</h3>
-      <p>Solutions sur mesure pour la montée en compétences de vos équipes...</p>
-      <ul className="formation-list">
-        <li><i className="fas fa-check"></i> Formation sur site</li>
-        <li><i className="fas fa-check"></i> Programmes adaptés</li>
-        <li><i className="fas fa-check"></i> Suivi post-formation</li>
-      </ul>
-      <button className="btn-primary" onClick={() => navigate('/formations/entreprise')}>
-        En savoir plus
-      </button>
-    </div>
-  </div>
-</section>
-
-      {/* ✅ MODIFIÉ : Avis clients avec bouton pour laisser un avis */}
+      {/* MODIFIÉ : Avis clients avec bouton pour laisser un avis */}
       <section className="testimonials">
         <div className="section-header">
           <h2>Ce que disent nos clients</h2>
@@ -507,60 +662,88 @@ export default function Home() {
           ))}
         </div>
 
-        {/* ✅ NOUVEAU : Bouton pour laisser un avis */}
+        {/* NOUVEAU : Bouton pour laisser un avis */}
         <div className="add-review-section">
           <button className="btn-primary" onClick={() => setShowReviewForm(!showReviewForm)}>
             <i className="fas fa-pen"></i> Laisser un avis
           </button>
 
-          {/* Formulaire d'avis */}
+          {/* Formulaire d'avis (modal amélioré) */}
           {showReviewForm && (
-            <div className="modal-overlay" onClick={(e) => { if(e.target === e.currentTarget) setShowReviewForm(false); }}>
-              <div className="modal-content">
-                <button className="modal-close" onClick={() => setShowReviewForm(false)}>
-                  <i className="fas fa-times"></i>
-                </button>
+            <div
+              className="modal-overlay"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="review-title"
+              tabIndex={-1}
+              onKeyDown={(e) => { if (e.key === 'Escape') setShowReviewForm(false); }}
+              onClick={(e) => { if (e.target === e.currentTarget) setShowReviewForm(false); }}
+            >
+              <div className="modal-content review-modal" onClick={(e) => e.stopPropagation()} role="document">
+                <div className="modal-header">
+                  <h3 id="review-title">Partagez votre expérience</h3>
+                  <button className="modal-close" aria-label="Fermer" onClick={() => setShowReviewForm(false)}>
+                    <i className="fas fa-times"></i>
+                  </button>
+                </div>
+
                 <form className="review-form" onSubmit={handleReviewSubmit}>
-                  <h3>Partagez votre expérience</h3>
                   <div className="form-row">
+                    <label className="visually-hidden" htmlFor="rev-name">Votre nom</label>
                     <input
+                      id="rev-name"
                       type="text"
                       placeholder="Votre nom *"
                       required
                       value={reviewData.name}
-                      onChange={(e) => setReviewData({...reviewData, name: e.target.value})}
+                      onChange={(e) => setReviewData({ ...reviewData, name: e.target.value })}
                     />
+
+                    <label className="visually-hidden" htmlFor="rev-role">Votre fonction</label>
                     <input
+                      id="rev-role"
                       type="text"
                       placeholder="Votre fonction *"
                       required
                       value={reviewData.role}
-                      onChange={(e) => setReviewData({...reviewData, role: e.target.value})}
+                      onChange={(e) => setReviewData({ ...reviewData, role: e.target.value })}
                     />
                   </div>
+
+                  <label className="visually-hidden" htmlFor="rev-company">Votre entreprise</label>
                   <input
+                    id="rev-company"
                     type="text"
                     placeholder="Votre entreprise"
                     value={reviewData.company}
-                    onChange={(e) => setReviewData({...reviewData, company: e.target.value})}
+                    onChange={(e) => setReviewData({ ...reviewData, company: e.target.value })}
                   />
+
+                  <label className="visually-hidden" htmlFor="rev-text">Votre avis</label>
                   <textarea
+                    id="rev-text"
                     placeholder="Votre avis *"
                     required
                     rows="5"
                     value={reviewData.text}
-                    onChange={(e) => setReviewData({...reviewData, text: e.target.value})}
+                    onChange={(e) => setReviewData({ ...reviewData, text: e.target.value })}
                   />
-                  <div className="rating-select">
+
+                  <div className="rating-select" aria-label="Note">
                     <label>Note :</label>
                     {[1, 2, 3, 4, 5].map((star) => (
                       <i
                         key={star}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`${star} étoile${star > 1 ? 's' : ''}`}
                         className={`fas fa-star ${star <= reviewData.rating ? 'filled' : ''}`}
-                        onClick={() => setReviewData({...reviewData, rating: star})}
+                        onClick={() => setReviewData({ ...reviewData, rating: star })}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setReviewData({ ...reviewData, rating: star }); }}
                       />
                     ))}
                   </div>
+
                   <div className="form-actions">
                     <button type="button" className="btn-secondary" onClick={() => setShowReviewForm(false)}>
                       Annuler

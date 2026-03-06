@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import ProduitCard from "./ProduitCard";
-import { getProduits, getProduitsVedette, getProduitsNouveaux, getProduitsPromo } from "../services/produitService";
+import { getProduits, getProduitsVedette, getProduitsNouveaux, getProduitsPromo } from "../services/ProduitService";
 import "../styles/produitlist.css";
 
 /**

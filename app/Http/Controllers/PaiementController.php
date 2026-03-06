@@ -14,6 +14,18 @@ use FedaPay\Error\Base as FedaPayError;
 class PaiementController extends Controller
 {
     /**
+     * GET /api/admin/paiements — Liste tous les paiements (admin)
+     */
+    public function adminIndex(Request $request)
+    {
+        $paiements = Paiement::with(['formation', 'utilisateur'])
+            ->orderByDesc('date_paiement')
+            ->get();
+
+        return response()->json($paiements);
+    }
+
+    /**
      * Initier un paiement pour une formation
      */
     public function payFormation(Request $request, $idFormation)

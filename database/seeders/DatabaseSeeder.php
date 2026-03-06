@@ -13,7 +13,9 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             UtilisateurSeeder::class,
-            TestWorkflowSeeder::class, // ⚡ ajoute ton seeder de test ici
+            TestWorkflowSeeder::class,
+            ProduitSeeder::class, // Ajout du seeder produits
+            ProduitDemoSeeder::class, // Ajout du seeder produits de démo
         ]);
     }
 }

@@ -1,3 +1,130 @@
+.review-form {
+  /* ...autres règles... */
+}
+.review-form h3 {
+  margin-bottom: 1.1rem;
+}
+.review-form .form-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.review-form input,
+.review-form textarea,
+.review-form select {
+  margin-bottom: 1rem;
+}
+.review-form textarea {
+  resize: vertical;
+}
+.review-form .rating-select {
+  margin-bottom: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+.review-form .form-actions {
+  display: flex;
+  gap: 1.1rem;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+}
+/* Formulaire d'avis modale : suppression des marges/paddings extérieurs, adaptation modale */
+.review-form {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+.review-form .form-row,
+.review-form .form-actions {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.review-form input,
+.review-form textarea,
+.review-form select {
+  box-sizing: border-box;
+}
+
+/* Modale : pas de scroll horizontal */
+.modal, .modal-content {
+  overflow-x: hidden !important;
+}
+/* Modal overlay & dialog improvements for review form */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 60;
+  padding: 20px;
+}
+.modal-overlay:focus { outline: none; }
+
+.modal-content {
+  background: #fff;
+  max-width: 760px;
+  width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 30px 80px rgba(12,18,35,0.4);
+  padding: 20px 22px;
+  position: relative;
+}
+
+/* Harmonise les modals admin avec le style global des modals */
+.admin-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 60;
+  padding: 20px;
+}
+.admin-modal-overlay:focus { outline: none; }
+
+.admin-modal {
+  background: #fff;
+  max-width: 760px;
+  width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 30px 80px rgba(12,18,35,0.4);
+  padding: 20px 22px;
+  position: relative;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.modal-header h3 { margin: 0; font-size: 1.25rem; }
+.modal-close { background: transparent; border: none; font-size: 1.1rem; cursor: pointer; }
+
+.review-form { display: flex; flex-direction: column; gap: 12px; }
+.review-form .form-row { display: flex; gap: 12px; }
+.review-form input, .review-form textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #e5e7eb; font-size: 0.98rem; }
+.review-form textarea { min-height: 120px; resize: vertical; }
+.review-form .rating-select { display: flex; align-items: center; gap: 10px; }
+.review-form .rating-select .fa-star { cursor: pointer; color: #d1d5db; }
+.review-form .rating-select .fa-star.filled { color: #f59e0b; }
+.review-form .form-actions { display:flex; gap: 12px; justify-content: flex-end; margin-top: 6px; }
+
+/* Visually hidden (accessible labels) */
+.visually-hidden { position: absolute !important; height: 1px; width: 1px; overflow: hidden; clip: rect(1px, 1px, 1px, 1px); white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .review-form .form-row { flex-direction: column; }
+  .modal-content { padding: 16px; }
+}
 /* ===========================
    HOME PAGE ONLY - CSS ISOLÉ
 =========================== */
@@ -21,6 +148,12 @@ html, body, #app {
   padding: 0;
   width: 100%;
   overflow-x: hidden;
+}
+
+/* Quand une modal est ouverte, bloquer le scroll global */
+body.modal-open {
+  overflow: hidden !important;
+  height: 100% !important;
 }
 
 /* Espacement uniforme entre chaque section */
@@ -85,7 +218,6 @@ html, body, #app {
 }
 
 .home .btn-primary:hover {
-  transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(23, 34, 67, 0.4);
 }
 
@@ -96,7 +228,6 @@ html, body, #app {
 }
 
 .home .btn-secondary:hover {
-  transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(251, 156, 8, 0.4);
 }
 
@@ -259,6 +390,316 @@ html, body, #app {
 }
 
 /* ===========================
+   CONTACT PAGE
+=========================== */
+.home.contact-page .contact-hero {
+  position: relative;
+  padding: 90px 20px 70px;
+  background: radial-gradient(circle at 20% 20%, rgba(251,156,8,0.18), transparent 45%),
+              linear-gradient(135deg, #f8fafc 0%, #eef2f7 100%);
+  overflow: hidden;
+}
+.home.contact-page .contact-hero::after {
+  content: '';
+  position: absolute;
+  right: -120px;
+  top: -120px;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(23,34,67,0.2), transparent 65%);
+  border-radius: 50%;
+}
+.home.contact-page .contact-hero-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+.home.contact-page .contact-hero-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.home.contact-page .contact-content {
+  padding: 70px 20px 90px;
+}
+.home.contact-page .contact-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(260px, 380px) 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.home.contact-page .contact-cards {
+  display: grid;
+  gap: 18px;
+}
+.home.contact-page .contact-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 10px 28px rgba(12,18,35,0.08);
+  border: 1px solid rgba(15,23,42,0.06);
+}
+.home.contact-page .contact-card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(251,156,8,0.2), rgba(23,34,67,0.1));
+  color: #172243;
+  margin-bottom: 12px;
+}
+.home.contact-page .contact-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+}
+.home.contact-page .contact-card p {
+  margin: 0 0 6px;
+  color: #111827;
+  font-weight: 600;
+}
+.home.contact-page .contact-card span {
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+.home.contact-page .contact-form-card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 18px 40px rgba(12,18,35,0.12);
+  border: 1px solid rgba(15,23,42,0.08);
+}
+.home.contact-page .contact-form-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.4rem;
+}
+.home.contact-page .contact-form-subtitle {
+  margin: 0 0 20px;
+  color: #6b7280;
+}
+.home.contact-page .contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.home.contact-page .contact-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.home.contact-page .contact-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.home.contact-page .contact-field label {
+  font-weight: 600;
+  color: #111827;
+}
+.home.contact-page .contact-field input,
+.home.contact-page .contact-field textarea {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 1rem;
+  background: #f9fafb;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.home.contact-page .contact-field input:focus,
+.home.contact-page .contact-field textarea:focus {
+  outline: none;
+  border-color: #fb9c08;
+  box-shadow: 0 0 0 3px rgba(251,156,8,0.2);
+  background: #fff;
+}
+.home.contact-page .contact-form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 980px) {
+  .home.contact-page .contact-grid {
+    grid-template-columns: 1fr;
+  }
+  .home.contact-page .contact-hero {
+    padding-top: 70px;
+  }
+}
+@media (max-width: 720px) {
+  .home.contact-page .contact-form-row {
+    grid-template-columns: 1fr;
+  }
+  .home.contact-page .contact-form-card {
+    padding: 22px;
+  }
+}
+
+/* ===========================
+   PROJETS PAGE
+=========================== */
+.home.projets-page .projets-hero {
+  position: relative;
+  padding: 90px 20px 70px;
+  background: radial-gradient(circle at 15% 25%, rgba(23,34,67,0.18), transparent 45%),
+              linear-gradient(135deg, #f7f9fc 0%, #eef2f7 100%);
+  overflow: hidden;
+}
+.home.projets-page .projets-hero::after {
+  content: '';
+  position: absolute;
+  left: -140px;
+  bottom: -140px;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(251,156,8,0.2), transparent 65%);
+  border-radius: 50%;
+}
+.home.projets-page .projets-hero-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+.home.projets-page .projets-hero-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.home.projets-page .projets-steps {
+  padding: 70px 20px 40px;
+}
+.home.projets-page .projets-steps-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.home.projets-page .projets-step-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 14px 36px rgba(12,18,35,0.08);
+  border: 1px solid rgba(15,23,42,0.06);
+  position: relative;
+  overflow: hidden;
+}
+.home.projets-page .projets-step-card::after {
+  content: '';
+  position: absolute;
+  right: -40px;
+  top: -40px;
+  width: 120px;
+  height: 120px;
+  background: radial-gradient(circle, rgba(251,156,8,0.18), transparent 70%);
+  border-radius: 50%;
+}
+.home.projets-page .projets-step-index {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fb9c08;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+.home.projets-page .projets-step-card h3 {
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+  color: #111827;
+}
+.home.projets-page .projets-step-card p {
+  margin: 0;
+  color: #6b7280;
+  line-height: 1.6;
+}
+
+.home.projets-page .projets-domains {
+  padding: 30px 20px 90px;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 28px;
+}
+.home.projets-page .projets-domains-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 26px;
+  box-shadow: 0 14px 36px rgba(12,18,35,0.08);
+  border: 1px solid rgba(15,23,42,0.06);
+}
+.home.projets-page .projets-domains-card h3 {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+}
+.home.projets-page .projets-domains-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.home.projets-page .projets-domains-card li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: #4b5563;
+}
+.home.projets-page .projets-domain-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #172243;
+  margin-top: 7px;
+}
+.home.projets-page .projets-domains-highlight {
+  background: linear-gradient(135deg, rgba(23,34,67,0.92), rgba(13,21,41,0.98));
+  color: #fff;
+  border-radius: 18px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 18px 40px rgba(12,18,35,0.2);
+}
+.home.projets-page .projets-domains-highlight h4 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.home.projets-page .projets-domains-highlight p {
+  margin: 0;
+  opacity: 0.9;
+  line-height: 1.6;
+}
+
+@media (max-width: 980px) {
+  .home.projets-page .projets-steps-grid {
+    grid-template-columns: 1fr;
+  }
+  .home.projets-page .projets-domains {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .home.projets-page .projets-hero {
+    padding-top: 70px;
+  }
+}
+
+/* ===========================
    POURQUOI NOUS CHOISIR
 =========================== */
 .home .why-visual {
@@ -283,7 +724,6 @@ html, body, #app {
 }
 
 .home .why-visual .card:hover {
-  transform: translateY(-10px);
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
 }
 
@@ -339,6 +779,12 @@ html, body, #app {
 =========================== */
 .home .offers {
   background: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* centre verticalement le contenu de la section */
+  align-items: center;     /* centre horizontalement */
+  min-height: 420px;      /* hauteur minimale pour permettre centrage vertical */
+  padding: 40px 20px;     /* ajuster l'espacement spécifique à cette section */
 }
 
 .home .offers .cards {
@@ -346,7 +792,30 @@ html, body, #app {
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 35px;
   max-width: 1400px;
-  margin: 0 auto;
+  margin-top: 24px;
+
+}
+
+/* ===========================
+   PROMOTIONS SECTION - Vertical centering header
+=========================== */
+.home .promotions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* centre verticalement le contenu de la section */
+  align-items: center;     /* centre horizontalement */
+  min-height: 420px;      /* ajuste la hauteur minimale pour le centrage */
+  padding: 40px 20px;     /* réduit le padding vertical par défaut pour cette section */
+}
+
+.home .promotions .promo-gallery {
+  width: 100%;
+  max-width: 1200px;
+  margin-top: 24px;
+}
+
+.home .promotions .promo-gallery-actions {
+  margin-top: 20px;
 }
 
 .home .offer-card {
@@ -359,7 +828,6 @@ html, body, #app {
 }
 
 .home .offer-card:hover {
-  transform: translateY(-12px);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
 }
 
@@ -459,6 +927,13 @@ html, body, #app {
   font-size: 1.1rem;
 }
 
+/* Specific spacing for Promotions headers (page and section) */
+.home .promotions .section-header,
+.promotions-page .section-header {
+  margin: 6px;
+  padding: 20px;
+}
+
 /* Cartes horizontales centrées */
 .home .promotions .cards {
   display: flex;
@@ -479,10 +954,6 @@ html, body, #app {
   min-width: 240px;
   max-width: 280px;
   transition: all 0.4s;
-}
-
-.home .promo-card:hover {
-  transform: translateY(-8px);
 }
 
 /* Badge */
@@ -562,7 +1033,6 @@ html, body, #app {
 
 .home .sector-card:hover {
   border-color: #fb9c08;
-  transform: translateY(-8px);
   box-shadow: 0 15px 40px rgba(251, 156, 8, 0.2);
 }
 
@@ -638,7 +1108,6 @@ html, body, #app {
 }
 
 .home .product-card:hover {
-  transform: translateY(-10px);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
 }
 
@@ -776,47 +1245,178 @@ html, body, #app {
   font-size: 1.3rem;
 }
 /* ===========================
-   FORMATIONS SECTION - 3 CARTES HORIZONTALES
+  FORMATIONS / GEOVISION - GRILLE 4 COLONNES RESPONSIVE
 =========================== */
 .home .formations {
   background: #f8f9fa;
   padding: 60px 20px;
 }
 
-.home .formations-horizontal {
+/* ===========================
+   GEOVISION SECTION
+=========================== */
+.home .geovision {
+  background: #f8fafc;
+}
+.home .geovision-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 22px;
+}
+.home .geovision-card {
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(12,18,35,0.08);
+  border: 1px solid rgba(15,23,42,0.06);
   display: flex;
-  justify-content: center;   /* centre les cartes */
-  gap: 30px;
-  flex-wrap: wrap;           /* permet retour à la ligne sur petit écran */
+  flex-direction: column;
+}
+.home .geovision-card-image {
+  height: 180px;
+  overflow: hidden;
+  background: #e5e7eb;
+}
+.home .geovision-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.home .geovision-card-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.home .geovision-card-body h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.home .geovision-card-body p {
+  margin: 0;
+  color: #6b7280;
+}
+.home .geovision-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 26px;
+}
+.home .geovision-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #6b7280;
+}
+
+/* ===========================
+   GEOVISION PAGES
+=========================== */
+.home.geovision-page .geovision-hero {
+  padding: 90px 20px 70px;
+  background: radial-gradient(circle at 20% 20%, rgba(251,156,8,0.16), transparent 45%),
+              linear-gradient(135deg, #f7f9fc 0%, #eef2f7 100%);
+}
+.home.geovision-page .geovision-hero-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  text-align: center;
+}
+.home.geovision-page .geovision-hero-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.home.geovision-page .geovision-categories {
+  padding: 60px 20px 90px;
+}
+.home.geovision-page .geovision-categories-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 22px;
+}
+
+.home.geovision-category-page .geovision-category-hero {
+  padding: 80px 20px 40px;
+  background: linear-gradient(135deg, #172243 0%, #0d1529 100%);
+  color: #fff;
+}
+.home.geovision-category-page .geovision-category-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.home.geovision-category-page .geovision-category-inner h2 {
+  margin: 0;
+  font-size: 2.2rem;
+}
+.home.geovision-category-page .geovision-category-inner p {
+  margin: 0;
+  color: rgba(255,255,255,0.8);
+}
+.home.geovision-category-page .geovision-category-inner .btn-secondary {
+  align-self: flex-start;
+}
+.home.geovision-category-page .geovision-category-products {
+  padding: 40px 20px 90px;
+}
+.home.geovision-category-page .geovision-products-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 22px;
+}
+
+.home .formations-horizontal {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* 4 cartes alignées sur desktop */
+  gap: 28px;
   max-width: 1400px;
   margin: 0 auto;
+  align-items: start;
 }
 
 .home .formation-card {
   background: #fff;
-  border-radius: 20px;
-  padding: 25px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
-  transition: all 0.4s;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  transition: all 0.35s;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  max-width: 350px;
-  text-align: center;
+  align-items: stretch;
+  width: 100%;
+  text-align: left;
 }
 
 .home .formation-card:hover {
-  transform: translateY(-10px);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
 }
 
 /* Image en haut de la carte */
 .home .formation-img {
   width: 100%;
-  height: 180px;
+  height: 160px;
   object-fit: cover;
-  border-radius: 15px;
-  margin-bottom: 20px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+
+/* For smaller screens, switch to 2 or 1 columns */
+@media (max-width: 1100px) {
+  .home .formations-horizontal { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .home .formations-horizontal { grid-template-columns: 1fr; }
+  .home .formation-card { text-align: center; align-items: center; }
 }
 
 .home .formation-icon {
@@ -884,7 +1484,6 @@ html, body, #app {
 }
 
 .home .testimonial-card-new:hover {
-  transform: translateY(-8px);
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
 }
 
@@ -1143,7 +1742,6 @@ html, body, #app {
 }
 
 .testimonial-card-new:hover {
-  transform: translateY(-8px);
   box-shadow: 0 15px 40px rgba(0,0,0,0.15);
 }
 
@@ -1325,38 +1923,38 @@ html, body, #app {
 }
 
 .form-actions button {
-  padding: 12px 30px;
-  border-radius: 8px;
+  min-width: 150px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 12px;
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
   border: none;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
 }
 
 .form-actions .btn-secondary {
-  background: transparent;
+  background: #f7f8fa;
   color: #172243;
-  border: 2px solid rgba(23,34,67,0.06);
-  padding: 12px 26px;
+  border: 1px solid rgba(23,34,67,0.12);
   border-radius: 12px;
   box-shadow: none;
   font-size: 1rem;
 }
 
 .form-actions .btn-secondary:hover {
-  background: rgba(23,34,67,0.06);
+  background: #edf0f4;
   color: #172243;
-  transform: translateY(-2px);
 }
 
 .form-actions .btn-primary {
   background: linear-gradient(135deg, #fb9c08 0%, #d87f06 100%);
   color: #fff;
-  padding: 12px 26px;
   border-radius: 12px;
   border: none;
   box-shadow: none;
@@ -1365,7 +1963,6 @@ html, body, #app {
 }
 
 .form-actions .btn-primary:hover {
-  transform: translateY(-3px);
   filter: brightness(0.98);
 }
 
@@ -1392,18 +1989,142 @@ html, body, #app {
   backdrop-filter: blur(4px);
 }
 
+/* Modales - variantes */
 .home .modal-content {
+  animation: modalSlideIn 0.25s ease-out;
+}
+
+.home .modal-content.review-modal {
   background: #fff;
-  border-radius: 20px;
-  padding: 40px;
-  max-width: 600px;
+  border-radius: 12px;
+  padding: 20px 22px;
+  max-width: 640px;
   width: 100%;
-  max-height: 90vh;
+  max-height: 88vh;
   overflow-y: auto;
   position: relative;
-  box-shadow: 0 25px 60px rgba(0,0,0,0.25);
-  animation: modalSlideIn 0.35s ease-out;
+  box-shadow: 0 20px 60px rgba(12,18,35,0.25);
 }
+
+.home .modal-content.promo-modal {
+  background: transparent;
+  border-radius: 12px;
+  padding: 0;
+  max-width: 92vw;
+  width: fit-content;
+  max-height: 92vh;
+  overflow: visible;
+  position: relative;
+  box-shadow: none;
+}
+
+.modal-promo-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+/* Promotions gallery specific */
+.promo-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; max-width: 1400px; margin:0 auto; }
+/* Promotions page specific layout */
+.promotions-page .promo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; max-width: 1400px; margin: 20px auto; }
+
+.modal-promo-figure {
+  width: fit-content;
+  height: fit-content;
+  max-width: 92vw;
+  max-height: 82vh;
+  margin: 0 auto;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border-radius: 8px;
+  padding: 0;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.modal-promo-figure::-webkit-scrollbar { display: none; }
+
+.modal-promo-img {
+  width: auto;
+  height: auto;
+  max-width: 92vw;
+  max-height: 82vh;
+  object-fit: contain;
+  display: block;
+  transition: transform 180ms ease;
+  transform-origin: center center;
+}
+
+.modal-promo-controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 12px;
+  align-items: center;
+}
+.modal-promo-controls .btn-secondary { padding: 10px 12px; border-radius: 8px; }
+.modal-promo-zoom { min-width: 64px; text-align: center; font-weight: 600; color: #172243; }
+
+@media (max-width: 640px) {
+  .home .modal-content.review-modal { max-width: 92vw; padding: 16px; }
+  .home .modal-content.promo-modal { max-width: 94vw; }
+  .modal-promo-figure { max-height: 60vh; }
+  .modal-promo-img { max-height: 60vh; }
+}
+.promo-image-card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 24px rgba(7,12,34,0.06); }
+.promo-instruction { grid-column: 1 / -1; text-align: center; color: #888; margin: 6px 0 12px; }
+.promo-image-item {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+}
+.promo-image {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+  border-radius: 12px;
+}
+.promo-gallery-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+/* Inline promo viewer (no overlay) */
+.inline-promo-viewer {
+  max-width: 920px;
+  margin: 20px auto 0;
+  padding: 8px;
+}
+.inline-promo-inner {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 8px 30px rgba(23,34,67,0.12);
+  text-align: center;
+}
+.inline-promo-img {
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: 8px;
+  display: block;
+  margin: 0 auto;
+}
+.promo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 26px; max-width: 1400px; margin: 0 auto; }
+.promo-card .card-image img{ height:220px; object-fit:cover; }
 
 @keyframes modalSlideIn {
   from { opacity: 0; transform: translateY(30px) scale(0.95); }
@@ -1426,6 +2147,7 @@ html, body, #app {
   font-size: 1.1rem;
   color: #333;
   transition: all 0.2s;
+  z-index: 20000; /* ensure close button stays above transformed image */
 }
 
 .home .modal-close:hover {
@@ -1444,38 +2166,42 @@ html, body, #app {
 }
 
 .home .modal-content .form-actions .btn-secondary {
-  padding: 12px 24px;
-  border-radius: 10px;
-  background: #f1f3f5;
-  color: #333;
-  border: none;
+  min-width: 150px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 12px;
+  background: #f7f8fa;
+  color: #172243;
+  border: 1px solid rgba(23,34,67,0.12);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .home .modal-content .form-actions .btn-secondary:hover {
-  background: #e9ecef;
+  background: #edf0f4;
 }
 
 .home .modal-content .form-actions .btn-primary {
-  padding: 12px 24px;
-  border-radius: 10px;
+  min-width: 150px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 12px;
   background: linear-gradient(135deg, #fb9c08, #d87f06);
   color: #fff;
   border: none;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(216,127,6,0.3);
+  box-shadow: none;
   transition: all 0.2s;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
 }
 
 .home .modal-content .form-actions .btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(216,127,6,0.5);
+  filter: brightness(0.98);
 }
 
 /* ===========================
@@ -1542,6 +2268,7 @@ html, body, #app {
   .home .offers .cards { grid-template-columns: repeat(2, 1fr); }
   .home .promotions .cards { gap: 20px; }
   .home .promo-card { min-width: 200px; max-width: 240px; }
+  .promo-image { height: 200px; }
   .home .sectors-grid { grid-template-columns: repeat(2, 1fr); }
   .home .products .cards { grid-template-columns: repeat(2, 1fr); }
   .home .testimonials-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1567,6 +2294,8 @@ html, body, #app {
   .home .offers .cards { grid-template-columns: 1fr; gap: 24px; }
   .home .promotions .cards { flex-direction: column; align-items: center; }
   .home .promo-card { min-width: 100%; max-width: 320px; }
+  .promo-gallery { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .promo-image { height: 170px; }
   .home .sectors-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
   .home .sector-card { padding: 24px 18px; }
   .home .products .cards { grid-template-columns: 1fr; }
@@ -1591,6 +2320,8 @@ html, body, #app {
   .home .section-header h2 { font-size: 1.5rem; }
   .home .section-header p { font-size: 0.9rem; }
   .home .why-visual .grid { grid-template-columns: 1fr; }
+  .promo-gallery { grid-template-columns: 1fr; }
+  .promo-image { height: 200px; }
   .home .sectors-grid { grid-template-columns: 1fr; }
   .home .sector-card .icon { font-size: 2.5rem; }
   .home .product-card .actions { flex-direction: column; }

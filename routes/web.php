@@ -1,25 +1,45 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\ForgotPasswordController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 
-// ✅ Reset password
-Route::get('/reset-password/{token}', [ForgotPasswordController::class, 'showResetForm'])
-    ->name('password.reset');
+// Serve la SPA React à la racine
+Route::view('/', 'app');
+
+// Endpoint de status pour vérification
+Route::get('/status', function () {
+    return response()->json([
+        'service' => 'ISD AFRIK Backend API',
+        'status' => 'ok',
+    ]);
+});
+
+// Catch-all : laisser la SPA gérer les routes front (ex: /produits, /produits/123)
+Route::view('/{any}', 'app')->where('any', '.*');
+
+// Route de développement pour servir l'application React depuis Blade
+Route::view('/app', 'app');
+Route::view('/app/{any}', 'app')->where('any', '.*');
+
+Route::get('/reset-password/{token}', function (Request $request, string $token) {
+    $frontendUrl = rtrim(env('FRONTEND_URL', 'http://localhost:5173'), '/');
+    $email = $request->query('email');
+
+    $target = $frontendUrl . '/reset-password/' . $token;
+
+    if ($email) {
+        $target .= '?email=' . urlencode($email);
+    }
+
+    return redirect()->away($target);
+})->name('password.reset');
 
 // ✅ Route de test pour vérifier la session utilisateur
 Route::get('/test-user', function () {
     return auth()->check() ? auth()->user()->getUserName() : 'Aucun utilisateur connecté';
 });
-
-// ✅ Catch-all vers React, mais seulement après toutes les autres routes
-Route::get('/{any}', function () {
-    return view('app');
-})->where('any', '^(?!api)(?!admin).*$');
-
-use Illuminate\Support\Facades\Auth;
-
 
 Route::post('/logout', function () {
     Auth::logout(); // ✅ déconnecte l'utilisateur

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { searchProduits } from "../services/produitService";
+import { searchProduits } from "../services/ProduitService";
 import ProduitCard from "../components/ProduitCard";
 import "../styles/produitrecherche.css";
 

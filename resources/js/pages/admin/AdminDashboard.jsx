@@ -1,68 +1,88 @@
-// // import React, { useEffect, useState } from "react";
-// import axios from "axios";
+import React, { useEffect, useState } from "react";
+import api from "../../axios";
 
-// function AdminDashboard() {
-//   const [stats, setStats] = useState(null);
-//   const [error, setError] = useState(null);
+export default function AdminDashboard() {
+	const [loading, setLoading] = useState(true);
+	const [stats, setStats] = useState({ produits: 0, formations: 0, utilisateurs: 0, paiements: 0 });
+	const [recentPaiements, setRecentPaiements] = useState([]);
+	const [error, setError] = useState("");
 
-//   useEffect(() => {
-//     console.log("🔄 AdminDashboard monté");
+	useEffect(() => {
+		let mounted = true;
+		async function loadStats() {
+			try {
+				const [produitsRes, formationsRes, usersRes, paiementsRes] = await Promise.allSettled([
+					api.get("/produits", { params: { par_page: 1 } }),
+					api.get("/formations"),
+					api.get("/utilisateurs"),
+					api.get("/admin/paiements"),
+				]);
 
-//     const token = localStorage.getItem("adminToken");
-//     console.log("📦 Token récupéré :", token);
+				if (mounted) {
+					setStats({
+						produits: produitsRes.status === "fulfilled" ? (produitsRes.value.data?.meta?.total ?? 0) : 0,
+						formations: formationsRes.status === "fulfilled" ? (Array.isArray(formationsRes.value.data) ? formationsRes.value.data.length : 0) : 0,
+						utilisateurs: usersRes.status === "fulfilled" ? (Array.isArray(usersRes.value.data) ? usersRes.value.data.length : 0) : 0,
+						paiements: paiementsRes.status === "fulfilled" ? (Array.isArray(paiementsRes.value.data) ? paiementsRes.value.data.length : 0) : 0,
+					});
+					if (paiementsRes.status === "fulfilled" && Array.isArray(paiementsRes.value.data)) {
+						setRecentPaiements(paiementsRes.value.data.slice(0, 5));
+					}
+				}
+			} catch (err) {
+				if (mounted) setError(err.response?.data?.message || "Impossible de charger les statistiques");
+			} finally {
+				if (mounted) setLoading(false);
+			}
+		}
+		loadStats();
+		return () => { mounted = false; };
+	}, []);
 
-//     if (!token) {
-//       setError("Veuillez vous reconnecter");
-//       return;
-//     }
+	const metrics = [
+		{ label: "Produits", value: stats.produits, hint: "Catalogue actif" },
+		{ label: "Formations", value: stats.formations, hint: "Disponibles" },
+		{ label: "Utilisateurs", value: stats.utilisateurs, hint: "Inscrits" },
+		{ label: "Paiements", value: stats.paiements, hint: "Transactions" },
+	];
 
-//     axios
-//       .get("http://localhost:8000/api/admin/dashboard", {
-//         headers: {
-//           Authorization: `Bearer ${token}`,
-//           Accept: "application/json",
-//         },
-//       })
-//       .then((res) => {
-//         console.log("✅ Réponse API reçue :", res.data);
-//         setStats(res.data);
-//       })
-//       .catch((err) => {
-//         console.error("❌ Erreur API :", err);
-//         if (err.response) {
-//           if (err.response.status === 401) {
-//             setError("Non authentifié. Veuillez vous reconnecter.");
-//           } else if (err.response.status === 403) {
-//             setError("Accès réservé aux administrateurs.");
-//           } else {
-//             setError(err.response.data.message || "Erreur API");
-//           }
-//         } else {
-//           setError("Impossible de contacter le serveur");
-//         }
-//       });
-//   }, []);
+	return (
+		<div>
+			{error && <div className="admin-card">{error}</div>}
+			{loading && <div className="admin-card">Chargement des donnees...</div>}
+			{!loading && (
+				<div className="admin-grid">
+					{metrics.map((item) => (
+						<div key={item.label} className="admin-card">
+							<h3>{item.label}</h3>
+							<div className="admin-metric">{item.value}</div>
+							<div className="admin-muted">{item.hint}</div>
+						</div>
+					))}
+				</div>
+			)}
 
-//   if (error) return <p className="text-red-600">{error}</p>;
-//   if (!stats) return <p>Chargement...</p>;
-
-//   return (
-//     <div className="p-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-//       {[
-//         { label: "Utilisateurs", value: stats.utilisateurs_total },
-//         { label: "Clients", value: stats.clients_total },
-//         { label: "Admins", value: stats.admins_total },
-//         { label: "Super Admins", value: stats.super_admins_total },
-//         { label: "Commandes", value: stats.commandes_total },
-//         { label: "Formations", value: stats.formations_total },
-//       ].map((item, index) => (
-//         <div key={index} className="bg-white shadow rounded p-4">
-//           <h2 className="text-lg font-bold">{item.label}</h2>
-//           <p>{item.value}</p>
-//         </div>
-//       ))}
-//     </div>
-//   );
-// }
-
-// export default AdminDashboard;
+			<div className="admin-section">
+				<div className="admin-card">
+					<h3>Derniers paiements</h3>
+					<table className="admin-table">
+						<thead>
+							<tr><th>Formation</th><th>Montant</th><th>Statut</th><th>Date</th></tr>
+						</thead>
+						<tbody>
+							{recentPaiements.length === 0 && <tr><td colSpan="4" className="admin-muted">Aucun paiement</td></tr>}
+							{recentPaiements.map((p) => (
+								<tr key={p.id_paiement || p.id}>
+									<td>{p.formation?.titre || "-"}</td>
+									<td>{Number(p.montant).toLocaleString()} XOF</td>
+									<td><span className={`admin-badge ${p.statut_paiement === "réussi" ? "admin-badge--success" : p.statut_paiement === "échoué" ? "admin-badge--danger" : ""}`}>{p.statut_paiement}</span></td>
+									<td className="admin-muted">{p.date_paiement ? new Date(p.date_paiement).toLocaleDateString("fr-FR") : "-"}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	);
+}

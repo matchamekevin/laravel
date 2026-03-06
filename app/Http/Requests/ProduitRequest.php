@@ -53,6 +53,7 @@ class ProduitRequest extends FormRequest
         'stock_alerte'       => 'nullable|integer|min:0',
         'statut'             => 'nullable|string|in:disponible,indisponible',
         'date_creation'      => 'nullable|date',
+        'id_categorie'       => 'required|integer|exists:categories_produits,id_categorie',
         'id_pays'            => 'required|integer|exists:pays,id_pays',
         'id_utilisateur'     => 'nullable|integer|exists:utilisateurs,id_utilisateur',
 

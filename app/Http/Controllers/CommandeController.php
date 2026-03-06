@@ -12,4 +12,16 @@ class CommandeController extends Controller
             'message' => 'Cette route est prête. La logique sera ajoutée dans le module commandes.'
         ]);
     }
+
+    /**
+     * GET /api/admin/commandes — Liste toutes les commandes (admin)
+     */
+    public function adminIndex()
+    {
+        $commandes = \App\Models\Commande::with(['utilisateur'])
+            ->orderByDesc('date_commande')
+            ->get();
+
+        return response()->json($commandes);
+    }
 }

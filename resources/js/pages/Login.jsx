@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import "../styles/login.css";
 
 export default function Login() {
@@ -86,60 +86,78 @@ export default function Login() {
   };
 
   return (
-    <div className="login-container">
-      <div className="login-box">
-        <h1 className="login-title">Connexion</h1>
+    <main className="login-page" role="main">
+      <div className="login-panel" aria-labelledby="login-heading">
+        <section className="login-box" aria-label="Formulaire de connexion">
+          <h1 id="login-heading" className="login-title">Connexion</h1>
+          <p className="login-subtitle">Accédez à votre espace en toute sécurité.</p>
 
-        {success && <div className="success-msg">✅ {success}</div>}
+          {success && <div className="success-msg">✅ {success}</div>}
 
-        <form onSubmit={handleSubmit} className="login-form">
-          <div className="input-group">
-            <i className="fas fa-envelope icon"></i>
-            <input
-              name="email"
-              type="email"
-              placeholder="Email"
-              value={formData.email}
-              onChange={handleChange}
-              className="input"
-              required
-            />
+          <form onSubmit={handleSubmit} className="login-form" noValidate>
+            <label className="sr-only" htmlFor="email">Email</label>
+            <div className="input-group">
+              <i className="fas fa-envelope icon" aria-hidden="true"></i>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="Email"
+                value={formData.email}
+                onChange={handleChange}
+                className="input"
+                required
+                aria-required="true"
+                aria-label="Email"
+              />
+            </div>
+
+            <label className="sr-only" htmlFor="mot_de_passe">Mot de passe</label>
+            <div className="input-group">
+              <i className="fas fa-lock icon" aria-hidden="true"></i>
+              <input
+                id="mot_de_passe"
+                type={showPassword ? "text" : "password"}
+                name="mot_de_passe"
+                placeholder="Mot de passe"
+                value={formData.mot_de_passe}
+                onChange={handleChange}
+                className="input"
+                required
+                aria-required="true"
+                aria-label="Mot de passe"
+              />
+              <button
+                type="button"
+                className="icon-button toggle-icon"
+                aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                <i className={`fas ${showPassword ? "fa-eye-slash" : "fa-eye"}`}></i>
+              </button>
+            </div>
+
+            <button type="submit" className="submit-btn">
+              <i className="fas fa-sign-in-alt" aria-hidden="true"></i>
+              <span>Se connecter</span>
+            </button>
+          </form>
+
+          <div className="forgot-row">
+            <a href="/forgot-password" className="forgot-link">Mot de passe oublié ?</a>
           </div>
 
-          <div className="input-group">
-            <i className="fas fa-lock icon"></i>
-            <input
-              type={showPassword ? "text" : "password"}
-              name="mot_de_passe"
-              placeholder="Mot de passe"
-              value={formData.mot_de_passe}
-              onChange={handleChange}
-              className="input"
-              required
-            />
-            <i
-              className={`fas ${showPassword ? "fa-eye-slash" : "fa-eye"} toggle-icon`}
-              onClick={() => setShowPassword(!showPassword)}
-            ></i>
+          <div className="register-row">
+            <Link to="/register" className="register-link">Créer un compte</Link>
           </div>
 
-          <button type="submit" className="submit-btn">
-            <i className="fas fa-sign-in-alt"></i> Se connecter
-          </button>
-        </form>
-
-        <div className="forgot-password">
-          <a href="/forgot-password" className="forgot-link">
-            <i className="fas fa-question-circle"></i> Mot de passe oublié ?
-          </a>
-        </div>
-
-        {error && (
-          <div className="error-msg">
-            ❌ {typeof error === "object" ? JSON.stringify(error) : error}
-          </div>
-        )}
+          {error && (
+            <div className="error-msg" role="alert">
+              ❌ {typeof error === "object" ? JSON.stringify(error) : error}
+            </div>
+          )}
+        </section>
       </div>
-    </div>
+    </main>
   );
 }

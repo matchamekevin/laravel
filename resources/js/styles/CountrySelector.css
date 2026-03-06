@@ -2,7 +2,7 @@
 .country-selector {
     position: relative;       /* Permet de positionner le dropdown par rapport à ce conteneur */
     width: auto;              /* largeur automatique pour éviter le wrapping */
-    min-width: 90px;
+    min-width: 115px;
     font-weight: 600;         /* Texte en gras */
     color: #fff;              /* Couleur du texte en blanc */
     font-size: 0.93rem;       /* Taille de police ajustée */
@@ -12,7 +12,7 @@
 .selected {
     background-color: #172243; /* fond du bouton sélectionné */
     color: #fff;
-    padding: 0.45rem 0.8rem;   /* Espacement interne légèrement plus large */
+    padding: 0.52rem 0.95rem;   /* Espacement interne légèrement plus large */
     border-radius: 8px;       /* Coins arrondis */
     display: flex;            /* Alignement horizontal des éléments */
     align-items: center;      /* Centrage vertical */
@@ -22,6 +22,7 @@
     height: 40px;            /* aligne la hauteur avec le header */
     box-sizing: border-box;
     white-space: nowrap;
+    gap: 0.5rem;
 }
 
 /* === Drapeau affiché dans la zone sélectionnée === */
@@ -29,12 +30,12 @@
     width: 26px;              /* Largeur du drapeau */
     height: 18px;             /* Hauteur du drapeau */
     object-fit: cover;        /* Ajuste l’image sans déformation */
-    margin-right: 0.6rem;     /* Espacement entre drapeau et texte */
+    margin-right: 0.35rem;     /* Espacement entre drapeau et texte */
 }
 
 /* === Flèche indiquant l’ouverture/fermeture du menu === */
 .arrow {
-    margin-left: 0.5rem;      /* Espacement entre texte et flèche */
+    margin-left: 0.25rem;      /* Espacement entre texte et flèche */
 }
 
 /* === Liste déroulante des pays === */
@@ -61,9 +62,9 @@
 .dropdown li {
     display: flex;            /* Alignement horizontal drapeau + texte */
     align-items: center;      /* Centrage vertical */
-    padding: 0.45rem 0.8rem;  /* Espacement interne */
-    padding-left: 0;         /* supprimer l'espace gauche */
+    padding: 0.5rem 0.9rem;  /* Espacement interne */
     cursor: pointer;          /* Curseur clic */
+    gap: 0.5rem;
 }
 
 /* === Effet hover sur les options === */

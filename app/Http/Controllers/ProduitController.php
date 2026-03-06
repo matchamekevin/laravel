@@ -32,6 +32,12 @@ class ProduitController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $excludeIds = $request->query('exclude_categorie_ids');
+        $excludeList = [];
+        if (is_string($excludeIds) && $excludeIds !== '') {
+            $excludeList = array_values(array_filter(array_map('intval', explode(',', $excludeIds))));
+        }
+
         $filters = [
             'id_pays'      => $request->query('id_pays'),
             'id_categorie' => $request->query('id_categorie'),
@@ -45,6 +51,7 @@ class ProduitController extends Controller
             'recherche'    => $request->query('q'),
             'tri'          => $request->query('tri', 'recent'),   // recent|prix_asc|prix_desc|populaire|note
             'par_page'     => $request->query('par_page', 12),
+            'exclude_categorie_ids' => $excludeList,
         ];
 
         $produits = $this->service->getCatalogue($filters);

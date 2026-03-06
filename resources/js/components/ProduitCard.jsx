@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import "../styles/produitcard.css";
 
-export default function ProduitCard({ produit }) {
+export default function ProduitCard({ produit, from }) {
   const [favori, setFavori] = useState(false);
   const [ajouteAuPanier, setAjouteAuPanier] = useState(false);
 
@@ -23,6 +23,9 @@ export default function ProduitCard({ produit }) {
   const reduction = produit.prix_promo
     ? Math.round(((produit.prix - produit.prix_promo) / produit.prix) * 100)
     : null;
+
+  const location = useLocation();
+  const back = from ?? (`${location.pathname}${location.search}` || "/produits");
 
   return (
     <div className={`pc-card ${produit.stock === 0 ? "pc-card--rupture" : ""}`}>
@@ -49,7 +52,7 @@ export default function ProduitCard({ produit }) {
       </button>
 
       {/* ── Image ──────────────────────────────────── */}
-      <Link to={`/produits/${produit.id_produit}`} className="pc-image-link">
+      <Link to={`/produits/${produit.id_produit}`} className="pc-image-link" state={{ from: back }}>
         <div className="pc-image-wrapper">
           <img
             src={produit.image_url || "/placeholder.png"}
@@ -69,7 +72,7 @@ export default function ProduitCard({ produit }) {
           <span className="pc-marque">{produit.marque}</span>
         )}
 
-        <Link to={`/produits/${produit.id_produit}`} className="pc-titre-link">
+        <Link to={`/produits/${produit.id_produit}`} className="pc-titre-link" state={{ from: back }}>
           <h3 className="pc-titre">{produit.titre}</h3>
         </Link>
 
@@ -114,7 +117,7 @@ export default function ProduitCard({ produit }) {
           {ajouteAuPanier ? "✅ Ajouté !" : "🛒 Ajouter au panier"}
         </button>
 
-        <Link to={`/produits/${produit.id_produit}`} className="pc-btn-detail">
+        <Link to={`/produits/${produit.id_produit}`} className="pc-btn-detail" state={{ from: back }}>
           Voir détails
         </Link>
       </div>

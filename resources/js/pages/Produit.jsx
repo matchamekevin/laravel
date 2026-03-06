@@ -5,8 +5,7 @@ import {
   getProduits,
   getCategories,
   getMarques,
-  searchProduits,
-} from "../services/produitService";
+} from "../services/ProduitService";
 import "../styles/produit.css";
 
 export default function Produits() {
@@ -15,6 +14,7 @@ export default function Produits() {
   // ── États ────────────────────────────────────────────
   const [produits,    setProduits]    = useState([]);
   const [categories,  setCategories]  = useState([]);
+  const [geovisionCategoryIds, setGeovisionCategoryIds] = useState([]);
   const [marques,     setMarques]     = useState([]);
   const [loading,     setLoading]     = useState(true);
   const [meta,        setMeta]        = useState(null);
@@ -27,6 +27,8 @@ export default function Produits() {
     marque:       searchParams.get("marque")       || "",
     prix_min:     searchParams.get("prix_min")     || "",
     prix_max:     searchParams.get("prix_max")     || "",
+    en_vedette:   searchParams.get("en_vedette")   || "",
+    est_nouveau:  searchParams.get("est_nouveau")  || "",
     en_promo:     searchParams.get("en_promo")     || "",
     tri:          searchParams.get("tri")          || "recent",
     page:         searchParams.get("page")         || 1,
@@ -35,7 +37,23 @@ export default function Produits() {
 
   // ── Chargement initial ───────────────────────────────
   useEffect(() => {
-    getCategories().then((r) => setCategories(r.data.data || []));
+    getCategories().then((r) => {
+      const cats = r.data?.data || r.data || [];
+      const geovision = cats.filter((c) => {
+        const segment = (c.segment || "").toLowerCase();
+        const image = (c.image || c.image_url || "").toLowerCase();
+        const slug = (c.slug || "").toLowerCase();
+        const name = (c.nom || "").toLowerCase();
+        return (
+          segment === "geovision" ||
+          image.includes("geovision") ||
+          slug.includes("geovision") ||
+          name.includes("geovision")
+        );
+      });
+      setGeovisionCategoryIds(geovision.map((c) => c.id_categorie).filter(Boolean));
+      setCategories(cats.filter((c) => !geovision.some((g) => g.id_categorie === c.id_categorie)));
+    });
     getMarques().then((r)    => setMarques(r.data.data    || []));
   }, []);
 
@@ -48,6 +66,9 @@ export default function Produits() {
         if (v !== "" && v !== null) params[k] = v;
       });
 
+      if (geovisionCategoryIds.length > 0) {
+        params.exclude_categorie_ids = geovisionCategoryIds.join(",");
+      }
       const res = await getProduits(params);
       setProduits(res.data.data  || []);
       setMeta(res.data.meta      || null);
@@ -56,7 +77,7 @@ export default function Produits() {
     } finally {
       setLoading(false);
     }
-  }, [filtres]);
+  }, [filtres, geovisionCategoryIds]);
 
   useEffect(() => {
     chargerProduits();
@@ -74,11 +95,11 @@ export default function Produits() {
 
   const resetFiltres = () =>
     setFiltres({ q: "", id_categorie: "", marque: "", prix_min: "",
-                 prix_max: "", en_promo: "", tri: "recent", page: 1, par_page: 12 });
+                 prix_max: "", en_vedette: "", est_nouveau: "", en_promo: "", tri: "recent", page: 1, par_page: 12 });
 
   const nbFiltresActifs = [
     filtres.id_categorie, filtres.marque, filtres.prix_min,
-    filtres.prix_max, filtres.en_promo,
+    filtres.prix_max, filtres.en_vedette, filtres.est_nouveau, filtres.en_promo,
   ].filter(Boolean).length;
 
   return (
@@ -109,6 +130,27 @@ export default function Produits() {
           </div>
         </div>
       </div>
+
+      {/* Catégories en en-tête */}
+      {categories.length > 0 && (
+        <div className="bp-category-bar">
+          <button
+            className={`bp-cat-chip ${!filtres.id_categorie ? "bp-cat-chip--active" : ""}`}
+            onClick={() => setFiltre("id_categorie", "")}
+          >
+            Toutes les catégories
+          </button>
+          {categories.map((cat) => (
+            <button
+              key={cat.id_categorie}
+              className={`bp-cat-chip ${filtres.id_categorie == cat.id_categorie ? "bp-cat-chip--active" : ""}`}
+              onClick={() => setFiltre("id_categorie", cat.id_categorie)}
+            >
+              {cat.nom}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* ══ CORPS PRINCIPAL ═══════════════════════════ */}
       <div className="bp-body">
@@ -188,6 +230,24 @@ export default function Produits() {
 
           {/* Promotions */}
           <div className="bp-filtre-bloc">
+            <label className="bp-promo-check" style={{ marginBottom: 10 }}>
+              <input
+                type="checkbox"
+                checked={filtres.en_vedette === "1"}
+                onChange={(e) => setFiltre("en_vedette", e.target.checked ? "1" : "")}
+              />
+              <span>⭐ Produits vedette</span>
+            </label>
+
+            <label className="bp-promo-check" style={{ marginBottom: 10 }}>
+              <input
+                type="checkbox"
+                checked={filtres.est_nouveau === "1"}
+                onChange={(e) => setFiltre("est_nouveau", e.target.checked ? "1" : "")}
+              />
+              <span>🆕 Nouveautés</span>
+            </label>
+
             <label className="bp-promo-check">
               <input
                 type="checkbox"
@@ -271,6 +331,18 @@ export default function Produits() {
                 <span className="bp-tag">
                   En promo
                   <button onClick={() => setFiltre("en_promo", "")}>✕</button>
+                </span>
+              )}
+              {filtres.en_vedette && (
+                <span className="bp-tag">
+                  Vedette
+                  <button onClick={() => setFiltre("en_vedette", "")}>✕</button>
+                </span>
+              )}
+              {filtres.est_nouveau && (
+                <span className="bp-tag">
+                  Nouveautés
+                  <button onClick={() => setFiltre("est_nouveau", "")}>✕</button>
                 </span>
               )}
             </div>

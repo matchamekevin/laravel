@@ -92,6 +92,19 @@ Route::middleware(['auth:sanctum', 'isAdmin'])->group(function () {
     Route::post('/categories-produits',               [CategorieProduitController::class, 'store']);
     Route::put('/categories-produits/{id}',           [CategorieProduitController::class, 'update']);
     Route::delete('/categories-produits/{id}',        [CategorieProduitController::class, 'destroy']);
+
+    // 👤 GESTION UTILISATEURS (admin)
+    Route::get('/utilisateurs',                      [UtilisateurController::class, 'index']);
+    Route::get('/utilisateurs/{id}',                 [UtilisateurController::class, 'show'])->where('id', '[0-9]+');
+    Route::put('/utilisateurs/{id}',                 [UtilisateurController::class, 'update'])->where('id', '[0-9]+');
+    Route::delete('/utilisateurs/{id}',              [UtilisateurController::class, 'destroy'])->where('id', '[0-9]+');
+    Route::patch('/utilisateurs/{id}/restore',       [UtilisateurController::class, 'restore'])->where('id', '[0-9]+');
+
+    // 💳 PAIEMENTS (admin lecture)
+    Route::get('/admin/paiements',                   [PaiementController::class, 'adminIndex']);
+
+    // 📦 COMMANDES (admin lecture)
+    Route::get('/admin/commandes',                   [CommandeController::class, 'adminIndex']);
 });
 
 // ======================================================
