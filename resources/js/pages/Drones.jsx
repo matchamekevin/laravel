@@ -1,14 +1,20 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import "../styles/drones.css";
+import usePageMeta from "../hooks/usePageMeta";
 
 export default function Drones() {
+  usePageMeta(
+    "Drones: fourniture et formation | Groupe ISD AFRIK",
+    "Fourniture de drones professionnels, formation au pilotage et accompagnement technique en Afrique de l'Ouest."
+  );
+
   return (
-    <div className="service-page drones-page">
+    <div className="service-page drones-page premium-page">
       <section className="service-hero">
         <div className="service-hero-content">
-          <h1>Formation sur Drones</h1>
-          <p>Apprenez à piloter et exploiter des drones professionnels</p>
+          <h1>Fourniture et formation sur drones</h1>
+          <p>Equipements professionnels et formation complete en pilotage de drones</p>
         </div>
       </section>
 
@@ -16,7 +22,8 @@ export default function Drones() {
         <section className="service-intro">
           <h2>Notre Expertise</h2>
           <p>
-            Nous formons particuliers et entreprises à l’utilisation des drones pour divers usages.
+            Le Groupe ISD AFRIK accompagne les particuliers, entreprises et institutions dans
+            le choix des drones, la formation des pilotes et la mise en exploitation.
           </p>
         </section>
 

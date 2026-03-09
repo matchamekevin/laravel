@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link, useLocation } from "react-router-dom";
-import { getProduit } from "../services/ProduitService";
+import { getProduit, getCategorie } from "../services/ProduitService";
 import "../styles/produitdetail.css";
 
 export default function ProduitDetail() {
@@ -13,6 +13,7 @@ export default function ProduitDetail() {
   const [ajouteAuPanier, setAjouteAuPanier] = useState(false);
   const [favori,        setFavori]        = useState(false);
   const [onglet,        setOnglet]        = useState("description");
+  const [categorieInfo, setCategorieInfo] = useState(null);
 
   useEffect(() => {
     setLoading(true);
@@ -26,6 +27,23 @@ export default function ProduitDetail() {
         setLoading(false);
       });
   }, [id]);
+
+  // Si le produit n'inclut pas l'objet categorie, tenter de le charger séparément
+  useEffect(() => {
+    let active = true;
+    if (produit && !produit.categorie && produit.id_categorie) {
+      getCategorie(produit.id_categorie)
+        .then((r) => {
+          if (!active) return;
+          const cat = r.data?.data || r.data || null;
+          setCategorieInfo(cat);
+        })
+        .catch(() => {
+          if (active) setCategorieInfo(null);
+        });
+    }
+    return () => { active = false; };
+  }, [produit]);
 
   const handlePanier = () => {
     setAjouteAuPanier(true);
@@ -65,6 +83,22 @@ export default function ProduitDetail() {
     ? produit.images.map((img) => img.url || img.path)
     : [produit.image_url || "/placeholder.png"];
 
+  const _catCheckSource = produit.categorie || categorieInfo || {};
+  const _catCheck = (
+    _catCheckSource.segment || _catCheckSource.slug || _catCheckSource.nom || produit.marque || ""
+  ).toString().toLowerCase();
+  const isGeovision = _catCheck.includes("geovision");
+
+  const categoryId = (produit.categorie?.id_categorie || categorieInfo?.id_categorie || produit.id_categorie);
+  const geovisionLink = categoryId ? `/geovision/categorie/${categoryId}/produits/${produit.id_produit || produit.id}` : "/geovision";
+
+  // Debug: afficher infos utiles en dev pour vérifier la détection
+  useEffect(() => {
+    if (!produit) return;
+    // eslint-disable-next-line no-console
+    console.debug("ProduitDetail: categorie embed:", produit.categorie, "fetched:", categorieInfo, "_catCheck:", _catCheck, "isGeovision:", isGeovision);
+  }, [produit, categorieInfo, _catCheck, isGeovision]);
+
   const prixFinal   = produit.prix_promo ?? produit.prix;
   const reduction   = produit.prix_promo
     ? Math.round(((produit.prix - produit.prix_promo) / produit.prix) * 100)
@@ -79,11 +113,17 @@ export default function ProduitDetail() {
           <Link to="/">Accueil</Link>
           <span>›</span>
           <Link to="/produits">Boutique</Link>
-          {produit.categorie && (
+          {isGeovision && (
             <>
               <span>›</span>
-              <Link to={`/produits?id_categorie=${produit.id_categorie}`}>
-                {produit.categorie.nom}
+              <Link to={geovisionLink}>Geovision</Link>
+            </>
+          )}
+          {(produit.categorie || categorieInfo) && (
+            <>
+              <span>›</span>
+              <Link to={`/produits?id_categorie=${(produit.categorie?.id_categorie || categorieInfo?.id_categorie || produit.id_categorie)}`}>
+                {(produit.categorie?.nom || categorieInfo?.nom)}
               </Link>
             </>
           )}

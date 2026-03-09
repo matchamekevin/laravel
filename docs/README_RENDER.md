@@ -63,7 +63,3 @@ Configurer le frontend (Vercel)
 Besoin d'aide pour l'un des points ci-dessus ? Je peux :
 - Ajuster `Dockerfile.prod` pour inclure S3 ou Redis si nécessaire.
 - Tester localement la build Docker (si vous voulez que je lance `docker build` ici).
-
-Besoin d'aide ? Je peux :
-- Générer une version Dockerfile plus « production ready » avec Nginx + PHP-FPM.
-- Pousser ces fichiers sur GitHub et configurer Render via `render.yaml` automatiquement (si vous me donnez accès au repo).

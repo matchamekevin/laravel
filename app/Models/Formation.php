@@ -26,6 +26,7 @@ class Formation extends Model
         'categorie',
         'date_debut',
         'places_disponibles',
+        'benefices',
         'id_pays',
     ];
 
@@ -33,6 +34,7 @@ class Formation extends Model
         'date_debut' => 'date',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'benefices' => 'json',
     ];
 
     /** Relations */

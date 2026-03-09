@@ -1,15 +1,21 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import "../styles/btp.css";
+import usePageMeta from "../hooks/usePageMeta";
 
 export default function Btp() {
+  usePageMeta(
+    "BTP et Industrie | Groupe ISD AFRIK",
+    "Solutions technologiques pour BTP et industrie: pilotage, securisation et digitalisation des operations terrain."
+  );
+
   return (
-    <div className="service-page btp-page">
+    <div className="service-page btp-page premium-page">
       {/* Hero Section */}
       <section className="service-hero">
         <div className="service-hero-content">
           <h1>Bâtiment & Travaux Publics</h1>
-          <p>Des solutions robustes et modernes pour vos projets de construction</p>
+          <p>Des solutions robustes pour digitaliser, securiser et piloter vos projets BTP et industriels</p>
         </div>
       </section>
 
@@ -19,7 +25,8 @@ export default function Btp() {
           <h2>Notre Expertise</h2>
           <p>
             Nous accompagnons les entreprises et institutions dans la réalisation de projets
-            de construction et d’infrastructure, en garantissant qualité, sécurité et respect des délais.
+            de construction et d'infrastructure, avec une approche orientee qualite,
+            securite et respect des delais.
           </p>
         </section>
 

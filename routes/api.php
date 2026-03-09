@@ -14,6 +14,7 @@ use App\Http\Controllers\FactureController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PaiementController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\RevendeurDemandeController;
 
 // ======================================================
 // 🏠 ROUTES DE TEST
@@ -188,3 +189,8 @@ Route::get('/newsletter',          [NewsletterController::class, 'index']);
 Route::get('/newsletter/{id}',     [NewsletterController::class, 'show']);
 Route::put('/newsletter/{id}',     [NewsletterController::class, 'update']);
 Route::delete('/newsletter/{id}',  [NewsletterController::class, 'destroy']);
+
+// ======================================================
+// 🤝 DEMANDES REVENDEURS
+// ======================================================
+Route::post('/revendeur-demandes', [RevendeurDemandeController::class, 'store']);

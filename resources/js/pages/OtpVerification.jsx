@@ -7,6 +7,8 @@ export default function OtpVerification() {
   const [code, setCode] = useState(""); // 🔹 champ OTP
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const [resendLoading, setResendLoading] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -51,6 +53,41 @@ export default function OtpVerification() {
     }
   };
 
+  const handleResend = async () => {
+    if (!user_id || resendCooldown > 0) return;
+    setError(null);
+    setSuccess(null);
+    setResendLoading(true);
+
+    try {
+      const res = await axios.post(`${API_BASE}/api/auth/resend-2fa`, { user_id }, { withCredentials: true });
+      setSuccess(res.data.message || 'Code renvoyé');
+
+      // Si en dev, afficher le code reçu dans la réponse
+      if (res.data.code) {
+        setSuccess((prev) => (prev ? prev + ` — code: ${res.data.code}` : `code: ${res.data.code}`));
+      }
+
+      // Activer cooldown de 30s
+      setResendCooldown(30);
+      const interval = setInterval(() => {
+        setResendCooldown((c) => {
+          if (c <= 1) {
+            clearInterval(interval);
+            return 0;
+          }
+          return c - 1;
+        });
+      }, 1000);
+
+    } catch (err) {
+      console.error('Erreur resend-2fa:', err.response?.data || err.message);
+      setError(err.response?.data?.message || 'Impossible de renvoyer le code');
+    } finally {
+      setResendLoading(false);
+    }
+  };
+
   return (
     // 🎯 WRAPPER D'ISOLATION AJOUTÉ ICI
     <div className="otp-page-wrapper">
@@ -79,6 +116,20 @@ export default function OtpVerification() {
               <i className="fas fa-check"></i> Vérifier
             </button>
           </form>
+          <div className="otp-resend">
+            <p className="otp-resend-text">Vous n'avez pas recu le code ?</p>
+            <button
+              type="button"
+              className="otp-resend-btn"
+              onClick={handleResend}
+              disabled={resendLoading || resendCooldown > 0}
+            >
+              <i className="fas fa-redo"></i>
+              {resendCooldown > 0
+                ? ` Renvoyer l'OTP (${resendCooldown}s)`
+                : " Renvoyer l'OTP"}
+            </button>
+          </div>
         </div>
       </div>
     </div>

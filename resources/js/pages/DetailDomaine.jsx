@@ -1,6 +1,8 @@
 import React from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { DETAIL_TYPES } from "../data/homeDetails";
+import usePageMeta from "../hooks/usePageMeta";
+import "../styles/why-cards-grid.css";
 
 export default function DetailDomaine() {
   const { type, slug } = useParams();
@@ -8,6 +10,11 @@ export default function DetailDomaine() {
 
   const group = DETAIL_TYPES[type];
   const item = group?.items?.[slug];
+
+  usePageMeta(
+    item ? `${item.title} | Groupe ISD AFRIK` : "Detail | Groupe ISD AFRIK",
+    item ? item.subtitle : "Decouvrez les details de cette offre du Groupe ISD AFRIK."
+  );
 
   if (!group || !item) {
     return (
@@ -33,61 +40,60 @@ export default function DetailDomaine() {
   }
 
   return (
-    <div className="bg-slate-50">
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="mb-5 text-sm text-slate-500 flex items-center gap-2">
-          <Link to="/" className="hover:text-slate-700">Accueil</Link>
+    <div className="why-detail-page">
+      <section className="why-detail-container">
+        <div className="why-detail-breadcrumb">
+          <Link to="/" data-discover="true">Accueil</Link>
           <span>/</span>
           <span>{group.label}</span>
         </div>
 
-        <div className="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
-          <div className="grid grid-cols-1 lg:grid-cols-2">
-            <div className="h-72 lg:h-full bg-slate-100">
-              <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
-            </div>
-            <div className="p-6 sm:p-8">
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#172243]">{item.title}</h1>
-              <p className="mt-3 text-slate-600 leading-relaxed">{item.subtitle}</p>
-
-              <div className="mt-6 space-y-2">
-                {item.highlights.map((point) => (
-                  <div key={point} className="flex items-start gap-3">
-                    <span className="mt-1 text-amber-500">-</span>
-                    <p className="text-slate-700">{point}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link
-                  to={item.ctaLink}
-                  className="inline-flex items-center justify-center px-5 py-3 rounded-lg bg-[#172243] text-white font-semibold hover:opacity-95"
-                >
-                  {item.ctaLabel}
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => navigate(-1)}
-                  className="inline-flex items-center justify-center px-5 py-3 rounded-lg bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200"
-                >
-                  Retour
-                </button>
-              </div>
-            </div>
+        <div className="why-detail-hero">
+          <div className="why-detail-hero-image">
+            <img src={item.image} alt={item.title} />
           </div>
+          <div className="why-detail-hero-content">
+            <h1>{item.title}</h1>
+            <p className="lead">{item.subtitle}</p>
 
-          <div className="border-t border-slate-200 p-6 sm:p-8">
-            <h2 className="text-xl font-semibold text-[#172243]">Ce qu'il faut savoir</h2>
-            <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-              {item.details.map((paragraph) => (
-                <p key={paragraph} className="text-slate-700 leading-relaxed bg-slate-50 rounded-lg p-4 border border-slate-200">
-                  {paragraph}
-                </p>
+            <div className="bullets">
+              {item.highlights.map((point) => (
+                <div key={point} className="bullet">{point}</div>
               ))}
+            </div>
+
+            <div className="why-detail-cta">
+              <Link
+                to={item.ctaLink}
+                className="why-detail-btn-primary"
+              >
+                {item.ctaLabel}
+              </Link>
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                className="why-detail-btn-secondary"
+              >
+                Retour
+              </button>
             </div>
           </div>
         </div>
+
+        <div className="why-detail-section">
+          <h2>Ce qu'il faut savoir</h2>
+          <div className="why-detail-grid-2">
+            {item.details.map((paragraph) => (
+              <div key={paragraph} className="why-detail-card">
+                <p>{paragraph}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <Link to="/" className="why-detail-back">
+          ← Retour à l'accueil
+        </Link>
       </section>
     </div>
   );

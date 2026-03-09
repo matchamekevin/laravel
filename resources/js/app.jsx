@@ -58,7 +58,6 @@ const Btp = lazy(() => import("./pages/Btp"));
 const MentionsLegales = lazy(() => import("./pages/MentionsLegales"));
 const Confidentialite = lazy(() => import("./pages/Confidentialite"));
 const Cgv = lazy(() => import("./pages/Cgv"));
-const Promotions = lazy(() => import("./pages/Promotions"));
 const Geovision = lazy(() => import("./pages/Geovision"));
 const GeovisionCategorie = lazy(() => import("./pages/GeovisionCategorie"));
 
@@ -67,6 +66,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import "../css/app.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "./i18n";
+import "./styles/marketing-premium.css";
 
 function App() {
     return (
@@ -113,9 +113,6 @@ function App() {
                     <Route path="/services/tpe" element={<Tpe />} />
                     <Route path="/services/drones" element={<Drones />} />
                     <Route path="/services/btp" element={<Btp />} />
-
-                    {/* Promotions */}
-                    <Route path="/promotions" element={<Promotions />} />
 
                     {/* Geovision */}
                     <Route path="/geovision" element={<Geovision />} />

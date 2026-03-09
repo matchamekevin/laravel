@@ -1,14 +1,20 @@
 import React from "react";
 import "../../js/styles/home.css";
+import usePageMeta from "../hooks/usePageMeta";
 
 export default function Contact() {
+    usePageMeta(
+        "Contact | Groupe ISD AFRIK",
+        "Contactez le Groupe ISD AFRIK pour vos besoins en solutions technologiques, securite electronique et transformation digitale."
+    );
+
     return (
-        <div className="home contact-page">
+        <div className="home contact-page premium-page">
             <section className="contact-hero">
                 <div className="contact-hero-inner">
                     <div className="section-header">
                         <h2>Contactez-nous</h2>
-                        <p>Parlons de votre projet. Nous repondons rapidement et clairement.</p>
+                        <p>Vous souhaitez en savoir plus sur nos solutions technologiques ? Notre equipe est a votre disposition.</p>
                     </div>
                     <div className="contact-hero-actions">
                         <button className="btn-primary">Prendre rendez-vous</button>
@@ -23,20 +29,20 @@ export default function Contact() {
                         <div className="contact-card">
                             <div className="contact-card-icon"><i className="fas fa-phone"></i></div>
                             <h3>Telephone</h3>
-                            <p>+225 00 00 00 00</p>
+                            <p>+228 70 73 83 19</p>
                             <span>Lu - Ve, 08:00 - 18:00</span>
                         </div>
                         <div className="contact-card">
                             <div className="contact-card-icon"><i className="fas fa-envelope"></i></div>
                             <h3>Email</h3>
-                            <p>contact@isdafrik.com</p>
+                            <p>info@groupeisdafrik.com</p>
                             <span>Support et demandes commerciales</span>
                         </div>
                         <div className="contact-card">
                             <div className="contact-card-icon"><i className="fas fa-map-marker-alt"></i></div>
-                            <h3>Adresse</h3>
-                            <p>Abidjan, Cote d'Ivoire</p>
-                            <span>Plateau - Boulevard principal</span>
+                            <h3>Presence regionale</h3>
+                            <p>Benin - Togo - Niger - Cote d'Ivoire - Burkina Faso</p>
+                            <span>Accompagnement de proximite en Afrique de l'Ouest</span>
                         </div>
                     </div>
 

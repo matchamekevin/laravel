@@ -1,0 +1,135 @@
+/* Grille de catégories Geovision
+   Usage: <div class="geovision-categories-grid"> ... </div>
+*/
+
+.geovision-categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.geovision-card {
+  position: relative;
+  background: linear-gradient(135deg, #ffffff, #f8fbff);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(23,34,67,0.08);
+  transition: all 0.32s cubic-bezier(0.23, 1, 0.32, 1);
+  cursor: pointer;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(23,34,67,0.06);
+}
+
+.geovision-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 14px 40px rgba(23,34,67,0.14);
+  border-color: rgba(251, 156, 8, 0.2);
+}
+
+/* Image container */
+.geovision-card-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  background: linear-gradient(135deg, #f0f4f9, #e8eef7);
+}
+
+.geovision-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.geovision-card:hover .geovision-card-image img {
+  transform: scale(1.08);
+}
+
+/* Body content */
+.geovision-card-body {
+  padding: 24px;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.geovision-card-body h3 {
+  margin: 0;
+  color: #172243;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.geovision-card-body p {
+  margin: 0;
+  color: #475569;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  flex-grow: 1;
+}
+
+.geovision-card-body .btn-primary {
+  margin-top: 12px;
+  align-self: flex-start;
+  padding: 8px 16px;
+  background: linear-gradient(90deg, #172243, #223058);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.geovision-card-body .btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(23,34,67,0.16);
+  background: linear-gradient(90deg, #fb9c08, #faa31a);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .geovision-categories-grid {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .geovision-categories-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  
+  .geovision-card-body {
+    padding: 16px;
+  }
+  
+  .geovision-card-body h3 {
+    font-size: 1rem;
+  }
+  
+  .geovision-card-image {
+    aspect-ratio: 3/2;
+  }
+}
+
+@media (max-width: 480px) {
+  .geovision-categories-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}

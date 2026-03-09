@@ -14,8 +14,10 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UtilisateurSeeder::class,
             TestWorkflowSeeder::class,
-            ProduitSeeder::class, // Ajout du seeder produits
-            ProduitDemoSeeder::class, // Ajout du seeder produits de démo
+            ProduitCoreOfferingsSeeder::class, // Catalogue recentré sur 3 offres coeur
+            FormationSeeder::class, // Ajout du seeder formations
+            ProduitDemoSeeder::class, // Ajout des produits de démonstration
+            CategorieProduitSeeder::class, // Ajout des catégories produits
         ]);
     }
 }

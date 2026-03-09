@@ -1,15 +1,21 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import "../styles/application.css";
+import usePageMeta from "../hooks/usePageMeta";
 
 export default function DeveloppementApplications() {
+  usePageMeta(
+    "Developpement d'applications | Groupe ISD AFRIK",
+    "Conception de sites web, applications mobiles et solutions cloud sur mesure pour entreprises et institutions."
+  );
+
   return (
-    <div className="service-page">
+    <div className="service-page premium-page">
       {/* Hero Section */}
       <section className="service-hero">
         <div className="service-hero-content">
           <h1>Développement d'Applications</h1>
-          <p>Solutions sur mesure pour transformer vos idées en applications performantes</p>
+          <p>Sites web, applications mobiles et solutions cloud pour accelerer votre transformation digitale</p>
         </div>
       </section>
 
@@ -20,9 +26,8 @@ export default function DeveloppementApplications() {
         <section className="service-intro">
           <h2>Notre Expertise en Développement</h2>
           <p>
-            Fort de plus de 10 ans d'expérience, le Groupe ISD AFRIK accompagne les entreprises 
-            dans la conception et le développement d'applications web et mobiles innovantes. 
-            Nos solutions sont pensées pour répondre aux besoins spécifiques de chaque client.
+            Le Groupe ISD AFRIK conçoit des applications metier robustes et evolutives,
+            adaptees aux besoins des entreprises et institutions en Afrique de l'Ouest.
           </p>
         </section>
 

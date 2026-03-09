@@ -1,419 +1,413 @@
-import React, { useEffect, useState, useCallback } from "react";
-import { useSearchParams } from "react-router-dom";
-import ProduitCard from "../components/ProduitCard";
-import {
-  getProduits,
-  getCategories,
-  getMarques,
-} from "../services/ProduitService";
+import React, { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { getCategories, getProduits } from "../services/ProduitService";
 import "../styles/produit.css";
 
-export default function Produits() {
-  const [searchParams, setSearchParams] = useSearchParams();
+const formatPrice = (value) => Number(value || 0).toLocaleString("fr-FR");
 
-  // ── États ────────────────────────────────────────────
-  const [produits,    setProduits]    = useState([]);
-  const [categories,  setCategories]  = useState([]);
-  const [geovisionCategoryIds, setGeovisionCategoryIds] = useState([]);
-  const [marques,     setMarques]     = useState([]);
-  const [loading,     setLoading]     = useState(true);
-  const [meta,        setMeta]        = useState(null);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+const statusLabel = (statut) => {
+  if (statut === "disponible") return "Neuf";
+  if (statut === "occasion") return "Occasion";
+  if (statut === "rupture") return "Rupture";
+  if (!statut) return "N/A";
+  return `${statut.charAt(0).toUpperCase()}${statut.slice(1)}`;
+};
 
-  // ── Filtres (lus depuis l'URL) ───────────────────────
-  const [filtres, setFiltres] = useState({
-    q:            searchParams.get("q")            || "",
-    id_categorie: searchParams.get("id_categorie") || "",
-    marque:       searchParams.get("marque")       || "",
-    prix_min:     searchParams.get("prix_min")     || "",
-    prix_max:     searchParams.get("prix_max")     || "",
-    en_vedette:   searchParams.get("en_vedette")   || "",
-    est_nouveau:  searchParams.get("est_nouveau")  || "",
-    en_promo:     searchParams.get("en_promo")     || "",
-    tri:          searchParams.get("tri")          || "recent",
-    page:         searchParams.get("page")         || 1,
-    par_page:     12,
-  });
+const statusClass = (statut) => {
+  if (statut === "occasion") return "pp-badge pp-badge--occasion";
+  if (statut === "rupture") return "pp-badge pp-badge--rupture";
+  return "pp-badge pp-badge--neuf";
+};
 
-  // ── Chargement initial ───────────────────────────────
-  useEffect(() => {
-    getCategories().then((r) => {
-      const cats = r.data?.data || r.data || [];
-      const geovision = cats.filter((c) => {
-        const segment = (c.segment || "").toLowerCase();
-        const image = (c.image || c.image_url || "").toLowerCase();
-        const slug = (c.slug || "").toLowerCase();
-        const name = (c.nom || "").toLowerCase();
-        return (
-          segment === "geovision" ||
-          image.includes("geovision") ||
-          slug.includes("geovision") ||
-          name.includes("geovision")
-        );
-      });
-      setGeovisionCategoryIds(geovision.map((c) => c.id_categorie).filter(Boolean));
-      setCategories(cats.filter((c) => !geovision.some((g) => g.id_categorie === c.id_categorie)));
-    });
-    getMarques().then((r)    => setMarques(r.data.data    || []));
-  }, []);
+const readSpecs = (specifications) => {
+  if (!specifications) return [];
 
-  // ── Chargement produits ──────────────────────────────
-  const chargerProduits = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = {};
-      Object.entries(filtres).forEach(([k, v]) => {
-        if (v !== "" && v !== null) params[k] = v;
-      });
+  try {
+    const data = typeof specifications === "string"
+      ? JSON.parse(specifications)
+      : specifications;
 
-      if (geovisionCategoryIds.length > 0) {
-        params.exclude_categorie_ids = geovisionCategoryIds.join(",");
-      }
-      const res = await getProduits(params);
-      setProduits(res.data.data  || []);
-      setMeta(res.data.meta      || null);
-    } catch (err) {
-      console.error("Erreur chargement produits", err);
-    } finally {
-      setLoading(false);
+    if (Array.isArray(data)) {
+      return data
+        .map((item) => {
+          if (typeof item === "string") return item;
+          if (item && typeof item === "object") {
+            return item.valeur || item.value || item.label || "";
+          }
+          return "";
+        })
+        .filter(Boolean)
+        .slice(0, 3);
     }
-  }, [filtres, geovisionCategoryIds]);
 
-  useEffect(() => {
-    chargerProduits();
-    // Synchroniser l'URL
-    const params = {};
-    Object.entries(filtres).forEach(([k, v]) => {
-      if (v !== "" && v !== null && k !== "par_page") params[k] = v;
-    });
-    setSearchParams(params, { replace: true });
-  }, [filtres]);
+    if (data && typeof data === "object") {
+      return Object.entries(data)
+        .slice(0, 3)
+        .map(([key, value]) => `${key}: ${value}`);
+    }
+  } catch {
+    return [];
+  }
 
-  // ── Helpers filtres ──────────────────────────────────
-  const setFiltre = (key, value) =>
-    setFiltres((prev) => ({ ...prev, [key]: value, page: 1 }));
+  return [];
+};
 
-  const resetFiltres = () =>
-    setFiltres({ q: "", id_categorie: "", marque: "", prix_min: "",
-                 prix_max: "", en_vedette: "", est_nouveau: "", en_promo: "", tri: "recent", page: 1, par_page: 12 });
-
-  const nbFiltresActifs = [
-    filtres.id_categorie, filtres.marque, filtres.prix_min,
-    filtres.prix_max, filtres.en_vedette, filtres.est_nouveau, filtres.en_promo,
-  ].filter(Boolean).length;
+function Stars({ note = 0 }) {
+  const rounded = Math.round(Number(note || 0));
 
   return (
-    <div className="bp-page">
+    <div className="pp-stars" aria-label={`Note ${rounded} sur 5`}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <svg key={i} viewBox="0 0 24 24" className={`pp-star ${i <= rounded ? "is-filled" : ""}`} aria-hidden="true">
+          <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
+        </svg>
+      ))}
+    </div>
+  );
+}
 
-      {/* ══ HERO ══════════════════════════════════════ */}
-      <div className="bp-hero">
-        <div className="bp-hero-inner">
-          <h1>Notre <span>Boutique</span></h1>
-          <p>Informatique, drones, imprimantes et plus encore</p>
+export default function Produits() {
+  const [produits, setProduits] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [search, setSearch] = useState("");
 
-          {/* Barre de recherche */}
-          <div className="bp-search">
-            <span className="bp-search-icon">🔍</span>
-            <input
-              type="text"
-              placeholder="Rechercher un produit, une marque..."
-              value={filtres.q}
-              onChange={(e) => setFiltre("q", e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && chargerProduits()}
-            />
-            {filtres.q && (
-              <button className="bp-search-clear" onClick={() => setFiltre("q", "")}>✕</button>
-            )}
-            <button className="bp-search-btn" onClick={chargerProduits}>
-              Rechercher
+  // Détection dynamique de la hauteur de la navigation pour centrer le hero
+  useEffect(() => {
+    const selector = 'header, nav, .navbar, .site-nav, #navbar, [data-navbar]';
+    const computeOffset = () => {
+      try {
+        const el = document.querySelector(selector);
+        const h = el ? Math.ceil(el.getBoundingClientRect().height) : 100;
+        // Ajouter un petit offset supplémentaire (8px)
+        document.documentElement.style.setProperty('--pp-hero-offset', `${h + 8}px`);
+      } catch (e) {
+        document.documentElement.style.setProperty('--pp-hero-offset', `100px`);
+      }
+    };
+
+    computeOffset();
+    window.addEventListener('resize', computeOffset);
+
+    const mo = new MutationObserver(() => computeOffset());
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true });
+
+    return () => {
+      window.removeEventListener('resize', computeOffset);
+      mo.disconnect();
+    };
+  }, []);
+
+  const [filtres, setFiltres] = useState({
+    id_categorie: "all",
+    statut: "all",
+    tri: "recent",
+  });
+
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        const res = await getCategories();
+        // L'API retourne un tableau direct; gérer les deux formats (data.data ou data)
+        setCategories(res.data?.data || res.data || []);
+      } catch {
+        setCategories([]);
+      }
+    };
+
+    loadCategories();
+  }, []);
+
+  // Categories à afficher dans le <select> selon la pillule sélectionnée
+  const displayedCategories = useMemo(() => {
+    if (!Array.isArray(categories)) return [];
+    if (filtres.id_categorie === 'all') return categories;
+
+    const parentId = Number(filtres.id_categorie);
+    if (Number.isNaN(parentId)) return categories;
+
+    // Trouver le parent et ses enfants
+    const parent = categories.find((c) => Number(c.id_categorie) === parentId);
+    const children = categories.filter((c) => Number(c.parent_id) === parentId);
+
+    // Si parent existe, placer parent en tête puis children
+    if (parent) return [parent, ...children];
+
+    // Si pas de parent (peut être un sous-catégorie déjà sélectionnée), afficher cette catégorie seulement
+    const self = categories.filter((c) => Number(c.id_categorie) === parentId);
+    if (self.length) return self;
+
+    return categories;
+  }, [categories, filtres.id_categorie]);
+
+  useEffect(() => {
+    const loadProduits = async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const params = {
+          par_page: 12,
+          page,
+          tri: filtres.tri,
+        };
+
+        if (filtres.id_categorie !== "all") params.id_categorie = filtres.id_categorie;
+        if (filtres.statut !== "all") params.statut = filtres.statut;
+        if (filtres.q) params.q = filtres.q;
+
+        const res = await getProduits(params);
+        setProduits(res.data?.data || []);
+        setTotal(res.data?.meta?.total || 0);
+      } catch {
+        setError("Impossible de charger les produits pour le moment.");
+        setProduits([]);
+        setTotal(0);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadProduits();
+  }, [filtres, page]);
+
+  // Debounce search input and map to filtres.q
+  useEffect(() => {
+    const id = setTimeout(() => {
+      // setFilter will reset page to 1
+      setFilter("q", search.trim());
+    }, 400);
+
+    return () => clearTimeout(id);
+  }, [search]);
+
+  const hasMore = useMemo(() => page * 12 < total, [page, total]);
+
+  const setFilter = (key, value) => {
+    setPage(1);
+    setFiltres((prev) => ({ ...prev, [key]: value }));
+  };
+
+  return (
+    <section className="pp-container pp-hero">
+      <div className="pp-heading">
+        <svg viewBox="0 0 24 24" className="pp-heading-icon" aria-hidden="true">
+          <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+          <path d="M20 3v4" />
+          <path d="M22 5h-4" />
+          <path d="M4 17v2" />
+          <path d="M5 18H3" />
+        </svg>
+        <h2>Nos Produits</h2>
+      </div>
+
+      {/* Barre de pillules centrée (Toutes + 4 catégories principales) */}
+      <div className="pp-category-pills" role="tablist" aria-label="Catégories principales">
+        <button
+          type="button"
+          className={`pp-pill ${filtres.id_categorie === 'all' ? 'is-active' : ''}`}
+          onClick={() => setFilter('id_categorie', 'all')}
+          aria-pressed={filtres.id_categorie === 'all'}
+          title="Toutes catégories"
+        >
+          Toutes
+        </button>
+
+        {[
+          ['ingenierie', "Ingénierie"],
+          ['solutions-gestion-entreprise', "Solutions de gestion d'entreprise"],
+          ['drone-formation', 'Fourniture de drone & formation'],
+          ['fourniture-tpe', 'Fourniture de TPE'],
+        ].map(([slug, label]) => {
+          const cat = categories.find((c) => c.slug === slug);
+          const id = cat ? Number(cat.id_categorie) : null;
+
+          const selectedId = filtres.id_categorie === 'all' ? null : Number(filtres.id_categorie);
+          const selectedCat = categories.find((c) => Number(c.id_categorie) === selectedId);
+
+          // Pillule active si :
+          // - on a choisi 'all' (handled by separate pill)
+          // - ou la catégorie correspond au id sélectionné
+          // - ou la catégorie est le parent de la sous-catégorie sélectionnée
+          const isActive = selectedId && (selectedId === id || (selectedCat && Number(selectedCat.parent_id) === id));
+
+          return (
+            <button
+              key={slug}
+              type="button"
+              className={`pp-pill ${isActive ? 'is-active' : ''}`}
+              onClick={() => { if (id) setFilter('id_categorie', id); }}
+              aria-pressed={isActive}
+              title={cat ? cat.nom : label}
+            >
+              {cat ? cat.nom : label}
             </button>
-          </div>
+          );
+        })}
+        </div>
+
+      {/* Barre de recherche centrée et stylisée */}
+      <div className="pp-search-wrap">
+        <div className="pp-search">
+          <svg viewBox="0 0 24 24" className="pp-search-icon" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.35-4.35" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <input
+            type="search"
+            className="pp-search-input"
+            placeholder="Rechercher"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Rechercher des produits"
+          />
+          {search && (
+            <button
+              type="button"
+              className="pp-search-clear"
+              onClick={() => setSearch('')}
+              aria-label="Effacer la recherche"
+            >
+              <svg viewBox="0 0 24 24" style={{ width: '16px', height: '16px', fill: 'none', stroke: 'currentColor', strokeWidth: '2', strokeLinecap: 'round', strokeLinejoin: 'round' }} aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Catégories en en-tête */}
-      {categories.length > 0 && (
-        <div className="bp-category-bar">
-          <button
-            className={`bp-cat-chip ${!filtres.id_categorie ? "bp-cat-chip--active" : ""}`}
-            onClick={() => setFiltre("id_categorie", "")}
-          >
-            Toutes les catégories
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat.id_categorie}
-              className={`bp-cat-chip ${filtres.id_categorie == cat.id_categorie ? "bp-cat-chip--active" : ""}`}
-              onClick={() => setFiltre("id_categorie", cat.id_categorie)}
-            >
-              {cat.nom}
+      <div className="pp-filters-wrap">
+        <div className="pp-filters-mobile">
+          <div className="pp-filters-mobile-top">
+            <button type="button" className="pp-filter-btn" onClick={() => setMobileFiltersOpen((v) => !v)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4" /><line x1="10" x2="3" y1="4" y2="4" /><line x1="21" x2="12" y1="12" y2="12" /><line x1="8" x2="3" y1="12" y2="12" /><line x1="21" x2="16" y1="20" y2="20" /><line x1="12" x2="3" y1="20" y2="20" /><line x1="14" x2="14" y1="2" y2="6" /><line x1="8" x2="8" y1="10" y2="14" /><line x1="16" x2="16" y1="18" y2="22" /></svg>
+              Filtres
+              <svg className={`pp-chevron ${mobileFiltersOpen ? "is-open" : ""}`} viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
             </button>
-          ))}
-        </div>
-      )}
-
-      {/* ══ CORPS PRINCIPAL ═══════════════════════════ */}
-      <div className="bp-body">
-
-        {/* ── SIDEBAR ─────────────────────────────── */}
-        <aside className={`bp-sidebar ${sidebarOpen ? "bp-sidebar--open" : ""}`}>
-
-          {/* Titre sidebar */}
-          <div className="bp-sidebar-header">
-            <h2>📁 Parcourir les rayons</h2>
-            <button className="bp-sidebar-close" onClick={() => setSidebarOpen(false)}>✕</button>
+            <span className="pp-count">{total} produits</span>
           </div>
 
-          {/* Catégories */}
-          <div className="bp-filtre-bloc">
-            <h3 className="bp-filtre-titre">Catégories</h3>
-            <ul className="bp-cat-list">
-              <li
-                className={`bp-cat-item ${!filtres.id_categorie ? "bp-cat-item--actif" : ""}`}
-                onClick={() => setFiltre("id_categorie", "")}
-              >
-                <span>🏷️</span> Toutes les catégories
-              </li>
-              {categories.map((cat) => (
-                <li
-                  key={cat.id_categorie}
-                  className={`bp-cat-item ${filtres.id_categorie == cat.id_categorie ? "bp-cat-item--actif" : ""}`}
-                  onClick={() => setFiltre("id_categorie", cat.id_categorie)}
-                >
-                  <span>{cat.icone || "›"}</span> {cat.nom}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Marques */}
-          {marques.length > 0 && (
-            <div className="bp-filtre-bloc">
-              <h3 className="bp-filtre-titre">Marques</h3>
-              <div className="bp-marque-list">
-                {marques.map((m) => (
-                  <label key={m} className="bp-marque-item">
-                    <input
-                      type="radio"
-                      name="marque"
-                      checked={filtres.marque === m}
-                      onChange={() => setFiltre("marque", filtres.marque === m ? "" : m)}
-                    />
-                    <span>{m}</span>
-                  </label>
+          {mobileFiltersOpen && (
+            <div className="pp-filters-panel">
+              <select value={filtres.id_categorie === 'all' ? '' : filtres.id_categorie} onChange={(e) => setFilter("id_categorie", e.target.value || 'all')}>
+                <option value="">Tout</option>
+                {displayedCategories.map((c) => (
+                  <option key={c.id_categorie} value={c.id_categorie}>{c.nom}</option>
                 ))}
-              </div>
-            </div>
-          )}
+              </select>
 
-          {/* Prix */}
-          <div className="bp-filtre-bloc">
-            <h3 className="bp-filtre-titre">💰 Prix (FCFA)</h3>
-            <div className="bp-prix-range">
-              <input
-                type="number"
-                placeholder="Min"
-                value={filtres.prix_min}
-                onChange={(e) => setFiltre("prix_min", e.target.value)}
-                min="0"
-              />
-              <span>—</span>
-              <input
-                type="number"
-                placeholder="Max"
-                value={filtres.prix_max}
-                onChange={(e) => setFiltre("prix_max", e.target.value)}
-                min="0"
-              />
-            </div>
-          </div>
+              <select value={filtres.statut} onChange={(e) => setFilter("statut", e.target.value)}>
+                <option value="all">Tous états</option>
+                <option value="disponible">Neuf</option>
+                <option value="occasion">Occasion</option>
+                <option value="rupture">Rupture</option>
+              </select>
 
-          {/* Promotions */}
-          <div className="bp-filtre-bloc">
-            <label className="bp-promo-check" style={{ marginBottom: 10 }}>
-              <input
-                type="checkbox"
-                checked={filtres.en_vedette === "1"}
-                onChange={(e) => setFiltre("en_vedette", e.target.checked ? "1" : "")}
-              />
-              <span>⭐ Produits vedette</span>
-            </label>
-
-            <label className="bp-promo-check" style={{ marginBottom: 10 }}>
-              <input
-                type="checkbox"
-                checked={filtres.est_nouveau === "1"}
-                onChange={(e) => setFiltre("est_nouveau", e.target.checked ? "1" : "")}
-              />
-              <span>🆕 Nouveautés</span>
-            </label>
-
-            <label className="bp-promo-check">
-              <input
-                type="checkbox"
-                checked={filtres.en_promo === "1"}
-                onChange={(e) => setFiltre("en_promo", e.target.checked ? "1" : "")}
-              />
-              <span>🏷️ En promotion uniquement</span>
-            </label>
-          </div>
-
-          {/* Reset */}
-          {nbFiltresActifs > 0 && (
-            <button className="bp-reset-btn" onClick={resetFiltres}>
-              ✕ Effacer les filtres ({nbFiltresActifs})
-            </button>
-          )}
-        </aside>
-
-        {/* Overlay mobile */}
-        {sidebarOpen && (
-          <div className="bp-overlay" onClick={() => setSidebarOpen(false)} />
-        )}
-
-        {/* ── CONTENU PRINCIPAL ───────────────────── */}
-        <main className="bp-main">
-
-          {/* Barre de contrôle */}
-          <div className="bp-toolbar">
-            <div className="bp-toolbar-left">
-              {/* Bouton filtres mobile */}
-              <button className="bp-filtres-btn" onClick={() => setSidebarOpen(true)}>
-                ⚙️ Filtres {nbFiltresActifs > 0 && <span className="bp-filtres-badge">{nbFiltresActifs}</span>}
-              </button>
-
-              {meta && (
-                <span className="bp-count">
-                  {meta.total} produit{meta.total > 1 ? "s" : ""}
-                  {filtres.q && ` pour "${filtres.q}"`}
-                </span>
-              )}
-            </div>
-
-            <div className="bp-toolbar-right">
-              <label className="bp-tri-label">Trier par :</label>
-              <select
-                className="bp-tri-select"
-                value={filtres.tri}
-                onChange={(e) => setFiltre("tri", e.target.value)}
-              >
+              <select value={filtres.tri} onChange={(e) => setFilter("tri", e.target.value)}>
                 <option value="recent">Plus récents</option>
                 <option value="prix_asc">Prix croissant</option>
                 <option value="prix_desc">Prix décroissant</option>
-                <option value="populaire">Popularité</option>
-                <option value="note">Meilleures notes</option>
+                <option value="populaire">Populaires</option>
+                <option value="note">Mieux notés</option>
               </select>
             </div>
+          )}
+        </div>
+
+        <div className="pp-filters-desktop">
+          <svg viewBox="0 0 24 24" className="pp-filter-icon" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4" /><line x1="10" x2="3" y1="4" y2="4" /><line x1="21" x2="12" y1="12" y2="12" /><line x1="8" x2="3" y1="12" y2="12" /><line x1="21" x2="16" y1="20" y2="20" /><line x1="12" x2="3" y1="20" y2="20" /><line x1="14" x2="14" y1="2" y2="6" /><line x1="8" x2="8" y1="10" y2="14" /><line x1="16" x2="16" y1="18" y2="22" /></svg>
+
+          <div className="pp-filters-row">
+              <select value={filtres.id_categorie === 'all' ? '' : filtres.id_categorie} onChange={(e) => setFilter("id_categorie", e.target.value || 'all')}>
+                <option value="">Tout</option>
+                {displayedCategories.map((c) => (
+                  <option key={c.id_categorie} value={c.id_categorie}>{c.nom}</option>
+                ))}
+              </select>
+
+            <select value={filtres.statut} onChange={(e) => setFilter("statut", e.target.value)}>
+              <option value="all">Tous états</option>
+              <option value="disponible">Neuf</option>
+              <option value="occasion">Occasion</option>
+              <option value="rupture">Rupture</option>
+            </select>
+
+            <select value={filtres.tri} onChange={(e) => setFilter("tri", e.target.value)}>
+              <option value="recent">Plus récents</option>
+              <option value="prix_asc">Prix croissant</option>
+              <option value="prix_desc">Prix décroissant</option>
+              <option value="populaire">Populaires</option>
+              <option value="note">Mieux notés</option>
+            </select>
           </div>
 
-          {/* Filtres actifs (tags) */}
-          {nbFiltresActifs > 0 && (
-            <div className="bp-tags-actifs">
-              {filtres.id_categorie && (
-                <span className="bp-tag">
-                  {categories.find((c) => c.id_categorie == filtres.id_categorie)?.nom || "Catégorie"}
-                  <button onClick={() => setFiltre("id_categorie", "")}>✕</button>
-                </span>
-              )}
-              {filtres.marque && (
-                <span className="bp-tag">
-                  {filtres.marque}
-                  <button onClick={() => setFiltre("marque", "")}>✕</button>
-                </span>
-              )}
-              {(filtres.prix_min || filtres.prix_max) && (
-                <span className="bp-tag">
-                  {filtres.prix_min || "0"} — {filtres.prix_max || "∞"} FCFA
-                  <button onClick={() => { setFiltre("prix_min", ""); setFiltre("prix_max", ""); }}>✕</button>
-                </span>
-              )}
-              {filtres.en_promo && (
-                <span className="bp-tag">
-                  En promo
-                  <button onClick={() => setFiltre("en_promo", "")}>✕</button>
-                </span>
-              )}
-              {filtres.en_vedette && (
-                <span className="bp-tag">
-                  Vedette
-                  <button onClick={() => setFiltre("en_vedette", "")}>✕</button>
-                </span>
-              )}
-              {filtres.est_nouveau && (
-                <span className="bp-tag">
-                  Nouveautés
-                  <button onClick={() => setFiltre("est_nouveau", "")}>✕</button>
-                </span>
-              )}
-            </div>
-          )}
-
-          {/* Grille produits */}
-          {loading ? (
-            <div className="bp-loading">
-              {[...Array(8)].map((_, i) => (
-                <div key={i} className="bp-skeleton" />
-              ))}
-            </div>
-          ) : produits.length === 0 ? (
-            <div className="bp-empty">
-              <div className="bp-empty-icon">📦</div>
-              <h3>Aucun produit trouvé</h3>
-              <p>Essayez d'autres filtres ou une recherche différente.</p>
-              <button onClick={resetFiltres}>Voir tous les produits</button>
-            </div>
-          ) : (
-            <div className="bp-grid">
-              {produits.map((p) => (
-                <ProduitCard key={p.id_produit} produit={p} />
-              ))}
-            </div>
-          )}
-
-          {/* Pagination */}
-          {meta && meta.derniere_page > 1 && (
-            <div className="bp-pagination">
-              <button
-                className="bp-page-btn"
-                disabled={filtres.page <= 1}
-                onClick={() => setFiltre("page", Number(filtres.page) - 1)}
-              >
-                ← Précédent
-              </button>
-
-              {[...Array(meta.derniere_page)].map((_, i) => {
-                const p = i + 1;
-                if (
-                  p === 1 || p === meta.derniere_page ||
-                  Math.abs(p - Number(filtres.page)) <= 2
-                ) {
-                  return (
-                    <button
-                      key={p}
-                      className={`bp-page-btn ${Number(filtres.page) === p ? "bp-page-btn--actif" : ""}`}
-                      onClick={() => setFiltre("page", p)}
-                    >
-                      {p}
-                    </button>
-                  );
-                }
-                if (Math.abs(p - Number(filtres.page)) === 3) {
-                  return <span key={p} className="bp-page-dots">…</span>;
-                }
-                return null;
-              })}
-
-              <button
-                className="bp-page-btn"
-                disabled={Number(filtres.page) >= meta.derniere_page}
-                onClick={() => setFiltre("page", Number(filtres.page) + 1)}
-              >
-                Suivant →
-              </button>
-            </div>
-          )}
-        </main>
+          <span className="pp-count">{total} produits</span>
+        </div>
       </div>
-    </div>
+
+      {error && <p className="pp-error">{error}</p>}
+
+      <div className="pp-grid" aria-label="Liste des produits">
+        {loading && [...Array(8)].map((_, i) => (
+          <article className="pp-card pp-card--skeleton" key={i} aria-hidden="true" />
+        ))}
+
+        {!loading && produits.map((produit) => {
+          const prixFinal = produit.prix_promo ?? produit.prix;
+
+          return (
+            <article key={produit.id_produit} className="pp-card">
+              <Link to={`/produits/${produit.id_produit}`} className="pp-image-wrap">
+                <img
+                  src={produit.image_url || "/placeholder.png"}
+                  alt={produit.titre}
+                  className="pp-image"
+                  loading="lazy"
+                />
+                <div className="pp-image-overlay" />
+                <span className={statusClass(produit.statut)}>{statusLabel(produit.statut)}</span>
+              </Link>
+
+              <button className="pp-icon-btn pp-icon-btn--fav" type="button" aria-label="Ajouter aux favoris">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></svg>
+              </button>
+
+              <button className="pp-icon-btn pp-icon-btn--view" type="button" aria-label="Aperçu rapide">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></svg>
+              </button>
+
+              <div className="pp-body">
+                <h3 className="pp-title">{produit.titre}</h3>
+
+                <div className="pp-rating-row">
+                  <Stars note={produit.note_moyenne} />
+                  <span>{produit.nombre_avis > 0 ? `(${produit.nombre_avis})` : "Aucun avis"}</span>
+                </div>
+
+                {/* Spécifications masquées par demande produit */}
+
+                <div className="pp-footer-row">
+                  <p className="pp-price">{formatPrice(prixFinal)} FCFA</p>
+                  <Link to={`/produits/${produit.id_produit}`} className="pp-add-btn">Ajouter</Link>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {hasMore && !loading && (
+        <div className="pp-load-more-wrap">
+          <button className="pp-load-more" type="button" onClick={() => setPage((p) => p + 1)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            Voir plus ({Math.max(total - page * 12, 0)} restants)
+          </button>
+        </div>
+      )}
+    </section>
   );
 }

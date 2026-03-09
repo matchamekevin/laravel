@@ -35,5 +35,21 @@ class UtilisateurSeeder extends Seeder
             'date_creation' => now(),
                 'id_pays' => 1,
         ]);
+
+        // Admin fourni par l'utilisateur
+        Utilisateur::create([
+            'nom' => 'Matchamegnati',
+            'prenom' => 'Kevin',
+            'email' => 'matchamegnatikevin894@gmail.com',
+            'telephone' => null,
+            'mot_de_passe' => Hash::make('motdep@sse2003'),
+            // utiliser un rôle admin valable pour l'application
+            'role' => 'superadmin',
+            'admin_role' => 'superadmin',
+            'is_admin' => true,
+            'statut' => 'actif',
+            'date_creation' => now(),
+            'id_pays' => 1,
+        ]);
     }
 }

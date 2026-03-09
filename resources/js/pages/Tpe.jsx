@@ -1,14 +1,20 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import "../styles/tpe.css";
+import usePageMeta from "../hooks/usePageMeta";
 
 export default function Tpe() {
+  usePageMeta(
+    "Fourniture de TPE | Groupe ISD AFRIK",
+    "Terminaux de paiement electronique fiables, installation, parametrage et support pour entreprises et commerces."
+  );
+
   return (
-    <div className="service-page tpe-page">
+    <div className="service-page tpe-page premium-page">
       <section className="service-hero">
         <div className="service-hero-content">
           <h1>Fourniture de TPE</h1>
-          <p>Des terminaux de paiement fiables et sécurisés pour vos transactions</p>
+          <p>Des terminaux de paiement fiables pour securiser les transactions et faciliter les encaissements</p>
         </div>
       </section>
 
@@ -16,8 +22,8 @@ export default function Tpe() {
         <section className="service-intro">
           <h2>Notre Expertise</h2>
           <p>
-            Nous proposons des solutions de paiement électronique adaptées aux commerçants et entreprises,
-            avec installation, formation et support technique.
+            Nous fournissons des solutions TPE adaptees aux commercants et entreprises,
+            avec installation, parametrage, formation et support technique.
           </p>
         </section>
 

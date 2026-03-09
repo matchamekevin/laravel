@@ -1,5 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import "../../css/expertise.css";
 
 export default function Expertise() {
   const navigate = useNavigate();
@@ -27,46 +28,49 @@ export default function Expertise() {
   ];
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <section className="text-center">
-        <h1 className="text-3xl sm:text-4xl font-bold text-[#172243]">Expertise et savoir-faire</h1>
-        <p className="mt-4 text-gray-600 max-w-3xl mx-auto leading-relaxed">
+    <div className="expertise-page">
+      <section className="expertise-hero">
+        <h1>Expertise et savoir-faire</h1>
+        <p>
           ISD AFRIK mobilise une équipe pluridisciplinaire pour transformer vos enjeux opérationnels
           en solutions concrètes, mesurables et durables.
         </p>
       </section>
 
-      <section className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
-        {domaines.map((item, index) => (
-          <article key={index} className="bg-white border border-gray-200 rounded-xl p-6">
-            <h2 className="text-lg font-semibold text-[#172243]">{item.title}</h2>
-            <p className="mt-3 text-gray-600 leading-relaxed">{item.description}</p>
-          </article>
-        ))}
-      </section>
+      <div className="expertise-content">
+        <section className="expertise-domains">
+          <h2 className="expertise-domains-title">Nos domaines d'expertise</h2>
+          <div className="domains-grid">
+            {domaines.map((item, index) => (
+              <article key={index} className="domain-card">
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
 
-      <section className="mt-10 bg-gray-50 border border-gray-200 rounded-xl p-6 sm:p-8">
-        <h2 className="text-xl font-semibold text-[#172243]">Notre méthodologie</h2>
-        <ul className="mt-4 space-y-3 text-gray-700">
-          {methodologie.map((etape, index) => (
-            <li key={index} className="flex items-start gap-3">
-              <span className="mt-1 h-2 w-2 rounded-full bg-[#172243]"></span>
-              <span>{etape}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section className="expertise-methodology">
+          <h2>Notre méthodologie</h2>
+          <ul className="methodology-list">
+            {methodologie.map((etape, index) => (
+              <li key={index} className="methodology-item">{etape}</li>
+            ))}
+          </ul>
+        </section>
 
-      <section className="mt-10 text-center">
-        <p className="text-gray-600">Besoin d'un diagnostic de votre projet ?</p>
-        <button
-          type="button"
-          onClick={() => navigate("/contact")}
-          className="mt-4 inline-flex items-center justify-center px-6 py-3 rounded-lg bg-[#172243] text-white font-medium hover:opacity-95"
-        >
-          Parler à un expert
-        </button>
-      </section>
+        <section className="expertise-cta">
+          <h2>Besoin d'un diagnostic de votre projet?</h2>
+          <p>Nos experts sont prêts à évaluer votre situation et proposer une stratégie adaptée.</p>
+          <button
+            type="button"
+            onClick={() => navigate("/contact")}
+            className="expertise-cta-btn"
+          >
+            Parler à un expert
+          </button>
+        </section>
+      </div>
     </div>
   );
 }

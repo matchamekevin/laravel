@@ -1,10 +1,17 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/home.css";
+import "../styles/why-cards-grid.css";
+import "../styles/geovision-categories.css";
 import { getCategories, getProduits } from "../services/ProduitService";
 import ProduitCard from "../components/ProduitCard";
+import usePageMeta from "../hooks/usePageMeta";
 
 export default function Home() {
+  usePageMeta(
+    "Groupe ISD AFRIK | Solutions technologiques en Afrique de l'Ouest",
+    "Expert en solutions technologiques, securite electronique, logiciels professionnels et transformation digitale en Afrique de l'Ouest."
+  );
   const navigate = useNavigate();
   
   const heroSlides = [
@@ -18,14 +25,14 @@ export default function Home() {
     { src: "/images/home/hero-8.png", alt: "Expertise professionnelle" },
   ];
   const heroTexts = [
-    { title: "Ingénierie informatique et industrielle", subtitle: "Développement, architecture système et automatisation" },
-    { title: "Solutions de gestion d'entreprise", subtitle: "ERP, CRM, BI et workflows adaptés à votre activité" },
-    { title: "Formation professionnelle", subtitle: "Programmes certifiants et accompagnement personnalisé" },
-    { title: "Communication et publicité", subtitle: "Solutions de communication et systèmes TPE" },
-    { title: "Fourniture de drone et formation en pilotage de drones", subtitle: "Équipements professionnels et formation complète" },
-    { title: "Développement d'application", subtitle: "Sites web, applications mobiles et solutions cloud" },
-    { title: "Fourniture de TPE", subtitle: "Sécuriser les transactions et faciliter la gestion des encaissements" },
-    { title: "BTP & Industrie", subtitle: "Solutions pour le secteur du bâtiment et de l'industrie" },
+    { title: "Expertise et savoir-faire technologique", subtitle: "Des experts qualifiés et une parfaite maîtrise du marché africain." },
+    { title: "Solutions technologiques sur mesure", subtitle: "Des solutions adaptées à vos objectifs, votre secteur et vos contraintes." },
+    { title: "Large gamme de produits et services", subtitle: "Sécurité électronique, logiciels professionnels et accompagnement digital." },
+    { title: "Présence régionale en Afrique de l'Ouest", subtitle: "Bénin, Togo, Niger, Côte d'Ivoire et Burkina Faso pour plus de proximité." },
+    { title: "Engagement fort dans la formation", subtitle: "Des parcours pratiques pour développer les compétences technologiques." },
+    { title: "Fiabilité, qualité et performance", subtitle: "Des technologies durables et reconnues pour vos opérations critiques." },
+    { title: "Accompagnement personnalisé", subtitle: "Conseil, déploiement, formation et support à chaque étape de vos projets." },
+    { title: "Innovation technologique continue", subtitle: "Des solutions numériques modernes pour accélérer votre transformation." },
   ];
   const [slideIndex, setSlideIndex] = useState(0);
 
@@ -50,24 +57,24 @@ export default function Home() {
   const offers = [
     {
       title: "Gestion commerciale",
-      desc: "Motivation de l'equipe commerciale et performance terrain",
+      desc: "Motivation de l'équipe commerciale dans l'atteinte des objectifs.",
       price: "Inscription ouverte",
       icon: "fas fa-chart-line",
-      img: "/images/offers/recu/offre1.jpg"
+      img: "/images/offers/offre1.jpg"
     },
     {
       title: "Organisation administrative et financiere",
-      desc: "Conformite SYSCOHADA revise et meilleure gouvernance",
+      desc: "Conformité au SYSCOHADA révisé et meilleure organisation administrative.",
       price: "Inscription ouverte",
       icon: "fas fa-calculator",
-      img: "/images/offers/recu/offre2.jpg"
+      img: "/images/offers/offre2.jpg"
     },
     {
       title: "Paie et ressources humaines",
-      desc: "Maitrise des outils RH et optimisation des processus sociaux",
+      desc: "Maîtrise des outils RH, optimisation du personnel et conformité sociale.",
       price: "Inscription ouverte",
       icon: "fas fa-users-cog",
-      img: "/images/offers/recu/offre3.jpg"
+      img: "/images/offers/offre3.jpg"
     },
   ];
 
@@ -228,6 +235,13 @@ export default function Home() {
   }, []);
 
   // CORRIGÉ : Secteurs avec liens vers pages existantes
+  const geovisionCategories = [
+    { title: "Cameras", desc: "Cameras professionnelles pour la surveillance et l'analyse video.", image: "/images/geovision/cam1.png", link: "/geovision" },
+    { title: "Écrans & Moniteurs", desc: "Écrans de supervision, murs d'images et moniteurs sécurisés.", image: "/images/geovision/cam1.png", link: "/geovision" },
+    { title: "Cameras IP", desc: "Cameras IP haute résolution pour réseaux d'entreprise.", image: "/images/geovision/cam1.png", link: "/geovision" },
+    { title: "Systèmes de surveillance", desc: "Solutions complètes de surveillance et enregistrement.", image: "/images/geovision/cam1.png", link: "/geovision" },
+  ];
+
   const sectors = [
     { title: "Ingénierie informatique et industrielle", desc: "Développement, architecture système et automatisation", icon: "fas fa-laptop-code", link: "/details/sectors/ingenierie-informatique-industrielle" },
     { title: "Solutions de gestion d'entreprise", desc: "ERP, CRM, BI et workflows adaptés à votre activité", icon: "fas fa-chart-line", link: "/details/sectors/solutions-gestion-entreprise" },
@@ -401,9 +415,9 @@ export default function Home() {
           <h2>Pourquoi choisir ISD AFRIK ?</h2>
           <p>Des solutions innovantes adaptées à vos besoins</p>
         </div>
-        <div className="grid">
+        <div className="why-cards-grid">
           {whyUs.map((item, idx) => (
-            <div key={idx} className="card" onClick={() => navigate(item.link)}>
+            <div key={idx} className="card" onClick={() => navigate(item.link)} role="button" tabIndex={0}>
               <div className="card-image">
                 <img src={item.img} alt={item.title} />
                 <div className="card-overlay" />
@@ -427,7 +441,7 @@ export default function Home() {
           {offers.map((o, idx) => (
             <div key={idx} className="card offer-card">
               <div className="card-image">
-                <img src={o.img} alt={o.title} />
+                <img src={o.img} alt={o.title} onError={(e) => { e.target.src = "/images/offers/offre1.jpg"; }} />
               </div>
               <div className="icon-badge"><i className={o.icon}></i></div>
               <div className="card-body">
@@ -466,12 +480,6 @@ export default function Home() {
               />
             </button>
           ))}
-        </div>
-
-        <div className="promo-gallery-actions">
-          <button className="btn-secondary" onClick={() => navigate('/promotions')}>
-            Voir tous les promos
-          </button>
         </div>
 
         {/* Modal for promo image */}
@@ -611,24 +619,24 @@ export default function Home() {
       {/* Geovision */}
       <section id="geovision" className="geovision">
         <div className="section-header">
-          <h2>GROUPE ISD AFRIK (TOGO - BENIN - NIGER - Côte D'Ivoire - Burkina Faso) Partenaire Officiel de GeoVision</h2>
-          <p>Solutions de Vidéo Surveillance (Camera, écran, controle d'acces, VMS, PoE, accessoires et plus.)</p>
+          <h2>Partenaire officiel GeoVision en Afrique de l'Ouest</h2>
+          <p>Solutions de videosurveillance: cameras, écrans, contrôle d'accès, VMS, PoE et accessoires professionnels.</p>
         </div>
-        <div className="geovision-grid">
-          {geovisionLoading && (
-            <div className="geovision-empty">
-              <p>Chargement des produits...</p>
-            </div>
-          )}
-          {!geovisionLoading && geovisionProducts.length === 0 && (
-            <div className="geovision-empty">
-              <p>Aucun produit Geovision pour le moment.</p>
-            </div>
-          )}
-          {!geovisionLoading && geovisionProducts.map((p) => {
-            const imageUrl = p.image_url || p.images?.[0]?.url || (p.images?.[0]?.path ? `/storage/${p.images[0].path}` : "/images/geovision/cam1.png");
-            return <ProduitCard key={p.id_produit || p.id} produit={{ ...p, image_url: imageUrl }} />;
-          })}
+        <div className="geovision-categories-grid">
+          {geovisionCategories.map((cat, idx) => (
+            <article key={idx} className="geovision-card" onClick={() => navigate(cat.link)} role="button" tabIndex={0}>
+              <div className="geovision-card-image">
+                <img src={cat.image} alt={cat.title} />
+              </div>
+              <div className="geovision-card-body">
+                <h3>{cat.title}</h3>
+                <p>{cat.desc}</p>
+                <button className="btn-primary" onClick={(e) => { e.stopPropagation(); navigate(cat.link); }}>
+                  Explorer
+                </button>
+              </div>
+            </article>
+          ))}
         </div>
         <div className="geovision-actions">
           <button className="btn-secondary" onClick={() => navigate("/geovision")}>Voir tout Geovision</button>

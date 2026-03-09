@@ -1,21 +1,28 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import usePageMeta from "../hooks/usePageMeta";
+import "../../css/ingenierie.css";
 
 export default function Ingenierie() {
+    usePageMeta(
+        "Ingenierie informatique et industrielle | Groupe ISD AFRIK",
+        "Architecture SI, integration systemes et automatisation pour renforcer la performance et la securite des entreprises."
+    );
+
     const piliers = [
         {
             title: "Architecture et urbanisation SI",
-            text: "Conception de systemes evolutifs, securises et alignes avec vos objectifs metier.",
+            text: "Conception de systemes evolutifs, securises et alignes avec les objectifs des entreprises et institutions.",
             image: "/images/solutions/im3.jpg"
         },
         {
             title: "Developpement applicatif",
-            text: "Applications web, mobile et API sur mesure avec bonnes pratiques de qualite logicielle.",
+            text: "Applications web, mobile et API metier sur mesure avec des standards eleves de qualite logicielle.",
             image: "/images/solutions/im2.jpg"
         },
         {
             title: "Integration de systemes",
-            text: "Connexion ERP, CRM, outils metier et services tiers pour fluidifier vos operations.",
+            text: "Connexion ERP, CRM, outils metier et services tiers pour fluidifier les operations et les flux de donnees.",
             image: "/images/solutions/im1.jpg"
         }
     ];
@@ -23,57 +30,89 @@ export default function Ingenierie() {
     const livrables = [
         "Document d'architecture cible",
         "Plan de migration et gestion des risques",
+        "Schema de securisation des infrastructures",
         "Tableaux de bord de supervision",
         "Documentation technique et transfert de competence"
     ];
 
     return (
-        <div className="bg-slate-50 py-12">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                <section className="text-center">
-                    <h1 className="text-3xl sm:text-4xl font-bold text-[#172243]">Ingenierie informatique et industrielle</h1>
-                    <p className="mt-4 text-slate-600 max-w-3xl mx-auto leading-relaxed">
-                        Nous accompagnons les organisations dans la conception, l'industrialisation et
-                        l'optimisation de leurs systemes d'information avec une approche orientee performance.
+        <div className="ingenierie-page">
+            <section className="ingenierie-hero">
+                <div className="ingenierie-hero-content">
+                    <h1>Ingénierie informatique et industrielle</h1>
+                    <p>
+                        Le Groupe ISD AFRIK accompagne les organisations dans la conception, l'industrialisation
+                        et l'optimisation des systèmes d'information avec une approche orientée performance,
+                        sécurité et durabilité.
                     </p>
+                </div>
+            </section>
+
+            <div className="ingenierie-content">
+                <section className="ingenierie-pillars">
+                    <h2 className="pillars-title">Nos piliers d'expertise</h2>
+                    <div className="pillars-grid">
+                        {piliers.map((item) => (
+                            <article key={item.title} className="pillar-card">
+                                <img src={item.image} alt={item.title} className="pillar-image" />
+                                <div className="pillar-content">
+                                    <h3 className="pillar-title">{item.title}</h3>
+                                    <p className="pillar-description">{item.text}</p>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
                 </section>
 
-                <section className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {piliers.map((item) => (
-                        <article key={item.title} className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                            <img src={item.image} alt={item.title} className="w-full h-52 object-cover" />
-                            <div className="p-5">
-                                <h2 className="text-lg font-semibold text-[#172243]">{item.title}</h2>
-                                <p className="mt-3 text-slate-600 leading-relaxed">{item.text}</p>
-                            </div>
-                        </article>
-                    ))}
-                </section>
-
-                <section className="mt-10 bg-white border border-slate-200 rounded-xl p-6 sm:p-8">
-                    <h2 className="text-xl font-semibold text-[#172243]">Ce que vous obtenez</h2>
-                    <ul className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+                <section className="ingenierie-deliverables">
+                    <h2 className="deliverables-title">Ce que vous obtenez</h2>
+                    <ul className="deliverables-list">
                         {livrables.map((item) => (
-                            <li key={item} className="text-slate-700 bg-slate-50 border border-slate-200 rounded-lg p-3">
+                            <li key={item} className="deliverable-item">
                                 {item}
                             </li>
                         ))}
                     </ul>
                 </section>
 
-                <section className="mt-10 text-center flex flex-wrap justify-center gap-3">
-                    <Link
-                        to="/contact"
-                        className="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-[#172243] text-white font-medium hover:opacity-95"
-                    >
-                        Lancer un projet
-                    </Link>
-                    <Link
-                        to="/details/sectors/ingenierie-informatique-industrielle"
-                        className="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-slate-100 text-slate-800 font-medium hover:bg-slate-200"
-                    >
-                        Voir la fiche detaillee
-                    </Link>
+                <section className="ingenierie-metrics">
+                    <div className="metric-card">
+                        <div className="metric-value">15+</div>
+                        <p className="metric-name">Années d'expérience</p>
+                    </div>
+                    <div className="metric-card">
+                        <div className="metric-value">500+</div>
+                        <p className="metric-name">Projets réussis</p>
+                    </div>
+                    <div className="metric-card">
+                        <div className="metric-value">1000+</div>
+                        <p className="metric-name">Clients satisfaits</p>
+                    </div>
+                    <div className="metric-card">
+                        <div className="metric-value">99.8%</div>
+                        <p className="metric-name">TAux de succès</p>
+                    </div>
+                </section>
+
+                <section className="ingenierie-cta">
+                    <h2>Prêt à lancer votre projet?</h2>
+                    <p>
+                        Contactez nos experts pour discuter de vos besoins et des solutions adaptées à votre organisation.
+                    </p>
+                    <div className="ingenierie-cta-buttons">
+                        <Link
+                            to="/contact"
+                            className="ingenierie-cta-btn cta-btn-primary"
+                        >
+                            Lancer un projet
+                        </Link>
+                        <Link
+                            to="/details/sectors/ingenierie-informatique-industrielle"
+                            className="ingenierie-cta-btn cta-btn-secondary"
+                        >
+                            Voir la fiche détaillée
+                        </Link>
+                    </div>
                 </section>
             </div>
         </div>

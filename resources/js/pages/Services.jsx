@@ -1,73 +1,93 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import usePageMeta from "../hooks/usePageMeta";
+import "../../css/services.css";
 
 export default function Services() {
+  usePageMeta(
+    "Services technologiques | Groupe ISD AFRIK",
+    "Nos solutions technologiques pour entreprises: developpement, communication, TPE, drones, BTP, ingenierie et digitalisation."
+  );
   const navigate = useNavigate();
 
   const services = [
     {
       title: "Développement d'applications",
-      description: "Conception d'applications web et métier adaptées à vos processus.",
+      description: "Sites web, applications mobiles et solutions cloud pour digitaliser vos operations.",
       link: "/services/developpement",
     },
     {
       title: "Communication digitale",
-      description: "Stratégies de visibilité, création de contenu et outils marketing performants.",
+      description: "Communication et publicite pour renforcer votre visibilite et vos performances commerciales.",
       link: "/services/communication",
     },
     {
       title: "Solutions TPE/PME",
-      description: "Outils simples et robustes pour gérer la comptabilité, la relation client et les ventes.",
+      description: "Fourniture de TPE et solutions de gestion pour securiser les transactions.",
       link: "/services/tpe",
     },
     {
       title: "Services drones",
-      description: "Fourniture, intégration et formation en pilotage professionnel de drones.",
+      description: "Fourniture de drones et formation en pilotage professionnel.",
       link: "/services/drones",
     },
     {
       title: "Services BTP",
-      description: "Accompagnement numérique et technique pour les acteurs du bâtiment et des travaux publics.",
+      description: "Solutions techniques pour le batiment et l'industrie avec accompagnement terrain.",
       link: "/services/btp",
+    },
+    {
+      title: "Ingenierie informatique et industrielle",
+      description: "Architecture SI, integration systemes et automatisation des processus metiers.",
+      link: "/ingenierie",
+    },
+    {
+      title: "Solutions de gestion d'entreprise",
+      description: "ERP, CRM, BI et workflows adaptes aux entreprises et institutions.",
+      link: "/solutions",
     },
   ];
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <section className="text-center">
-        <h1 className="text-3xl sm:text-4xl font-bold text-[#172243]">Large gamme de services</h1>
-        <p className="mt-4 text-gray-600 max-w-3xl mx-auto leading-relaxed">
-          Nous proposons des services complémentaires pour couvrir toute la chaîne de valeur de vos
-          projets digitaux, de l'idée initiale à l'exploitation terrain.
+    <div className="services-page">
+      <section className="services-hero">
+        <h1>Nos solutions technologiques pour les entreprises</h1>
+        <p>
+          Le Groupe ISD AFRIK propose une gamme complete de services technologiques pour les entreprises,
+          institutions publiques et organisations en Afrique de l'Ouest. De l'analyse des besoins à la 
+          maintenance, nous coordonnons les expertises pour livrer des solutions fiables et performantes.
         </p>
       </section>
 
-      <section className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="services-grid">
         {services.map((service, index) => (
-          <article key={index} className="bg-white border border-gray-200 rounded-xl p-6">
-            <h2 className="text-lg font-semibold text-[#172243]">{service.title}</h2>
-            <p className="mt-3 text-gray-600 leading-relaxed">{service.description}</p>
-            <button
-              type="button"
-              onClick={() => navigate(service.link)}
-              className="mt-5 inline-flex items-center justify-center px-4 py-2 rounded-lg border border-[#172243] text-[#172243] font-medium hover:bg-[#172243] hover:text-white"
-            >
-              Découvrir
-            </button>
+          <article key={index} className="service-card">
+            <div className="service-card-icon">
+              {index === 0 && "💻"}
+              {index === 1 && "📱"}
+              {index === 2 && "💳"}
+              {index === 3 && "🚁"}
+              {index === 4 && "🏗️"}
+              {index === 5 && "⚙️"}
+              {index === 6 && "📊"}
+            </div>
+            <h3>{service.title}</h3>
+            <p>{service.description}</p>
+            <a href={service.link} className="service-card-link">En savoir plus</a>
           </article>
         ))}
-      </section>
+      </div>
 
-      <section className="mt-10 bg-gray-50 border border-gray-200 rounded-xl p-6 sm:p-8 text-center">
-        <h2 className="text-xl font-semibold text-[#172243]">Un interlocuteur unique pour vos besoins</h2>
-        <p className="mt-3 text-gray-600 max-w-3xl mx-auto">
-          Nos équipes coordonnent les expertises techniques et métiers pour livrer des services fiables,
-          rapides et adaptés à vos contraintes.
+      <section className="services-cta">
+        <h2>Un interlocuteur unique pour tous vos besoins technologiques</h2>
+        <p>
+          De l'analyse des besoins a la maintenance, nous coordonnons les expertises techniques pour livrer
+          des solutions fiables, performantes et adaptees a vos contraintes metiers.
         </p>
         <button
           type="button"
           onClick={() => navigate("/contact")}
-          className="mt-5 inline-flex items-center justify-center px-6 py-3 rounded-lg bg-[#172243] text-white font-medium hover:opacity-95"
+          className="services-cta-btn"
         >
           Demander un accompagnement
         </button>

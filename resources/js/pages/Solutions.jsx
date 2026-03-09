@@ -1,39 +1,44 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import usePageMeta from "../hooks/usePageMeta";
 
 
 export default function Solutions() {
+    usePageMeta(
+        "Solutions / Produits | Groupe ISD AFRIK",
+        "Solutions de gestion d'entreprise, securite electronique et outils numeriques pour la transformation digitale en Afrique."
+    );
     const navigate = useNavigate();
 
     const solutions = [
         {
             title: "Solutions de gestion d'entreprise",
-            description: "ERP, CRM, achat, vente, stock et finance dans une plateforme unique.",
+            description: "ERP, CRM, achat, vente, stock et finance dans une plateforme unique et evolutive.",
             image: "/images/solutions/im1.jpg",
             points: ["Suivi des operations", "Tableaux de bord temps reel", "Workflows de validation"]
         },
         {
-            title: "Digitalisation des processus",
-            description: "Automatisation des taches repetitives pour gagner en rapidite et fiabilite.",
+            title: "Solutions de securite electronique",
+            description: "Videosurveillance IP, controle d'acces et protection des infrastructures.",
             image: "/images/solutions/im2.jpg",
-            points: ["Reduction des erreurs manuelles", "Tracabilite complete", "Pilotage par indicateurs"]
+            points: ["Protection des sites", "Supervision intelligente", "Securite operationnelle"]
         },
         {
-            title: "Integration et interoperabilite",
-            description: "Connexion de vos outils metier pour une circulation de donnees fluide.",
+            title: "Solutions numeriques et digitales",
+            description: "Applications et outils numeriques pour accelerer la transformation digitale.",
             image: "/images/solutions/im3.jpg",
-            points: ["APIs et connecteurs", "Referentiels unifies", "Supervision des echanges"]
+            points: ["Applications metiers", "Plateformes digitales", "Integration technologique"]
         }
     ];
 
     return (
-        <div className="bg-slate-50 py-12">
+        <div className="bg-slate-50 py-12 premium-page">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                 <section className="text-center">
-                    <h1 className="text-3xl sm:text-4xl font-bold text-[#172243]">Nos Solutions</h1>
+                    <h1 className="text-3xl sm:text-4xl font-bold text-[#172243]">Solutions / Produits</h1>
                     <p className="mt-4 text-slate-600 max-w-3xl mx-auto leading-relaxed">
-                        Nous concevons des solutions metier sur mesure pour structurer vos operations,
-                        accelerer la prise de decision et soutenir votre croissance durable.
+                        Le Groupe ISD AFRIK selectionne et propose des technologies fiables et innovantes
+                        pour repondre aux besoins des entreprises africaines.
                     </p>
                 </section>
 
@@ -58,12 +63,12 @@ export default function Solutions() {
                 </section>
 
                 <section className="mt-10 bg-white border border-slate-200 rounded-xl p-6 sm:p-8">
-                    <h2 className="text-xl font-semibold text-[#172243]">Notre methode de deploiement</h2>
+                    <h2 className="text-xl font-semibold text-[#172243]">Notre approche de deploiement</h2>
                     <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-slate-700">
-                        <p>1. Diagnostic de vos processus et priorisation des besoins.</p>
-                        <p>2. Conception de la solution cible et plan de migration.</p>
-                        <p>3. Parametrage, integration et tests de validation.</p>
-                        <p>4. Formation des equipes et accompagnement post-go-live.</p>
+                        <p>1. Analyse des besoins et cadrage de la solution.</p>
+                        <p>2. Conception, parametrage et integration.</p>
+                        <p>3. Deploiement controle et verification qualite.</p>
+                        <p>4. Formation des equipes, support et maintenance.</p>
                     </div>
                 </section>
 

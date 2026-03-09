@@ -127,18 +127,32 @@ class UtilisateurController extends Controller
 
             // 🔐 Si 2FA est activé
             if ($user->two_factor_enabled) {
+
+
                 // Génération du code OTP
                 $user->generateTwoFactorCode();
 
-                // ✅ Envoi du mail en arrière-plan (queue)
-                dispatch(new SendTwoFactorCodeJob($user));
+                // Envoyer l'email immédiatement (évite la dépendance au worker en dev)
+                try {
+                    \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\TwoFactorCodeMail($user));
+                } catch (\Throwable $e) {
+                    // Ne pas interrompre la connexion si l'envoi échoue; loggons
+                    \Illuminate\Support\Facades\Log::error('Erreur envoi 2FA: ' . $e->getMessage());
+                }
 
-                return response()->json([
-                    'message'      => 'Code OTP généré et envoi en cours',
+                $payload = [
+                    'message'      => 'Code OTP généré',
                     'user_id'      => $user->id_utilisateur,
                     'email'        => $user->email,
                     'requires_2fa' => true
-                ], 200);
+                ];
+
+                // En développement, renvoyer aussi le code dans la réponse pour faciliter les tests
+                if (config('app.debug')) {
+                    $payload['code'] = $user->two_factor_code;
+                }
+
+                return response()->json($payload, 200);
             }
 
             // ✅ Connexion classique sans 2FA
@@ -247,11 +261,19 @@ class UtilisateurController extends Controller
             }
 
             $user->generateTwoFactorCode();
-            Mail::to($user->email)->send(new TwoFactorCodeMail($user));
 
-            return response()->json([
-                'message' => 'Nouveau code envoyé'
-            ], 200);
+            try {
+                \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\TwoFactorCodeMail($user));
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error('Erreur envoi resend2FA: ' . $e->getMessage());
+            }
+
+            $payload = ['message' => 'Nouveau code envoyé'];
+            if (config('app.debug')) {
+                $payload['code'] = $user->two_factor_code;
+            }
+
+            return response()->json($payload, 200);
 
         } catch (\Throwable $e) {
             return response()->json([

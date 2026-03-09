@@ -3,12 +3,27 @@
    Préfixe : .pd-
    ===================================================== */
 
-   .pd-page {
-    background: #f4f6f9;
-    min-height: 100vh;
-    padding-top: 80px;
-    font-family: 'Segoe UI', system-ui, sans-serif;
-  }
+:root{
+  --pd-bg: #f4f6f9;
+  --pd-card: #ffffff;
+  --pd-accent: #fb9c08;
+  --pd-dark: #172243;
+  --pd-muted: #adb5bd;
+  --pd-success: #28a745;
+  --pd-danger: #dc3545;
+  --pd-radius: 12px;
+  --pd-shadow: 0 2px 20px rgba(0,0,0,0.08);
+  --pd-font: 'Segoe UI', system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+.pd-page {
+  background: var(--pd-bg);
+  min-height: 100vh;
+  padding-top: 80px;
+  font-family: var(--pd-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
   
   /* ── Fil d'Ariane ───────────────────────────────────── */
   .pd-breadcrumb {
@@ -47,13 +62,14 @@
   /* ── Grille principale ──────────────────────────────── */
   .pd-main-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.1fr 0.9fr;
     gap: 40px;
-    background: #fff;
-    border-radius: 16px;
+    background: var(--pd-card);
+    border-radius: calc(var(--pd-radius) + 4px);
     padding: 32px;
-    box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+    box-shadow: var(--pd-shadow);
     margin-bottom: 32px;
+    align-items: start;
   }
   
   /* ── Galerie ────────────────────────────────────────── */
@@ -66,6 +82,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+
+  .pd-img-main-wrapper {
+    background: linear-gradient(180deg,#fbfbfd 0%, #f3f6fa 100%);
+    box-shadow: 0 6px 18px rgba(23,34,67,0.06) inset;
   }
   
   .pd-badge-promo,
@@ -98,6 +119,12 @@
     gap: 10px;
     margin-top: 14px;
     flex-wrap: wrap;
+  }
+
+  /* Thumbnails verticale sur grands écrans */
+  @media (min-width: 1100px) {
+    .pd-thumbnails { flex-direction: column; gap: 12px; max-width: 96px; }
+    .pd-thumb { width: 88px; height: 88px; }
   }
   
   .pd-thumb {
@@ -245,7 +272,7 @@
   .pd-btn-panier {
     flex: 1;
     min-width: 160px;
-    background: #172243;
+    background: linear-gradient(90deg,var(--pd-dark), #223058 60%);
     color: #fff;
     border: none;
     border-radius: 10px;
@@ -277,6 +304,15 @@
     align-items: center;
     justify-content: center;
   }
+
+  /* Accessibilité: focus visible */
+  .pd-btn-panier:focus-visible,
+  .pd-btn-favori:focus-visible,
+  .pd-thumb:focus-visible,
+  .pd-onglet-btn:focus-visible { outline: 3px solid rgba(251,156,8,0.18); outline-offset: 3px; }
+
+  /* Rendre la colonne d'infos collante pour garder l'action visible */
+  .pd-info { position: sticky; top: 100px; }
   
   .pd-btn-favori:hover      { border-color: #dc3545; transform: scale(1.1); }
   .pd-btn-favori--actif     { border-color: #dc3545; background: #fff5f5; }
@@ -447,4 +483,10 @@
     .pd-onglet-contenu { padding: 18px; }
     .pd-acheter    { flex-direction: column; }
     .pd-btn-panier { width: 100%; }
+  }
+
+  /* Large screens: légèrement plus d'air et mise en page optimisée */
+  @media (min-width: 1300px) {
+    .pd-container { max-width: 1400px; padding: 36px 28px 80px; }
+    .pd-main-grid { gap: 48px; padding: 36px; }
   }

@@ -1,14 +1,20 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import "../styles/communication.css";
+import usePageMeta from "../hooks/usePageMeta";
 
 export default function Communication() {
+  usePageMeta(
+    "Communication et publicite | Groupe ISD AFRIK",
+    "Strategies de communication, marketing digital et campagnes performantes pour renforcer votre visibilite."
+  );
+
   return (
-    <div className="service-page communication-page">
+    <div className="service-page communication-page premium-page">
       <section className="service-hero">
         <div className="service-hero-content">
           <h1>Communication & Publicité</h1>
-          <p>Boostez votre visibilité grâce à des stratégies digitales innovantes</p>
+          <p>Des strategies de communication performantes pour renforcer votre presence et votre impact</p>
         </div>
       </section>
 
@@ -16,7 +22,8 @@ export default function Communication() {
         <section className="service-intro">
           <h2>Notre Expertise</h2>
           <p>
-            Nous créons des campagnes digitales percutantes, alliant design graphique et marketing stratégique.
+            Nous concevons des dispositifs de communication adaptes a votre marche,
+            vos objectifs commerciaux et votre image de marque.
           </p>
         </section>
 

@@ -38,7 +38,10 @@ export default function Login() {
     setSuccess(null);
 
     try {
-      const res = await axios.post(`${API_BASE}/api/auth/login`, formData);
+      // Obtenir le cookie CSRF pour les requêtes stateful (Sanctum)
+      await axios.get(`${API_BASE}/sanctum/csrf-cookie`, { withCredentials: true });
+
+      const res = await axios.post(`${API_BASE}/api/auth/login`, formData, { withCredentials: true });
 
       console.log("Réponse login:", res.data); // ✅ debug
 
@@ -109,6 +112,8 @@ export default function Login() {
                 required
                 aria-required="true"
                 aria-label="Email"
+                autoComplete="email"
+                inputMode="email"
               />
             </div>
 
@@ -126,6 +131,7 @@ export default function Login() {
                 required
                 aria-required="true"
                 aria-label="Mot de passe"
+                autoComplete="current-password"
               />
               <button
                 type="button"

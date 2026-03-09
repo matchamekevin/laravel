@@ -19,6 +19,7 @@ export default function Footer() {
 
   // Services du groupe avec liens vers leurs pages
   const services = [
+    { name: "Actualités", icon: "fa-newspaper", link: "/actualites" },
     { name: "Développement d'applications", icon: "fa-code", link: "/services/developpement" },
     { name: "Communication et publicité", icon: "fa-bullhorn", link: "/services/communication" },
     { name: "Fourniture de TPE", icon: "fa-credit-card", link: "/services/tpe" },
@@ -170,15 +171,15 @@ export default function Footer() {
             © {new Date().getFullYear()} Groupe ISD AFRIK. Tous droits réservés.
           </p>
           <div className="footer-legal">
+            <Link to="/actualites">Actualités</Link>
+            <span className="separator">•</span>
+            <Link to="/apropos">À propos</Link>
+            <span className="separator">•</span>
             <Link to="/mentions-legales">Mentions légales</Link>
             <span className="separator">•</span>
             <Link to="/politique-confidentialite">Politique de confidentialité</Link>
             <span className="separator">•</span>
             <Link to="/cgv">CGV</Link>
-            <span className="separator">•</span>
-            <Link to="/actualites">Actualités</Link>
-            <span className="separator">•</span>
-            <Link to="/promotions">Promotions</Link>
           </div>
         </div>
       </div>
