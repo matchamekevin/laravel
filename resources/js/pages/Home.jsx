@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/home.css";
 import "../styles/why-cards-grid.css";
@@ -79,6 +79,7 @@ export default function Home() {
   ];
 
   const inscriptionLink = "/inscription";
+  const formationLink = "/formations";
 
   // Noms des mois en français
   const moisNoms = [
@@ -154,20 +155,19 @@ export default function Home() {
   };
 
   const promotions = promotionsParMois[moisActuel];
-  // Images for promotions (place your files in public/images/promotions/)
+  // Images for promotions with per-promo links (place your files in public/images/promotions/)
   const promoImages = [
-    "/images/promotions/promo1.jpeg",
-    "/images/promotions/promo2.jpeg",
-    "/images/promotions/promo3.jpeg",
-    "/images/promotions/promo4.jpeg",
-    "/images/promotions/promo5.jpeg",
-    "/images/promotions/promo6.jpeg",
-    "/images/promotions/promo7.jpeg",
-    "/images/promotions/promo8.jpeg",
+    { src: "/images/promotions/promo1.jpeg", link: formationLink },
+    { src: "/images/promotions/promo2.jpeg", link: formationLink },
+    { src: "/images/promotions/promo3.jpeg", link: formationLink },
+    { src: "/images/promotions/promo4.jpeg", link: "/promotions/promo-4" },
+    { src: "/images/promotions/promo5.jpeg", link: "/promotions/promo-5" },
+    { src: "/images/promotions/promo6.jpeg", link: "/promotions/promo-6" },
+    { src: "/images/promotions/promo7.jpeg", link: "/promotions/promo-7" },
+    { src: "/images/promotions/promo8.jpeg", link: "/promotions/promo-8" },
   ];
 
   const [promoModalIndex, setPromoModalIndex] = useState(null);
-  const [promoZoom, setPromoZoom] = useState(1);
 
   // État pour gérer le formulaire d'avis (déclaré avant useEffect pour éviter TDZ)
   const [showReviewForm, setShowReviewForm] = useState(false);
@@ -189,11 +189,6 @@ export default function Home() {
     }
     return () => { document.body.classList.remove('modal-open'); };
   }, [promoModalIndex, showReviewForm]);
-
-  // double-tap support (touch) helper
-  const lastTapRef = useRef(0);
-  const promoImgRef = useRef(null);
-  const [promoOrigin, setPromoOrigin] = useState('50% 50%');
 
   const [geovisionProducts, setGeovisionProducts] = useState([]);
   const [geovisionLoading, setGeovisionLoading] = useState(true);
@@ -234,12 +229,12 @@ export default function Home() {
     return () => { active = false; };
   }, []);
 
-  // CORRIGÉ : Secteurs avec liens vers pages existantes
+  // GeoVision : catégories principales pour la présentation (séparées)
   const geovisionCategories = [
-    { title: "Cameras", desc: "Cameras professionnelles pour la surveillance et l'analyse video.", image: "/images/geovision/cam1.png", link: "/geovision" },
-    { title: "Écrans & Moniteurs", desc: "Écrans de supervision, murs d'images et moniteurs sécurisés.", image: "/images/geovision/cam1.png", link: "/geovision" },
-    { title: "Cameras IP", desc: "Cameras IP haute résolution pour réseaux d'entreprise.", image: "/images/geovision/cam1.png", link: "/geovision" },
-    { title: "Systèmes de surveillance", desc: "Solutions complètes de surveillance et enregistrement.", image: "/images/geovision/cam1.png", link: "/geovision" },
+    { title: "Caméras", desc: "Caméras professionnelles pour la surveillance et l'analyse vidéo.", image: "/images/geovision/cam1.png", link: "/geovision" },
+    { title: "Contrôleur d'accès", desc: "Contrôleurs et lecteurs pour la gestion des accès sécurisés.", image: "/images/geovision/controleur1.png", link: "/geovision" },
+    { title: "Enregistreurs", desc: "Enregistreurs (NVR/DVR) et solutions d'archivage pour la gestion vidéo.", image: "/images/geovision/nvr1.png", link: "/geovision" },
+    { title: "Solutions", desc: "Logiciels et services GeoVision : VMS, analytics et intégration.", image: "/images/geovision/solution1.png", link: "/geovision" },
   ];
 
   const sectors = [
@@ -327,10 +322,10 @@ export default function Home() {
 
   // ✅ CORRIGÉ : Produits phares redirigent tous vers /solutions (page produits)
   const featuredProducts = [
-    { title: "Solutions de gestion d'entreprise", price: "Sur mesure", img: "/images/solutions/im1.jpg", category: "Logiciels", link: "/details/featured/produit-gestion-entreprise" },
-    { title: "Formation professionnelle", price: "Certifications", img: "/images/solutions/im2.jpg", category: "Formation", link: "/details/featured/produit-formation-professionnelle" },
-    { title: "Ingénierie informatique et industrielle", price: "Expertise IT", img: "/images/solutions/im3.jpg", category: "Ingénierie", link: "/details/featured/produit-ingenierie-informatique" },
-    { title: "Fourniture et formation en pilotage de drones", price: "Drone Pro", img: "/images/solutions/im4.png", category: "Drone", link: "/details/featured/produit-drone-pro" },
+    { title: "Solutions de gestion d'entreprise", price: "Sur mesure", img: "/images/solutions/im1.jpg", category: "Logiciels", link: "/solutions" },
+    { title: "Formation professionnelle", price: "Certifications", img: "/images/solutions/im2.jpg", category: "Formation", link: "/formations" },
+    { title: "Ingénierie informatique et industrielle", price: "Expertise IT", img: "/images/solutions/im3.jpg", category: "Ingénierie", link: "/ingenierie" },
+    { title: "Fourniture et formation en pilotage de drones", price: "Drone Pro", img: "/images/solutions/im4.png", category: "Drone", link: "/produits?categories=drone-formation" },
   ];
 
   const stats = [
@@ -448,7 +443,7 @@ export default function Home() {
                 <h3>{o.title}</h3>
                 <p>{o.desc}</p>
                 <div className="price-tag">{o.price}</div>
-                <button className="btn-primary" onClick={() => navigate(inscriptionLink)}>
+                <button className="btn-primary" onClick={() => navigate(formationLink)}>
                   Je profite
                 </button>
               </div>
@@ -464,22 +459,29 @@ export default function Home() {
           <p>Offres exclusives valables jusqu'au {dernierJour} {nomMois.toLowerCase()}</p>
         </div>
         <div className="promo-gallery">
-          {promoImages.map((src, idx) => (
+          {promoImages.slice(0, 3).map((item, idx) => (
             <button
               key={idx}
               type="button"
               className="promo-image-item"
-              onClick={() => { setPromoModalIndex(idx); setPromoZoom(1); }}
+              onClick={() => { setPromoModalIndex(idx); }}
               aria-label={`Voir la promotion ${idx + 1}`}
             >
                 <img
-                src={src}
+                src={item.src}
                 alt={`Promo ${idx + 1}`}
                 className="promo-image"
                 onError={(e)=>{e.target.style.background='#eee'; e.target.src=''}}
               />
             </button>
           ))}
+        </div>
+
+        {/* Bouton pour voir toutes les promotions */}
+        <div className="promo-view-all">
+          <button className="btn-secondary" onClick={() => navigate('/promotions')}>
+            <i className="fas fa-images"></i> Voir toutes les promotions
+          </button>
         </div>
 
         {/* Modal for promo image */}
@@ -497,60 +499,22 @@ export default function Home() {
                 <i className="fas fa-times"></i>
               </button>
 
-              <div
-                className="modal-promo-figure"
-                onWheel={(e) => {
-                  // Allow wheel zoom only for physical mouse wheel (deltaMode === 1)
-                  // This prevents many trackpad two-finger pinch/gesture events from zooming.
-                  if (e.deltaMode !== 1) return;
-                  e.preventDefault();
-                  const step = 0.05;
-                  if (e.deltaY > 0) {
-                    setPromoZoom((z) => Math.max(0.5, +(z - step).toFixed(2)));
-                  } else {
-                    setPromoZoom((z) => Math.min(3, +(z + step).toFixed(2)));
-                  }
-                }}
-                onDoubleClick={(e) => {
-                  const img = promoImgRef.current;
-                  if (img) {
-                    const rect = img.getBoundingClientRect();
-                    const x = ((e.clientX - rect.left) / rect.width) * 100;
-                    const y = ((e.clientY - rect.top) / rect.height) * 100;
-                    const origin = `${x}% ${y}%`;
-                    setPromoOrigin(origin);
-                  }
-                  setPromoZoom((z) => (z === 1 ? 2 : 1));
-                }}
-                onTouchEnd={(e) => {
-                  const now = Date.now();
-                  const touch = e.changedTouches && e.changedTouches[0];
-                  if (now - lastTapRef.current < 300) {
-                    if (touch && promoImgRef.current) {
-                      const rect = promoImgRef.current.getBoundingClientRect();
-                      const x = ((touch.clientX - rect.left) / rect.width) * 100;
-                      const y = ((touch.clientY - rect.top) / rect.height) * 100;
-                      setPromoOrigin(`${x}% ${y}%`);
-                    }
-                    setPromoZoom((z) => (z === 1 ? 2 : 1));
-                    lastTapRef.current = 0;
-                  } else {
-                    lastTapRef.current = now;
-                  }
-                }}
-              >
+              <div className="modal-promo-figure">
                 <img
-                  ref={promoImgRef}
-                  src={promoImages[promoModalIndex]}
+                  src={promoImages[promoModalIndex]?.src}
                   alt={`Promo ${promoModalIndex+1}`}
                   className="modal-promo-img"
-                  style={{ transform: `scale(${promoZoom})`, transformOrigin: promoOrigin }}
                   onError={(e)=>{e.target.style.background='#eee'; e.target.src=''}}
                 />
               </div>
 
               <div className="modal-promo-actions">
-                <button className="btn-primary" onClick={() => navigate(inscriptionLink)}>Souscrire</button>
+                <button
+                  className="btn-primary"
+                  onClick={() => navigate(promoImages[promoModalIndex]?.link || inscriptionLink)}
+                >
+                  <i className="fas fa-check"></i> Souscrire
+                </button>
               </div>
             </div>
           </div>
@@ -580,7 +544,7 @@ export default function Home() {
       {/* ✅ CORRIGÉ : Produits phares - tous redirigent vers leurs pages respectives */}
       <section id="products" className="products">
         <div className="section-header">
-          <h2><i className="fas fa-star" style={{color:'#f59e0b',marginRight:'8px'}}></i>Produits phares du Groupe ISD Afrik</h2>
+          <h2><i className="fas fa-star" style={{color:'#f59e0b',marginRight:'8px'}}></i>PRODUITS PHARES DU GROUPE ISD AFRIK</h2>
           <p>Nos solutions majeures pour votre développement</p>
         </div>
         <div className="cards">
@@ -618,9 +582,28 @@ export default function Home() {
 
       {/* Geovision */}
       <section id="geovision" className="geovision">
-        <div className="section-header">
-          <h2>Partenaire officiel GeoVision en Afrique de l'Ouest</h2>
-          <p>Solutions de videosurveillance: cameras, écrans, contrôle d'accès, VMS, PoE et accessoires professionnels.</p>
+        {/* GeoVision Presentation */}
+        <div className="geovision-presentation">
+          <div className="geovision-logo-section">
+            <img src="/images/geovision/logo (GEOVISION).png" alt="GeoVision Logo" className="geovision-logo" />
+          </div>
+          <div className="geovision-intro">
+            <h2>Représentant officiel GeoVision en Afrique de l'Ouest</h2>
+            <p>
+              GeoVision est un leader mondial en solutions de vidéosurveillance et de sécurité. 
+              En tant que représentant officiel, ISD AFRIK vous propose une gamme complète de produits 
+              et services pour sécuriser vos installations : cameras professionnelles haute résolution, 
+              écrans de supervision, systèmes VMS, contrôle d'accès, et bien d'autres accessoires 
+              professionnels. Nos experts vous accompagnent dans le choix et le déploiement de solutions 
+              adaptées à vos besoins de sécurité et de surveillance.
+            </p>
+          </div>
+        </div>
+
+        {/* Produits GeoVision */}
+        <div className="section-header" style={{ marginTop: "40px" }}>
+          <h3>Nos solutions GeoVision</h3>
+          <p>Explorez notre sélection de produits et services de sécurité vidéo</p>
         </div>
         <div className="geovision-categories-grid">
           {geovisionCategories.map((cat, idx) => (
@@ -806,7 +789,7 @@ export default function Home() {
       {/* CTA Final */}
       <section className="cta-final">
         <div className="cta-content">
-          <h2>Prêt à transformer votre entreprise ?</h2>
+          <h2 style={{ fontSize: '3.6rem' }}>Prêt à transformer votre entreprise ?</h2>
           <p>Contactez-nous dès aujourd'hui pour discuter de votre projet</p>
           <div className="cta-buttons">
             <button className="btn-primary" onClick={() => navigate('/contact')}>

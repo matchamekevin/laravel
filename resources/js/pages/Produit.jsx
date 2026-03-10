@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { getCategories, getProduits } from "../services/ProduitService";
 import "../styles/produit.css";
 
@@ -108,6 +108,9 @@ export default function Produits() {
     tri: "recent",
   });
 
+  const location = useLocation();
+
+
   useEffect(() => {
     const loadCategories = async () => {
       try {
@@ -121,6 +124,29 @@ export default function Produits() {
 
     loadCategories();
   }, []);
+
+  // Si l'URL contient ?categories=slug1,slug2 alors mapper les slugs vers les ids
+  useEffect(() => {
+    if (!location.search) return;
+    const params = new URLSearchParams(location.search);
+    const cats = params.get('categories');
+    if (!cats) return;
+    // n'appliquer que si les catégories sont chargées
+    if (!categories || categories.length === 0) return;
+
+    const slugs = cats.split(',').map(s => s.trim()).filter(Boolean);
+    const ids = categories
+      .filter(c => slugs.includes(c.slug))
+      .map(c => Number(c.id_categorie || c.id))
+      .filter(Boolean);
+
+    if (ids.length === 1) {
+      setFiltres((prev) => ({ ...prev, id_categorie: String(ids[0]) }));
+    } else if (ids.length > 1) {
+      // set as array of ids; loadProduits will join them into CSV
+      setFiltres((prev) => ({ ...prev, id_categorie: ids }));
+    }
+  }, [location.search, categories]);
 
   // Categories à afficher dans le <select> selon la pillule sélectionnée
   const displayedCategories = useMemo(() => {
@@ -155,7 +181,13 @@ export default function Produits() {
           tri: filtres.tri,
         };
 
-        if (filtres.id_categorie !== "all") params.id_categorie = filtres.id_categorie;
+        if (filtres.id_categorie !== "all") {
+          if (Array.isArray(filtres.id_categorie)) {
+            params.id_categorie = filtres.id_categorie.join(',');
+          } else {
+            params.id_categorie = filtres.id_categorie;
+          }
+        }
         if (filtres.statut !== "all") params.statut = filtres.statut;
         if (filtres.q) params.q = filtres.q;
 

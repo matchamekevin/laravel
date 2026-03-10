@@ -15,8 +15,9 @@ class FormationSeeder extends Seeder
     public function run(): void
     {
         // Récupérer un pays défaut (Bénin - ISD AFRIK est basé là-bas)
+        // La table `pays` utilise la colonne `code_pays` (et non `code`).
         $paysId = DB::table('pays')
-            ->whereIn('code', ['BJ', 'TG', 'NE', 'CI', 'BF'])
+            ->whereIn('code_pays', ['BJ', 'TG', 'NE', 'CI', 'BF'])
             ->value('id_pays') ?? 1;
 
         $formations = [

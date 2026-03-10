@@ -41,6 +41,7 @@ const MesProduits = lazy(() => import("./pages/MesProduits"));
 const Produit = lazy(() => import("./pages/Produit"));
 const ProduitDetail = lazy(() => import("./pages/ProduitDetail"));
 const ProduitRecherche = lazy(() => import("./pages/ProduitRecherche"));
+const Promotions = lazy(() => import("./pages/Promotions"));
 
 const MesCommandes = lazy(() => import("./pages/MesCommandes"));
 const ComptabiliteImmobilisations = lazy(() => import("./pages/ComptabiliteImmobilisations"));
@@ -161,6 +162,9 @@ function App() {
                     <Route path="/produits" element={<Produit />} />
                      <Route path="/produits/:id" element={<ProduitDetail />} />
                         <Route path="/produits/recherche" element={<ProduitRecherche />} />
+
+                    {/* Route promotions */}
+                    <Route path="/promotions" element={<Promotions />} />
 
 
                 </Routes>

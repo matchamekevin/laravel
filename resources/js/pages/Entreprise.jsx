@@ -13,9 +13,15 @@ const Entreprise = () => {
     axios
       .get("http://localhost:8000/api/formations/type/entreprise")
       .then((res) => {
+        // Debug: afficher la réponse dans la console navigateur
+        console.debug('API /api/formations/type/entreprise response:', res);
         setFormations(res.data || []);
       })
-      .catch((err) => console.error("Erreur chargement formations:", err));
+      .catch((err) => {
+        console.error("Erreur chargement formations:", err);
+        // Afficher plus d'infos pour debug
+        if (err.response) console.error('Response data:', err.response.data, 'status:', err.response.status);
+      });
   }, []);
 
   // Regrouper les formations par mois
@@ -73,6 +79,11 @@ const Entreprise = () => {
           </button>
         </div>
       </section>
+
+      {/* Debug: nombre de formations chargées (temporaire) */}
+      <div style={{ padding: 12, background: '#fff8', margin: '12px 16px', borderRadius: 8 }}>
+        <strong>Debug:</strong> {formations.length} formation(s) chargée(s)
+      </div>
 
       {/* Pourquoi choisir */}
       <section className="details-section">
